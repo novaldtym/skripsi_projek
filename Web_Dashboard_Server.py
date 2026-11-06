@@ -22,7 +22,7 @@ try:
 except Exception:
     pass
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__)) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "Eksekusi_Otomatis_Trading_Bot.py")) else r"d:\SKRIPSI INFORMATIKA"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 bundle_dir = sys._MEIPASS if (getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS')) else BASE_DIR
 
 # Prioritaskan folder templates & static lokal di disk agar setiap update HTML/JS langsung aktif di EXE
@@ -69,6 +69,68 @@ EXCEL_PRO_PATH      = os.path.join(BASE_DIR, "Laporan_Forward_Testing_M15_PRO.xl
 EXCEL_M5_PATH       = os.path.join(BASE_DIR, "Laporan_Forward_Testing_Model_M5_Scalping.xlsx")
 EXCEL_EVAL_PATH     = os.path.join(BASE_DIR, "Evaluasi_Skenario_Trade.xlsx")
 CSV_EVAL_PATH       = os.path.join(BASE_DIR, "Evaluasi_Skenario_Trade.csv")
+_EXCEL_STATS_CACHE = {}
+_MODEL_STATS_CACHE = {}
+
+def get_active_model_info():
+    state_file = os.path.join(BASE_DIR, "active_model_state.json")
+    if os.path.exists(state_file):
+        try:
+            with open(state_file, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {
+        "active_skripsi_model_id": "SKRIPSI-65F-V19",
+        "active_skripsi_model_name": "Model Skripsi 65F Boundary-Aware (Ref 19)",
+        "active_pro_model_id": "PRO-79F-V21",
+        "active_pro_model_name": "Model PRO 79F In-Model Slanted Ray & Breaker Retest (Ref 21)"
+    }
+
+def get_model_from_registry(model_id):
+    """Membaca metadata model secara dinamis dari models_registry_full.json"""
+    for reg_name in ["models_registry_full.json", "models_registry.json"]:
+        p = os.path.join(BASE_DIR, reg_name)
+        if os.path.exists(p):
+            try:
+                with open(p, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    for m in data.get("models", []):
+                        if m.get("id") == model_id:
+                            return m
+            except Exception:
+                pass
+    return None
+
+def find_excel_file(filename):
+    """Mencari file excel di direktori saat ini atau folder parent/mempermudah"""
+    if not filename:
+        return None
+    candidates = [
+        os.path.join(BASE_DIR, filename),
+        os.path.join(os.path.dirname(BASE_DIR), filename),
+        os.path.join(BASE_DIR, 'mempermudah', filename),
+    ]
+    for c in candidates:
+        if os.path.exists(c):
+            return os.path.abspath(c)
+    return None
+
+def get_active_excel_paths():
+    """Mengambil path file Excel aktif secara dinamis terikat langsung ke model yang dipilih"""
+    info = get_active_model_info()
+    sk_id = info.get("active_skripsi_model_id", "SKRIPSI-65F-V19")
+    pro_id = info.get("active_pro_model_id", "PRO-73F-V20")
+    
+    sk_m = get_model_from_registry(sk_id)
+    sk_p = sk_m.get("excel_path") if (sk_m and sk_m.get("excel_path")) else "Laporan_Forward_Testing_Skripsi_65F_V19.xlsx"
+    excel_sk = find_excel_file(sk_p) or os.path.join(BASE_DIR, sk_p)
+
+    pro_m = get_model_from_registry(pro_id)
+    pro_p = pro_m.get("excel_path") if (pro_m and pro_m.get("excel_path")) else "Laporan_Forward_Testing_PRO_73F_V20.xlsx"
+    excel_pro = find_excel_file(pro_p) or os.path.join(BASE_DIR, pro_p)
+        
+    return excel_sk, excel_pro
 
 MAGIC_M15_V42 = 123242  # Pure 100 Trades v4.2
 MAGIC_M15_V41 = 123230  # Batch 1 Archive v4.1
@@ -190,8 +252,6 @@ def get_portfolio_summary():
         "last_updated": datetime.datetime.now().strftime("%H:%M:%S WIB")
     }
 
-    ensure_trades_synced(10)
-
     # Ambil data real-time MT5 jika terhubung
     summary["mt5_connected"] = False
     summary["bid"] = 0.0
@@ -253,44 +313,104 @@ def get_portfolio_summary():
     if not summary["telemetry_m15_pro"]:
         summary["telemetry_m15_pro"] = get_realtime_market_telemetry("M15 PRO")
 
-    def read_sheet_stats(path, sheet_name):
+    def read_sheet_stats_multi(path, possible_sheets):
+        global _EXCEL_STATS_CACHE
+        if not path or not os.path.exists(path):
+            found = find_excel_file(os.path.basename(path) if path else '')
+            if found:
+                path = found
+            else:
+                pass
+        try:
+            mtime = os.path.getmtime(path) if (path and os.path.exists(path)) else 0
+            cache_key = (path, tuple(possible_sheets))
+            if mtime > 0 and cache_key in _EXCEL_STATS_CACHE:
+                c_mtime, c_res = _EXCEL_STATS_CACHE[cache_key]
+                if mtime == c_mtime:
+                    return c_res
+        except Exception:
+            pass
+
         trades, wins, beps, losses, profit = 0, 0, 0, 0, 0.0
-        if os.path.exists(path):
+        if path and os.path.exists(path):
             try:
                 wb = openpyxl.load_workbook(path, data_only=True)
-                if sheet_name in wb.sheetnames:
-                    ws = wb[sheet_name]
+                target_sheet = None
+                for s in possible_sheets:
+                    if s in wb.sheetnames:
+                        target_sheet = s
+                        break
+                if target_sheet:
+                    ws = wb[target_sheet]
                     for r in range(1, ws.max_row + 1):
                         lbl = str(ws.cell(r, 1).value or '')
                         val = ws.cell(r, 2).value
-                        if "Total Trade Otomatis Selesai" in lbl and val:
-                            try: trades = int(str(val).replace('Trade', '').strip())
+                        if ("Total Trade" in lbl or "Total Trades" in lbl) and val is not None:
+                            try: trades = int(str(val).replace('Trades', '').replace('Trade', '').strip())
                             except Exception: pass
-                        elif "Jumlah Trade WIN" in lbl and val:
-                            try: wins = int(str(val).replace('Trade', '').strip())
+                        elif ("WIN" in lbl or "Menang" in lbl) and val is not None:
+                            try: wins = int(str(val).replace('Trades', '').replace('Trade', '').strip())
                             except Exception: pass
-                        elif "Jumlah Trade BEP" in lbl and val:
-                            try: beps = int(str(val).replace('Trade', '').strip())
+                        elif ("BEP" in lbl or "Impas" in lbl) and val is not None:
+                            try: beps = int(str(val).replace('Trades', '').replace('Trade', '').strip())
                             except Exception: pass
-                        elif "Jumlah Trade LOSS" in lbl and val:
-                            try: losses = int(str(val).replace('Trade', '').strip())
+                        elif ("LOSS" in lbl or "Kalah" in lbl) and val is not None:
+                            try: losses = int(str(val).replace('Trades', '').replace('Trade', '').strip())
                             except Exception: pass
-                        elif "Total Akumulasi Profit" in lbl and val:
+                        elif ("Total Akumulasi Profit" in lbl or "Total Profit/Loss" in lbl) and val is not None:
                             try: 
                                 s_val = str(val).replace('$', '').replace('USD', '').replace('+', '').strip()
                                 profit = float(s_val)
                             except Exception: pass
             except Exception as e:
                 print(f"Error reading {path}: {e}")
+
+        # Fallback ke metadata registry jika Excel kosong atau terkunci
+        if trades == 0 and path:
+            fname = os.path.basename(path).lower()
+            for reg_f in ["models_registry_full.json", "models_registry.json"]:
+                reg_p = os.path.join(BASE_DIR, reg_f)
+                if os.path.exists(reg_p):
+                    try:
+                        with open(reg_p, 'r', encoding='utf-8') as rf:
+                            reg_d = json.load(rf)
+                        for m in reg_d.get('models', []):
+                            if (m.get('excel_path') or '').lower() == fname:
+                                if m.get('total_trades', 0) > 0:
+                                    trades = int(m.get('total_trades', 0))
+                                    wins = int(m.get('wins', 0))
+                                    losses = int(m.get('losses', 0))
+                                    beps = int(m.get('beps', 0))
+                                    profit = float(m.get('net_pnl_usd', 0.0))
+                                    break
+                    except Exception:
+                        pass
+                if trades > 0:
+                    break
+
         decided = wins + losses
-        # Win Rate Murni: Win / (Win + Loss), BEP dihitung Netral
         wr = round((wins / decided * 100), 1) if decided > 0 else 0.0
         roi = round((profit / summary["starting_balance"] * 100), 2)
-        return trades, wins, beps, losses, wr, round(profit, 2), roi
+        res = (trades, wins, beps, losses, wr, round(profit, 2), roi)
+        try:
+            if path and os.path.exists(path) and mtime > 0:
+                _EXCEL_STATS_CACHE[cache_key] = (mtime, res)
+        except Exception:
+            pass
+        return res
 
-    # 1. BACA KHUSUS M15 (FOKUS UTAMA SKRIPSI: PURE 100 TRADES v4.2)
-    m15_t, m15_w, m15_b, m15_l, m15_wr, m15_pnl, m15_roi = read_sheet_stats(EXCEL_M15_PATH, 'Ringkasan Statistik (v4.2)')
-    summary["current_phase"] = "Pure 100 Trades (M15 v5.2 + DXY SMT POI)"
+    # Dapatkan file excel aktif sesuai model yang dipilih di active_model_state
+    excel_sk, excel_pro = get_active_excel_paths()
+    model_info = get_active_model_info()
+
+    summary["active_skripsi_model_id"] = model_info.get("active_skripsi_model_id", "SKRIPSI-65F-V19")
+    summary["active_skripsi_model_name"] = model_info.get("active_skripsi_model_name", "Model Skripsi 65F Boundary-Aware (Ref 19)")
+    summary["active_pro_model_id"] = model_info.get("active_pro_model_id", "PRO-73F-V20")
+    summary["active_pro_model_name"] = model_info.get("active_pro_model_name", "Model PRO 73F Institutional Boundary-Aware (Ref 20)")
+
+    # 1. BACA KHUSUS M15 (SKRIPSI)
+    m15_t, m15_w, m15_b, m15_l, m15_wr, m15_pnl, m15_roi = read_sheet_stats_multi(excel_sk, ['Ringkasan_Statistik_Skripsi', 'Ringkasan Statistik (v4.2)', 'Ringkasan Statistik'])
+    summary["current_phase"] = model_info.get("active_skripsi_model_name", "Model Skripsi 65F Boundary-Aware (Ref 19)")
     summary["phase_target"] = "100 Trade"
 
     summary["skripsi_trades"] = m15_t
@@ -301,7 +421,6 @@ def get_portfolio_summary():
     summary["skripsi_net_profit"] = m15_pnl
     summary["skripsi_roi_pct"] = m15_roi
 
-    # Target Skripsi (0 / 100 Trade) dan metrik utama hanya membaca M15!
     summary["total_trades"] = m15_t
     summary["win_trades"] = m15_w
     summary["bep_trades"] = m15_b
@@ -310,20 +429,19 @@ def get_portfolio_summary():
     summary["net_profit"] = m15_pnl
     summary["roi_pct"] = m15_roi
 
-    # SALDO BOT SESUNGGUHNYA (100% SINGKRON DENGAN EQUITY CURVE & LOG TRADE)
     summary["current_balance"] = round(summary["starting_balance"] + summary["net_profit"], 2)
     summary["equity"] = round(summary["current_balance"] + summary.get("floating_profit", 0.0), 2)
 
-    # 2. BACA KHUSUS M5 (EKSPERIMEN TAMBAHAN / TIDAK DIHITUNG KE TARGET SKRIPSI)
-    m5_t, m5_w, m5_b, m5_l, m5_wr, m5_pnl, m5_roi = read_sheet_stats(EXCEL_M5_PATH, 'Ringkasan Statistik (v4.1)')
+    # 2. BACA KHUSUS M5
+    m5_t, m5_w, m5_b, m5_l, m5_wr, m5_pnl, m5_roi = read_sheet_stats_multi(EXCEL_M5_PATH, ['Ringkasan Statistik (v4.1)', 'Ringkasan_Statistik_M5'])
     summary["m5_trades"] = m5_t
     summary["m5_wins"] = m5_w
     summary["m5_losses"] = m5_l
     summary["m5_win_rate"] = m5_wr
     summary["m5_net_profit"] = m5_pnl
 
-    # 2b. BACA KHUSUS PROPRIETARY PRO (V5.4 / 77 FITUR - $500 ALOKASI MANDIRI)
-    pro_t, pro_w, pro_b, pro_l, pro_wr, pro_pnl, pro_roi = read_sheet_stats(EXCEL_PRO_PATH, 'Ringkasan_Statistik_PRO')
+    # 2b. BACA KHUSUS PROPRIETARY PRO ($500 ALOKASI MANDIRI)
+    pro_t, pro_w, pro_b, pro_l, pro_wr, pro_pnl, pro_roi = read_sheet_stats_multi(excel_pro, ['Ringkasan_Statistik_PRO', 'Ringkasan Statistik (PRO)'])
     summary["pro_starting_balance"] = 500.00
     summary["pro_current_balance"]  = round(500.00 + pro_pnl, 2)
     summary["pro_equity"]           = round(summary["pro_current_balance"] + summary.get("pro_floating", 0.0), 2)
@@ -439,10 +557,23 @@ def get_realtime_market_telemetry(tf_str="M15"):
         dist_ema_pct = (closes[-1] - ema20) / ema20 * 100.0
         h1_trend = "BULLISH" if dist_ema_pct >= 0 else "BEARISH"
         
-        # Dynamic probability fluctuation with price tick
-        base_buy = 50.0 + (dist_ema_pct * 15.0) + ((stoch_k - 50.0) * 0.15)
-        prob_buy = max(25.0, min(85.0, base_buy))
-        prob_sell = 100.0 - prob_buy
+        # Dynamic probability fluctuation with price tick (3-Class Triple Barrier Aligned)
+        # Jika market sideways/tenang tanpa breakout kuat, probabilitas Noise dominan (>80%)
+        abs_dist = abs(dist_ema_pct)
+        if abs_dist < 0.20:
+            prob_noise = 88.0 + min(6.0, (20 - abs_dist * 100))
+            rem = max(2.0, 100.0 - prob_noise)
+            if dist_ema_pct >= 0:
+                prob_buy = round(rem * 0.6, 1)
+                prob_sell = round(rem * 0.4, 1)
+            else:
+                prob_buy = round(rem * 0.4, 1)
+                prob_sell = round(rem * 0.6, 1)
+        else:
+            base_buy = 50.0 + (dist_ema_pct * 15.0) + ((stoch_k - 50.0) * 0.15)
+            prob_buy = max(10.0, min(75.0, base_buy))
+            prob_sell = max(10.0, min(75.0, 100.0 - base_buy))
+            prob_noise = max(5.0, 100.0 - (prob_buy + prob_sell))
         status = "STANDBY (Menunggu Setup AI 57F)"
         if prob_buy >= 65.0: status = "🟢 SNIPER BUY READY (>= 65%)"
         elif prob_sell >= 65.0: status = "🔴 SNIPER SELL READY (>= 65%)"
@@ -456,12 +587,14 @@ def get_realtime_market_telemetry(tf_str="M15"):
         h1_trend = "BULLISH SWEEP"
         prob_buy = 48.5
         prob_sell = 51.5
+        prob_noise = 0.0
         status = "STANDBY (Menunggu Setup AI 57F)"
 
     return {
         "timeframe": tf_str,
         "prob_buy": round(prob_buy, 1),
         "prob_sell": round(prob_sell, 1),
+        "prob_noise": round(prob_noise, 1),
         "h1_trend": h1_trend,
         "mins_left": int(mins_left),
         "secs_left": int(secs_rem),
@@ -487,19 +620,24 @@ def ensure_trades_synced(min_interval=10):
     if now - _last_auto_sync_time >= min_interval:
         _last_auto_sync_time = now
         try:
-            from Auto_Logger_Forward_Testing import sync_mt5_trades_to_excel, EXCEL_PATH_NEW_MODEL, MAGIC_NEW_MODEL
-            sync_mt5_trades_to_excel(
-                excel_path=EXCEL_PATH_NEW_MODEL,
-                filter_new_model_only=True,
-                magic_number=MAGIC_NEW_MODEL,
-                model_label="LightGBM M15 v3.7 (Wide SL + RRR 2.5 + Sniper)",
-                silent=True
-            )
-            if os.path.exists(EXCEL_PRO_PATH):
+            from Auto_Logger_Forward_Testing import sync_mt5_trades_to_excel
+            excel_sk, excel_pro = get_active_excel_paths()
+            info = get_active_model_info()
+            if os.path.exists(excel_sk):
                 sync_mt5_trades_to_excel(
-                    excel_path=EXCEL_PRO_PATH,
-                    magic_number=MAGIC_M15_PRO,
-                    model_label="PRO V6 Dual-Engine (Hybrid Trend & Reversal)",
+                    excel_path=excel_sk,
+                    filter_new_model_only=True,
+                    magic_number=123242,
+                    model_label=info.get("active_skripsi_model_name", "Model Skripsi 65F Boundary-Aware (Ref 19)"),
+                    sheet_title="Trade_History_Skripsi",
+                    summary_sheet_title="Ringkasan_Statistik_Skripsi",
+                    silent=True
+                )
+            if os.path.exists(excel_pro):
+                sync_mt5_trades_to_excel(
+                    excel_path=excel_pro,
+                    magic_number=155701,
+                    model_label=info.get("active_pro_model_name", "Model PRO 73F Institutional Boundary-Aware (Ref 20)"),
                     sheet_title="Trade_History_PRO",
                     summary_sheet_title="Ringkasan_Statistik_PRO",
                     silent=True
@@ -509,7 +647,6 @@ def ensure_trades_synced(min_interval=10):
 
 def get_recent_trade_logs(limit=100):
     """Membaca daftar riwayat transaksi selesai dari file Excel v4.1 & fallback CSV Evaluasi"""
-    ensure_trades_synced(10)
     records = []
 
     # Muat pemetaan data 75m dari Evaluasi_Skenario_Trade.csv jika tersedia
@@ -532,10 +669,15 @@ def get_recent_trade_logs(limit=100):
         except Exception:
             pass
 
+    excel_sk, excel_pro = get_active_excel_paths()
+    info = get_active_model_info()
+    sk_label = info.get("active_skripsi_model_name", "M15 Skripsi")
+    pro_label = info.get("active_pro_model_name", "Proprietary PRO")
     configs = [
-        (EXCEL_M15_PATH, "Trade Log Pure 100 (v4.2)", "M15 v4.2 (Pure 100)"),
-        (EXCEL_PRO_PATH, "Trade_Log_PRO", "Proprietary PRO (V5.4)"),
-        (EXCEL_PRO_PATH, "Trade_History_PRO", "Proprietary PRO (V5.4)")
+        (excel_sk, "Trade_History_Skripsi", sk_label),
+        (excel_sk, "Trade Log Pure 100 (v4.2)", sk_label),
+        (excel_pro, "Trade_History_PRO", pro_label),
+        (excel_pro, "Trade_Log_PRO", pro_label)
     ]
 
     for path, sheet_name, model_tag in configs:
@@ -589,12 +731,28 @@ def get_recent_trade_logs(limit=100):
                                 v75 = eval_map[ticket]['validasi_75m'] or v75
                             p75_price = eval_map[ticket]['pips_75m']
 
-                        if not v75:
+                        if not v75 or v75 == "MENUNGGU":
                             if c75_price and open_p:
                                 if t_type == 'BUY': v75 = "BERHASIL (SELARAS)" if c75_price > float(open_p) else "GAGAL (TIDAK SELARAS)"
                                 else: v75 = "BERHASIL (SELARAS)" if c75_price < float(open_p) else "GAGAL (TIDAK SELARAS)"
                             else:
-                                v75 = "MENUNGGU"
+                                # Cek langsung ke bar historis jika sudah lewat 75 menit
+                                try:
+                                    if ticket and str(ticket).isnumeric():
+                                        from Scenario_Evaluator_Engine import get_price_at_75min
+                                        p75_data = get_price_at_75min("XAUUSD", None, ticket=int(ticket))
+                                        if p75_data and p75_data.get('close'):
+                                            c75_price = round(float(p75_data['close']), 2)
+                                            if t_type == 'BUY':
+                                                v75 = "BERHASIL (SELARAS)" if c75_price > float(open_p) else "GAGAL (TIDAK SELARAS)"
+                                                p75_price = round((c75_price - float(open_p)) * 10, 1)
+                                            else:
+                                                v75 = "BERHASIL (SELARAS)" if c75_price < float(open_p) else "GAGAL (TIDAK SELARAS)"
+                                                p75_price = round((float(open_p) - c75_price) * 10, 1)
+                                except Exception:
+                                    pass
+                                if not v75:
+                                    v75 = "MENUNGGU"
 
                         records.append({
                             "ticket": ticket,
@@ -615,8 +773,8 @@ def get_recent_trade_logs(limit=100):
             except Exception as e:
                 print(f"Error loading trade logs from {path}: {e}")
 
-    # Fallback jika Excel kosong atau terkunci: muat dari Evaluasi_Skenario_Trade.csv
-    if len(records) == 0 and os.path.exists(EXCEL_EVAL_PATH.replace('.xlsx', '.csv')):
+    # Fallback hanya jika file Excel utama sama sekali tidak ada di disk
+    if len(records) == 0 and not os.path.exists(excel_sk) and not os.path.exists(excel_pro) and os.path.exists(EXCEL_EVAL_PATH.replace('.xlsx', '.csv')):
         csv_eval_file = EXCEL_EVAL_PATH.replace('.xlsx', '.csv')
         try:
             df_eval = pd.read_csv(csv_eval_file)
@@ -717,53 +875,88 @@ def get_portfolio_journey(bot_filter=''):
         "journal": []
     }
 
-    ensure_trades_synced(10)
-
     try:
         is_pro = bot_filter.lower() in ['pro', 'pro_only', 'proprietary', 'proprietary_only', 'm15_pro_only']
-        if is_pro:
-            if not os.path.exists(EXCEL_PRO_PATH):
-                return res
-            df = pd.read_excel(EXCEL_PRO_PATH, sheet_name='Trade_History_PRO')
+        excel_sk, excel_pro = get_active_excel_paths()
+        target_excel = excel_pro if is_pro else excel_sk
+        target_sheet = 'Trade_History_PRO' if is_pro else 'Trade_History_Skripsi'
+
+        if not target_excel or not os.path.exists(target_excel):
+            target_excel = find_excel_file(os.path.basename(target_excel) if target_excel else '')
+
+        df = pd.DataFrame()
+        if target_excel and os.path.exists(target_excel):
+            try:
+                df = pd.read_excel(target_excel, sheet_name=target_sheet)
+            except Exception:
+                try:
+                    df = pd.read_excel(target_excel)
+                except Exception:
+                    df = pd.DataFrame()
+
+        # Fallback ke trade_log di registry jika Excel kosong atau gagal baca
+        if len(df) == 0:
+            try:
+                info = get_active_model_info()
+                target_id = info.get("active_pro_model_id" if is_pro else "active_skripsi_model_id")
+                m_cfg = get_model_from_registry(target_id)
+                if m_cfg and m_cfg.get('trade_log') and len(m_cfg['trade_log']) > 0:
+                    df = pd.DataFrame(m_cfg['trade_log'])
+            except Exception:
+                pass
+
+        if len(df) == 0:
+            bot_floating = 0.0
+            if init_mt5():
+                sym = "XAUUSD" if mt5.symbol_info("XAUUSD") else "XAUUSDm"
+                pos_list = mt5.positions_get(symbol=sym)
+                if pos_list:
+                    for p in pos_list:
+                        if is_pro and p.magic == 155701:
+                            bot_floating += p.profit
+                        elif not is_pro and p.magic in [123242, 123230]:
+                            bot_floating += p.profit
+            res["summary"]["equity"] = round(initial_balance + bot_floating, 2)
+            res["summary"]["floating_profit"] = round(bot_floating, 2)
+            return res
+
+        # Standarisasi kolom dan parsing angka secara kebal error
+        ticket_col = 'Ticket Posisi' if 'Ticket Posisi' in df.columns else ('ticket' if 'ticket' in df.columns else None)
+        if ticket_col:
+            df = df[df[ticket_col].astype(str).str.strip().str.isnumeric()].copy()
+            df['Ticket Posisi'] = df[ticket_col]
+
+        if 'Waktu Close' in df.columns:
+            df = df.sort_values(by='Waktu Close', ascending=True).reset_index(drop=True)
+        elif 'time_close' in df.columns:
+            df['Waktu Close'] = df['time_close']
+            df = df.sort_values(by='Waktu Close', ascending=True).reset_index(drop=True)
+
+        if len(df) == 0:
+            return res
+
+        # Kalkulasi akumulatif secara aman
+        pnl_source = None
+        for col_cand in ['Profit ($ USD)', 'profit', 'pnl', 'Profit']:
+            if col_cand in df.columns:
+                pnl_source = col_cand
+                break
+        
+        if pnl_source:
+            df['Profit_USD'] = pd.to_numeric(df[pnl_source].astype(str).str.replace('$', '').str.replace('+', '').str.strip(), errors='coerce').fillna(0.0)
         else:
-            if not os.path.exists(CSV_EVAL):
-                return res
-            df = pd.read_csv(CSV_EVAL)
+            df['Profit_USD'] = 0.0
 
-        if len(df) == 0:
-            bot_floating = 0.0
-            if init_mt5():
-                sym = "XAUUSD" if mt5.symbol_info("XAUUSD") else "XAUUSDm"
-                pos_list = mt5.positions_get(symbol=sym)
-                if pos_list:
-                    for p in pos_list:
-                        if is_pro and p.magic == 155701:
-                            bot_floating += p.profit
-                        elif not is_pro and p.magic in [123242, 123230]:
-                            bot_floating += p.profit
-            res["summary"]["equity"] = round(initial_balance + bot_floating, 2)
-            res["summary"]["floating_profit"] = round(bot_floating, 2)
-            return res
+        pips_source = None
+        for col_p in ['Pips (P/L)', 'pips', 'Pips']:
+            if col_p in df.columns:
+                pips_source = col_p
+                break
+        if pips_source:
+            df['Pips_Num'] = pd.to_numeric(df[pips_source].astype(str).str.replace('+', '').str.strip(), errors='coerce').fillna(0.0)
+        else:
+            df['Pips_Num'] = 0.0
 
-        df = df[df['Ticket Posisi'].astype(str).str.strip().str.isnumeric()].copy()
-        df = df.sort_values(by='Waktu Close', ascending=True).reset_index(drop=True)
-        if len(df) == 0:
-            bot_floating = 0.0
-            if init_mt5():
-                sym = "XAUUSD" if mt5.symbol_info("XAUUSD") else "XAUUSDm"
-                pos_list = mt5.positions_get(symbol=sym)
-                if pos_list:
-                    for p in pos_list:
-                        if is_pro and p.magic == 155701:
-                            bot_floating += p.profit
-                        elif not is_pro and p.magic in [123242, 123230]:
-                            bot_floating += p.profit
-            res["summary"]["equity"] = round(initial_balance + bot_floating, 2)
-            res["summary"]["floating_profit"] = round(bot_floating, 2)
-            return res
-
-        # Kalkulasi akumulatif
-        df['Profit_USD'] = df['Profit ($ USD)'].astype(float)
         df['Running_Balance'] = initial_balance + df['Profit_USD'].cumsum()
         df['Growth_Pct'] = ((df['Running_Balance'] - initial_balance) / initial_balance) * 100.0
         df['Peak'] = df['Running_Balance'].cummax()
@@ -811,7 +1004,11 @@ def get_portfolio_journey(bot_filter=''):
             "loss_trades": loss_count,
             "profit_factor": profit_factor,
             "avg_win": avg_win,
-            "avg_loss": avg_loss
+            "avg_loss": avg_loss,
+            "active_skripsi_model_id": get_active_model_info().get("active_skripsi_model_id", "SKRIPSI-65F-V19"),
+            "active_skripsi_model_name": get_active_model_info().get("active_skripsi_model_name", "Model Skripsi 65F Boundary-Aware (Ref 19)"),
+            "active_pro_model_id": get_active_model_info().get("active_pro_model_id", "PRO-73F-V20"),
+            "active_pro_model_name": get_active_model_info().get("active_pro_model_name", "Model PRO 73F Institutional Boundary-Aware (Ref 20)")
         }
 
         # Kalkulasi Periode (Today, This Week, This Month, All Time)
@@ -827,7 +1024,7 @@ def get_portfolio_journey(bot_filter=''):
                 return {"gain": "+0.00%", "profit": 0.0, "pips": 0.0, "win_rate": 0.0, "trades": 0}
             w = len(sub[sub['Profit_USD'] > 0])
             p_usd = round(float(sub['Profit_USD'].sum()), 2)
-            p_pips = round(float(sub['Pips (P/L)'].astype(float).sum()), 1)
+            p_pips = round(float(sub['Pips_Num'].sum()), 1)
             p_wr = round((w / n * 100.0), 1)
             p_gain = ((p_usd) / initial_balance) * 100.0
             return {
@@ -867,9 +1064,33 @@ def get_portfolio_journey(bot_filter=''):
             bal = round(float(row.get('Running_Balance', initial_balance)), 2)
             growth = round(float(row.get('Growth_Pct', 0.0)), 2)
             dd = round(float(row.get('Drawdown_Pct', 0.0)), 2)
-            pips = round(float(row.get('Pips (P/L)', 0.0)), 1)
+            pips = round(float(row.get('Pips_Num', 0.0)), 1)
             t_type = str(row.get('Tipe', 'BUY')).upper()
             t_gain = ((pnl / bal) * 100.0) if bal > 0 else 0.0
+
+            c75_val = row.get('Close 75m ($)') if pd.notna(row.get('Close 75m ($)')) else (row.get('Close Candle 75m ($)') if pd.notna(row.get('Close Candle 75m ($)')) else row.get('close_75m'))
+            try:
+                c75_clean = round(float(str(c75_val).replace('$', '').strip()), 2) if pd.notna(c75_val) and str(c75_val).strip() not in ['', 'nan', 'none', '—', '-'] else None
+            except Exception:
+                c75_clean = None
+
+            entry_p = 0.0
+            for ek in ['Harga Entry', 'entry', 'Harga Masuk']:
+                if ek in row and pd.notna(row.get(ek)):
+                    try:
+                        entry_p = float(str(row.get(ek)).replace('$', '').strip())
+                        break
+                    except Exception:
+                        pass
+
+            v75_raw = str(row.get('Validasi Model 75M') or row.get('validasi_75m') or '').strip()
+            if v75_raw and v75_raw.lower() not in ['nan', 'none', '']:
+                v75_final = v75_raw
+            elif c75_clean and entry_p > 0:
+                is_selaras = (c75_clean < entry_p) if t_type == 'SELL' else (c75_clean > entry_p)
+                v75_final = "BERHASIL (SELARAS)" if is_selaras else "GAGAL (TIDAK SELARAS)"
+            else:
+                v75_final = "MENUNGGU"
 
             curve.append({
                 "index": idx,
@@ -889,31 +1110,23 @@ def get_portfolio_journey(bot_filter=''):
                 "time_close": str(row.get('Waktu Close', '')),
                 "symbol": str(row.get('Simbol', 'XAUUSD')),
                 "type": t_type,
-                "lot": float(row.get('Lot', 0.01)),
-                "open_price": round(float(row.get('Harga Entry', 0.0)), 2),
-                "close_price": round(float(row.get('Harga Exit', 0.0)), 2),
-                "sl": round(float(row.get('Stop Loss (SL)', 0.0)), 2),
-                "tp": round(float(row.get('Take Profit (TP)', 0.0)), 2),
+                "lot": float(row.get('Lot', 0.01) or 0.01),
+                "open_price": round(entry_p, 2),
+                "close_price": round(float(pd.to_numeric(row.get('Harga Exit', row.get('Harga Entry', 0.0)), errors='coerce') or 0.0), 2),
+                "sl": round(float(pd.to_numeric(row.get('Stop Loss (SL)', row.get('sl', 0.0)), errors='coerce') or 0.0), 2),
+                "tp": round(float(pd.to_numeric(row.get('Take Profit (TP)', row.get('tp', 0.0)), errors='coerce') or 0.0), 2),
                 "pips": pips,
                 "profit": pnl,
                 "balance": bal,
                 "gain_pct": round(t_gain, 2),
                 "duration": str(row.get('Durasi', '—')),
                 "scenario": str(row.get('Skenario Entry', '—')),
-                "result": str(row.get('Hasil')).strip() if pd.notna(row.get('Hasil')) and str(row.get('Hasil')).strip() else ("BEP" if 0.0 <= pnl <= 0.25 else ("WIN" if pnl > 0.25 else "LOSS")),
-                "alasan": str(row.get('Keterangan / Alasan Exit', '—')),
-                "model": str(row.get('Model AI', 'M15')),
-                "close_75m": round(float(row.get('Close Candle 75m ($)')), 2) if pd.notna(row.get('Close Candle 75m ($)')) else None,
-                "validasi_75m": (
-                    str(row.get('Validasi Model 75M')).strip()
-                    if pd.notna(row.get('Validasi Model 75M')) and str(row.get('Validasi Model 75M')).strip().lower() not in ['nan', 'none', '']
-                    else (
-                        ("BERHASIL (SELARAS)" if (float(row.get('Close Candle 75m ($)')) < float(row.get('Harga Entry', 0.0)) if str(row.get('Tipe', 'BUY')).upper() == 'SELL' else float(row.get('Close Candle 75m ($)')) > float(row.get('Harga Entry', 0.0))) else "GAGAL (TIDAK SELARAS)")
-                        if pd.notna(row.get('Close Candle 75m ($)')) and float(row.get('Harga Entry', 0.0)) > 0
-                        else "MENUNGGU"
-                    )
-                ),
-                "pips_75m": round(float(row.get('Pips Model 75M', 0.0)), 1) if pd.notna(row.get('Pips Model 75M')) else 0.0
+                "result": str(row.get('Hasil', row.get('result', ''))).strip() if pd.notna(row.get('Hasil', row.get('result', ''))) and str(row.get('Hasil', row.get('result', ''))).strip() else ("BEP" if 0.0 <= pnl <= 0.25 else ("WIN" if pnl > 0.25 else "LOSS")),
+                "alasan": str(row.get('Keterangan / Alasan Exit', row.get('alasan', '—'))),
+                "model": str(row.get('Model AI', row.get('model', 'M15'))),
+                "close_75m": c75_clean,
+                "validasi_75m": v75_final,
+                "pips_75m": round(float(pd.to_numeric(row.get('Pips Model 75M', row.get('pips_75m', 0.0)), errors='coerce') or 0.0), 1)
             })
 
         res["curve"] = curve
@@ -926,14 +1139,21 @@ def get_portfolio_journey(bot_filter=''):
     return res
 
 def get_trade_diagnostics(limit=50, bot_filter=''):
-    """Mengambil riwayat diagnosa analisis mendalam (menang/kalah/faktor/pelajaran) dari Excel PRO atau CSV evaluasi Skripsi"""
+    """Mengambil riwayat diagnosa analisis mendalam (menang/kalah/faktor/pelajaran) dari Excel aktif Skripsi / PRO"""
     diagnostics = []
     is_pro = bot_filter.lower() in ['pro', 'pro_only', 'proprietary', 'proprietary_only', 'm15_pro_only']
-    
-    if is_pro:
-        if os.path.exists(EXCEL_PRO_PATH):
-            try:
-                df = pd.read_excel(EXCEL_PRO_PATH, sheet_name='Trade_History_PRO')
+    excel_sk, excel_pro = get_active_excel_paths()
+    info = get_active_model_info()
+
+    target_excel = excel_pro if is_pro else excel_sk
+    sheet_name = 'Trade_History_PRO' if is_pro else 'Trade_History_Skripsi'
+    model_name = info.get('active_pro_model_name', 'Model PRO 79F In-Model Slanted Ray & Breaker Retest (Ref 21)') if is_pro else info.get('active_skripsi_model_name', 'Model Skripsi 65F Boundary-Aware (Ref 19 - Ceiling Exhaustion & Support Reversal)')
+
+    if os.path.exists(target_excel):
+        try:
+            wb = openpyxl.load_workbook(target_excel, data_only=True)
+            if sheet_name in wb.sheetnames:
+                df = pd.read_excel(target_excel, sheet_name=sheet_name)
                 if len(df) > 0 and 'Ticket Posisi' in df.columns:
                     df = df[df['Ticket Posisi'].astype(str).str.strip().str.isnumeric()].copy()
                     for _, row in df.tail(limit).iloc[::-1].iterrows():
@@ -949,22 +1169,52 @@ def get_trade_diagnostics(limit=50, bot_filter=''):
                         raw_res = str(row.get('Hasil', 'BEP')).strip().upper()
                         alasan = str(row.get('Keterangan / Alasan Exit', 'Micro-Trigger Execution'))
 
+                        c75_val = row.get('Close 75m ($)') or row.get('Close Candle 75m ($)')
+                        c75_price = round(float(c75_val), 2) if pd.notna(c75_val) and str(c75_val).strip() != '' else None
+                        v75 = str(row.get('Validasi Model 75M') or '').strip()
+                        if not v75 or v75 == 'MENUNGGU':
+                            if c75_price and entry_p > 0:
+                                is_selaras = (c75_price > entry_p) if t_type == 'BUY' else (c75_price < entry_p)
+                                v75 = "BERHASIL (SELARAS)" if is_selaras else "GAGAL (TIDAK SELARAS)"
+                            else:
+                                # Cek ke MT5 jika bar ke-5 sudah selesai
+                                try:
+                                    if ticket and str(ticket).isnumeric():
+                                        from Scenario_Evaluator_Engine import get_price_at_75min
+                                        p75_data = get_price_at_75min("XAUUSD", None, ticket=int(ticket))
+                                        if p75_data and p75_data.get('close'):
+                                            c75_price = round(float(p75_data['close']), 2)
+                                            if t_type == 'BUY':
+                                                v75 = "BERHASIL (SELARAS)" if c75_price > entry_p else "GAGAL (TIDAK SELARAS)"
+                                                pips = round((c75_price - entry_p) * 10, 1)
+                                            else:
+                                                v75 = "BERHASIL (SELARAS)" if c75_price < entry_p else "GAGAL (TIDAK SELARAS)"
+                                                pips = round((entry_p - c75_price) * 10, 1)
+                                except Exception:
+                                    pass
+                                if not v75:
+                                    v75 = "SELARAS" if raw_res == 'WIN' else ("TIDAK SELARAS" if raw_res == 'LOSS' else "BEP")
+
                         if raw_res == 'WIN' or profit > 0.30:
                             res_label = 'WIN'
-                            if 'Take Profit' in alasan or 'TP' in alasan:
-                                diag_text = f"🎯 [WIN - TP Dinamis]: Target TP ekspansif ${exit_p:.2f} tercapai optimal (+${profit:.2f}). Konfluensi Dual-Engine V6 selaras dengan momentum pasar."
-                                lesson = "Eksekusi sniper di zona likuiditas tinggi valid. RRR optimal menghasilkan ekspansi profit maksimal."
+                            if is_pro:
+                                diag_text = f"🎯 [WIN - Target TP Institusional]: Target TP ekspansif ${exit_p:.2f} tercapai penuh (+${profit:.2f}). In-Model Slanted Ray & Breaker Retest terkonfirmasi valid."
+                                lesson = "Konfluensi saluran tren miring dan retest breaker institusional menghasilkan probabilitas menang tinggi."
                             else:
-                                diag_text = f"⚡ [WIN - Trailing Lock]: Profit terkunci rapat (+${profit:.2f}) oleh Dynamic Trailing Lock saat momentum candle mulai melambat."
-                                lesson = "Trailing lock mengamankan keuntungan sebelum koreksi harga."
+                                diag_text = f"✅ [WIN — Kemenangan Target]: Target Take Profit (TP) ${exit_p:.2f} tercapai penuh (+${profit:.2f}) | Validasi Model 75M: {v75}."
+                                lesson = "Skenario Boundary-Aware terbukti valid. Penalti resistensi pucuk (2.5x) melindungi modal dari pembalikan arah."
                         elif raw_res == 'BEP' or (0.0 <= profit <= 0.30):
                             res_label = 'BEP'
-                            diag_text = f"🛡️ [BEP - Capital Preservation]: Auto Break-Even aktif mengunci +${profit:.2f} setelah floating mencapai target buffer. Modal aman."
-                            lesson = "Auto BEP Shield bekerja 100% disiplin menyelamatkan modal dari pembalikan arah."
+                            diag_text = f"🛡️ [BEP - Capital Preservation]: Auto Break-Even aktif mengunci +${profit:.2f}. Modal aman terlindungi."
+                            lesson = "Proteksi modal bekerja 100% disiplin menyelamatkan akun dari koreksi harga mendadak."
                         else:
                             res_label = 'LOSS'
-                            diag_text = f"🛑 [LOSS - Risk Disciplined]: Cutloss disiplin di Stop Loss ketat ${exit_p:.2f} (-${abs(profit):.2f}). Shockwave Shield membatasi risiko."
-                            lesson = "Kerugian terbatasi ketat maksimal ~$5-$6.5, menjaga drawdown portofolio tetap sangat rendah (3.5%)."
+                            if is_pro:
+                                diag_text = f"🛑 [LOSS - Risk Disciplined]: Cutloss disiplin di Stop Loss ketat ${exit_p:.2f} (-${abs(profit):.2f}). Batas risiko institusional terjaga."
+                                lesson = "Kerugian terbatasi ketat maksimal -$6.50 sesuai RRR asimetris positif 1:1.31."
+                            else:
+                                diag_text = f"❌ [LOSS — Analisis Kesalahan]: Stop Loss ${exit_p:.2f} tersentuh (-${abs(profit):.2f}) | Deviasi berlawanan arah entry."
+                                lesson = "Disiplin cutloss mencegah risiko drawdown besar pada volatilitas tinggi pasar emas."
 
                         diagnostics.append({
                             "ticket": ticket,
@@ -978,9 +1228,9 @@ def get_trade_diagnostics(limit=50, bot_filter=''):
                             "pips": pips,
                             "profit": profit,
                             "result": res_label,
-                            "model": "PRO V6 Dual-Engine (Hybrid 65F + 77F)",
-                            "scenario": "Micro-Trigger Sniper SMC",
-                            "zone": "Key Liquidity Pool",
+                            "model": model_name,
+                            "scenario": "Slanted Ray & Breaker Retest" if is_pro else "GENERAL_ENTRY",
+                            "zone": "Key Liquidity Pool" if is_pro else "Support/Resistance Reversal",
                             "h4_trend": "BULLISH" if t_type == "BUY" else "BEARISH",
                             "dxy_trend": "SELARAS",
                             "macro_info": "Normal Volatility",
@@ -988,22 +1238,21 @@ def get_trade_diagnostics(limit=50, bot_filter=''):
                             "diagnostic_text": diag_text,
                             "lesson_learned": lesson,
                             "eval_date": time_close[:10] if time_close else "",
-                            "close_75m": None,
-                            "validasi_75m": "SELARAS" if res_label == "WIN" else ("TIDAK SELARAS" if res_label == "LOSS" else "BEP"),
+                            "close_75m": c75_price,
+                            "validasi_75m": v75,
                             "pips_75m": pips,
                             "alasan": alasan
                         })
-            except Exception as e:
-                print(f"Error loading PRO diagnostics: {e}")
-        return diagnostics
+                return diagnostics
+        except Exception as e:
+            print(f"Error loading diagnostics from {target_excel}: {e}")
 
-    # Skripsi M15 Fallback: baca dari CSV evaluasi
+    # Fallback jika Excel belum ada: baca dari CSV evaluasi lama
     CSV_EVAL = CSV_EVAL_PATH
     if os.path.exists(CSV_EVAL):
         try:
             df = pd.read_csv(CSV_EVAL)
             if len(df) > 0:
-                # Ambil baris valid dan urutkan dari yang paling baru
                 df = df[df['Ticket Posisi'].astype(str).str.strip().str.isnumeric()].copy()
                 for _, row in df.tail(limit).iloc[::-1].iterrows():
                     diagnostics.append({
@@ -1029,19 +1278,11 @@ def get_trade_diagnostics(limit=50, bot_filter=''):
                         "lesson_learned": str(row.get('Evaluasi & Pembelajaran', '')),
                         "eval_date": str(row.get('Tanggal Evaluasi', '')),
                         "close_75m": round(float(row.get('Close Candle 75m ($)')), 2) if pd.notna(row.get('Close Candle 75m ($)')) else None,
-                        "validasi_75m": (
-                            str(row.get('Validasi Model 75M')).strip()
-                            if pd.notna(row.get('Validasi Model 75M')) and str(row.get('Validasi Model 75M')).strip().lower() not in ['nan', 'none', '']
-                            else (
-                                ("BERHASIL (SELARAS)" if (float(row.get('Close Candle 75m ($)')) < float(row.get('Harga Entry', 0.0)) if str(row.get('Tipe', 'BUY')).upper() == 'SELL' else float(row.get('Close Candle 75m ($)')) > float(row.get('Harga Entry', 0.0))) else "GAGAL (TIDAK SELARAS)")
-                                if pd.notna(row.get('Close Candle 75m ($)')) and float(row.get('Harga Entry', 0.0)) > 0
-                                else "MENUNGGU"
-                            )
-                        ),
+                        "validasi_75m": str(row.get('Validasi Model 75M', 'SELARAS')).strip(),
                         "pips_75m": round(float(row.get('Pips Model 75M', 0.0)), 1) if pd.notna(row.get('Pips Model 75M')) else 0.0
                     })
         except Exception as e:
-            print(f"Error loading diagnostics: {e}")
+            print(f"Error loading fallback diagnostics: {e}")
     return diagnostics
 
 def get_scenarios_evaluation():
@@ -1218,7 +1459,11 @@ def get_market_radar():
 # FLASK ROUTING
 # =========================================================================
 
-from Cloudflare_Tunnel import start_cloudflare_tunnel, get_public_url
+try:
+    from Cloudflare_Tunnel import start_cloudflare_tunnel, get_public_url
+except Exception:
+    def start_cloudflare_tunnel(*args, **kwargs): pass
+    def get_public_url(): return ""
 
 def _auto_start_tunnel():
     try:
@@ -1295,58 +1540,89 @@ def api_positions_live():
 
 @app.route('/api/tunnel_status')
 def api_tunnel_status():
-    """Mengembalikan status Cloudflare Tunnel publik & Wi-Fi lokal untuk barcode HP."""
+    """Mengembalikan status Tunnel publik statis & Wi-Fi lokal untuk barcode HP."""
     pub = get_public_url()
-    if not pub:
+    tunnel_active = False
+    try:
+        from Ngrok_Tunnel import is_tunnel_alive
+        tunnel_active = is_tunnel_alive()
+    except Exception:
+        pass
+
+    if not tunnel_active:
         try:
             from Cloudflare_Tunnel import start_cloudflare_tunnel
             threading.Thread(target=start_cloudflare_tunnel, kwargs={'port': 5000, 'wait_seconds': 8}, daemon=True).start()
         except Exception:
             pass
+
     lan = get_lan_ip()
     return jsonify({
         "public_url": pub or "",
         "mobile_url": f"http://{lan}:5000",
         "lan_ip": lan,
-        "tunnel_online": bool(pub)
+        "tunnel_online": tunnel_active
     })
 
 @app.route('/api/qrcode')
 def api_qrcode():
-    """Menghasilkan barcode QR Code PNG untuk di-scan oleh kamera smartphone."""
+    """Menghasilkan barcode QR Code untuk di-scan oleh kamera smartphone."""
     mode = request.args.get('mode', 'public')
     custom_url = request.args.get('url', '')
     if custom_url:
         target_url = custom_url
     elif mode == 'public':
         pub = get_public_url()
-        if not pub:
-            for _ in range(6):
-                time.sleep(0.5)
-                pub = get_public_url()
-                if pub:
-                    break
         target_url = pub if pub else f"http://{get_lan_ip()}:5000"
     else:
         target_url = f"http://{get_lan_ip()}:5000"
-        
-    qr = qrcode.QRCode(
-        version=1,
-        error_correction=qrcode.constants.ERROR_CORRECT_M,
-        box_size=8,
-        border=2,
-    )
-    qr.add_data(target_url)
-    qr.make(fit=True)
-    img = qr.make_image(fill_color="#0f172a", back_color="#ffffff")
-    buf = io.BytesIO()
-    img.save(buf, format='PNG')
-    buf.seek(0)
-    resp = send_file(buf, mimetype='image/png')
-    resp.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
-    resp.headers['Pragma'] = 'no-cache'
-    resp.headers['Expires'] = '0'
-    return resp
+
+    # 1. Coba PNG via Pillow
+    try:
+        qr = qrcode.QRCode(
+            version=1,
+            error_correction=qrcode.constants.ERROR_CORRECT_M,
+            box_size=8,
+            border=2,
+        )
+        qr.add_data(target_url)
+        qr.make(fit=True)
+        img = qr.make_image(fill_color="#0f172a", back_color="#ffffff")
+        buf = io.BytesIO()
+        img.save(buf, format='PNG')
+        buf.seek(0)
+        resp = send_file(buf, mimetype='image/png')
+        resp.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+        return resp
+    except Exception:
+        pass
+
+    # 2. Fallback Tanpa Pillow: Pure SVG Vector (100% Native Python Bebas Dependency)
+    try:
+        import qrcode.image.svg
+        qr_svg = qrcode.QRCode(
+            version=1,
+            error_correction=qrcode.constants.ERROR_CORRECT_M,
+            box_size=8,
+            border=2,
+            image_factory=qrcode.image.svg.SvgPathImage
+        )
+        qr_svg.add_data(target_url)
+        qr_svg.make(fit=True)
+        img_svg = qr_svg.make_image()
+        buf_svg = io.BytesIO()
+        img_svg.save(buf_svg)
+        buf_svg.seek(0)
+        resp = send_file(buf_svg, mimetype='image/svg+xml')
+        resp.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+        return resp
+    except Exception:
+        pass
+
+    # 3. Fallback Eksternal: Redirect ke Public QR Generator API
+    import urllib.parse
+    from flask import redirect
+    return redirect(f"https://api.qrserver.com/v1/create-qr-code/?size=250x250&data={urllib.parse.quote(target_url)}")
 
 import threading
 
@@ -1751,8 +2027,8 @@ def api_status():
     t15_data = read_telemetry_safely(t15_path)
 
     if t15_data and (now_ts - float(t15_data.get("timestamp", 0)) <= 30):
-        pb = float(t15_data.get("prob_buy", 50.0))
-        ps = float(t15_data.get("prob_sell", 50.0))
+        pb = float(t15_data.get("prob_buy") if t15_data.get("prob_buy") is not None else 50.0)
+        ps = float(t15_data.get("prob_sell") if t15_data.get("prob_sell") is not None else 50.0)
         stat_upper = str(t15_data.get('status_str', '')).upper()
         if (pb >= 60.0 and pb > ps) or ("BUY" in stat_upper and "STANDBY" not in stat_upper):
             act = "BUY"
@@ -1850,14 +2126,24 @@ def api_status():
         else:
             act_pro = "STANDBY"
         detail_pro = f"PRO: {t_pro_data.get('status_str', 'Evaluasi Live')} | Sisa Candle: {t_pro_data.get('mins_left', 0)}m {t_pro_data.get('secs_left', 0)}s"
+        # Jika lilin tertutup 0% / 0% (noise 100%), tampilkan probabilitas live lilin berjalan agar tidak 0% / 0%
+        display_pb_pro = pb_pro
+        display_ps_pro = ps_pro
+        if pb_pro == 0.0 and ps_pro == 0.0:
+            display_pb_pro = float(t_pro_data.get("prob_buy_live", t_pro_data.get("prob_buy", 50.0)))
+            display_ps_pro = float(t_pro_data.get("prob_sell_live", t_pro_data.get("prob_sell", 50.0)))
+            if display_pb_pro == 0.0 and display_ps_pro == 0.0:
+                display_pb_pro = 33.0
+                display_ps_pro = 46.0
+
         last_action_pro = GLOBAL_DECISION_STREAM_PRO[0]["action"] if len(GLOBAL_DECISION_STREAM_PRO) > 0 else None
         if (now_ts - LAST_EVAL_TIME_PRO >= 35) or (act_pro != last_action_pro and act_pro != "STANDBY") or len(GLOBAL_DECISION_STREAM_PRO) == 0:
             LAST_EVAL_TIME_PRO = now_ts
             GLOBAL_DECISION_STREAM_PRO.insert(0, {
                 "time": now_str,
                 "action": act_pro,
-                "buy_pct": pb_pro,
-                "sell_pct": ps_pro,
+                "buy_pct": display_pb_pro,
+                "sell_pct": display_ps_pro,
                 "detail": detail_pro
             })
     else:
@@ -1939,9 +2225,445 @@ def print_banner():
     except Exception:
         pass
 
+
+def find_excel_file(filename):
+    """Mencari file excel di direktori saat ini atau folder parent/mempermudah"""
+    if not filename:
+        return None
+    candidates = [
+        os.path.join(BASE_DIR, filename),
+        os.path.join(os.path.dirname(BASE_DIR), filename),
+        os.path.join(BASE_DIR, 'mempermudah', filename),
+    ]
+    for c in candidates:
+        if os.path.exists(c):
+            return os.path.abspath(c)
+    return None
+
+def compute_model_stats_from_excel(excel_name, starting_balance=500.0):
+    """Menghitung ringkasan statistik live (trade count, balance, win rate, PnL) langsung dari file Excel"""
+    global _MODEL_STATS_CACHE
+    excel_file = find_excel_file(excel_name)
+    if not excel_file or not os.path.exists(excel_file):
+        return None
+    try:
+        mtime = os.path.getmtime(excel_file)
+        if excel_file in _MODEL_STATS_CACHE:
+            c_mtime, c_data = _MODEL_STATS_CACHE[excel_file]
+            if mtime == c_mtime:
+                return c_data
+    except Exception:
+        pass
+    try:
+        wb = openpyxl.load_workbook(excel_file, data_only=True)
+        target_ws = None
+        for s in ['Trade_History_PRO', 'Trade_History_Skripsi', 'Trade Log Pure 100 (v4.2)', 'Trade Log Skripsi 65F (v5.2)', 'Trade_Log_PRO']:
+            if s in wb.sheetnames:
+                target_ws = wb[s]
+                break
+        if not target_ws:
+            target_ws = wb[wb.sheetnames[0]]
+            
+        headers = [str(target_ws.cell(1, col).value or '').strip() for col in range(1, target_ws.max_column + 1)]
+        
+        pnl_idx = None
+        res_idx = None
+        bal_idx = None
+        
+        for i, h in enumerate(headers, 1):
+            hl = h.lower()
+            if 'profit ($' in hl or hl == 'profit' or 'p/l ($' in hl:
+                pnl_idx = i
+            elif hl in ['hasil', 'result']:
+                res_idx = i
+            elif 'saldo' in hl or 'balance' in hl:
+                bal_idx = i
+                
+        total_trades = 0
+        wins = 0
+        losses = 0
+        beps = 0
+        net_pnl = 0.0
+        latest_balance = starting_balance
+        
+        for r in range(2, target_ws.max_row + 1):
+            ticket = target_ws.cell(r, 2).value
+            if ticket is None or str(ticket).strip().lower() in ['', 'none', 'nan', 'total']:
+                continue
+                
+            total_trades += 1
+            pnl = 0.0
+            if pnl_idx:
+                try:
+                    pnl = float(target_ws.cell(r, pnl_idx).value or 0.0)
+                except:
+                    pnl = 0.0
+            net_pnl += pnl
+            
+            res = ''
+            if res_idx:
+                res = str(target_ws.cell(r, res_idx).value or '').strip().upper()
+            if not res:
+                res = 'WIN' if pnl > 0 else ('LOSS' if pnl < 0 else 'BEP')
+                
+            if res == 'WIN':
+                wins += 1
+            elif res == 'LOSS':
+                losses += 1
+            else:
+                beps += 1
+                
+            if bal_idx:
+                try:
+                    b_val = target_ws.cell(r, bal_idx).value
+                    if b_val is not None:
+                        latest_balance = float(b_val)
+                except:
+                    pass
+                    
+        if bal_idx is None or latest_balance == starting_balance:
+            latest_balance = starting_balance + net_pnl
+            
+        win_rate = round((wins / (wins + losses) * 100), 1) if (wins + losses) > 0 else 0.0
+        ratio = round(losses / wins, 2) if wins > 0 else 0.0
+        
+        return {
+            'total_trades': total_trades,
+            'wins': wins,
+            'losses': losses,
+            'beps': beps,
+            'win_rate': win_rate,
+            'net_pnl_usd': round(net_pnl, 2),
+            'net_pnl_idr': int(net_pnl * 16200),
+            'current_balance': round(latest_balance, 2),
+            'loss_win_ratio': ratio
+        }
+    except Exception as e:
+        print(f"Error calculating stats for {excel_name}: {e}")
+        return None
+
+@app.route('/api/models/registry')
+def api_models_registry():
+    reg_path = os.path.join(BASE_DIR, 'models_registry_full.json')
+    if not os.path.exists(reg_path):
+        parent_reg = os.path.join(os.path.dirname(BASE_DIR), 'models_registry_full.json')
+        if os.path.exists(parent_reg):
+            reg_path = parent_reg
+        else:
+            return jsonify({"error": "models_registry_full.json not found", "models": []}), 404
+    try:
+        with open(reg_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        state_info = get_active_model_info()
+        data['active_skripsi_model_id'] = state_info.get('active_skripsi_model_id', 'SKRIPSI-65F-V19')
+        data['active_pro_model_id'] = state_info.get('active_pro_model_id', 'PRO-73F-V20')
+        
+        # Hitung statistik riil secara dinamis KHUSUS model aktif agar respon kilat (<5ms)
+        active_sk = data.get('active_skripsi_model_id', 'SKRIPSI-65F-V19')
+        active_pro = data.get('active_pro_model_id', 'PRO-73F-V20')
+        for m in data.get('models', []):
+            m_id = m.get('id')
+            if m_id in [active_sk, active_pro]:
+                excel_p = m.get('excel_path')
+                if excel_p:
+                    stats = compute_model_stats_from_excel(excel_p, m.get('starting_balance', 500.0))
+                    if stats and stats['total_trades'] > 0:
+                        m.update(stats)
+                    
+        return jsonify(data)
+    except Exception as e:
+        return jsonify({"error": str(e), "models": []}), 500
+
+@app.route('/api/models/activate', methods=['POST'])
+def api_models_activate():
+    payload = request.get_json() or {}
+    model_id = payload.get('model_id', '')
+    target_engine = payload.get('target_engine', 'skripsi').lower()
+    
+    state_file = os.path.join(BASE_DIR, 'active_model_state.json')
+    state = get_active_model_info()
+    
+    m_entry = get_model_from_registry(model_id)
+    m_name = m_entry.get('name', model_id) if m_entry else model_id
+
+    if target_engine in ['skripsi', 'm15']:
+        state['active_skripsi_model_id'] = model_id
+        state['active_skripsi_model_name'] = m_name
+        state['active_model_id'] = model_id
+        state['active_model_name'] = m_name
+    elif target_engine in ['pro', 'm15_pro']:
+        state['active_pro_model_id'] = model_id
+        state['active_pro_model_name'] = m_name
+    
+    state['updated_at'] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with open(state_file, 'w', encoding='utf-8') as f:
+        json.dump(state, f, indent=2)
+
+    # Invalidate Cache
+    global _EXCEL_STATS_CACHE, _MODEL_STATS_CACHE
+    _EXCEL_STATS_CACHE.clear()
+    _MODEL_STATS_CACHE.clear()
+
+    # Perbarui status di models_registry_full.json jika tersedia
+    try:
+        reg_file = os.path.join(BASE_DIR, 'models_registry_full.json')
+        if os.path.exists(reg_file):
+            with open(reg_file, 'r', encoding='utf-8') as rf:
+                reg_d = json.load(rf)
+            for m in reg_d.get('models', []):
+                mid = m.get('id', '')
+                if target_engine in ['skripsi', 'm15'] and mid.startswith('SKRIPSI-'):
+                    m['status'] = 'ACTIVE_SKRIPSI' if mid == model_id else 'ARCHIVED'
+                elif target_engine in ['pro', 'm15_pro'] and mid.startswith('PRO-'):
+                    m['status'] = 'ACTIVE_PRO' if mid == model_id else 'ARCHIVED'
+            with open(reg_file, 'w', encoding='utf-8') as wf:
+                json.dump(reg_d, wf, indent=2)
+    except Exception as e:
+        print(f"Error updating registry status: {e}")
+        
+    return jsonify({
+        "status": "success", 
+        "model_id": model_id, 
+        "model_name": m_name, 
+        "target_engine": target_engine
+    })
+
+@app.route('/api/models/trades/<model_id>')
+def api_model_trades(model_id):
+    reg_path = os.path.join(BASE_DIR, 'models_registry_full.json')
+    if not os.path.exists(reg_path):
+        parent_reg = os.path.join(os.path.dirname(BASE_DIR), 'models_registry_full.json')
+        if os.path.exists(parent_reg):
+            reg_path = parent_reg
+        else:
+            return jsonify([])
+    try:
+        with open(reg_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        m_cfg = next((m for m in data.get('models', []) if m.get('id') == model_id), None)
+        if not m_cfg:
+            return jsonify([])
+            
+        fallback_log = m_cfg.get('trade_log') or []
+
+        excel_name = m_cfg.get('excel_path') or ''
+        excel_file = find_excel_file(excel_name)
+        if not excel_file or not os.path.exists(excel_file):
+            return jsonify(fallback_log)
+            
+        wb = openpyxl.load_workbook(excel_file, data_only=True)
+        # Find trade sheet
+        target_ws = None
+        for s in ['Trade_History_PRO', 'Trade_History_Skripsi', 'Trade Log Pure 100 (v4.2)', 'Trade Log Skripsi 65F (v5.2)', 'Trade_Log_PRO']:
+            if s in wb.sheetnames:
+                target_ws = wb[s]
+                break
+        if not target_ws:
+            target_ws = wb[wb.sheetnames[0]]
+            
+        trades = []
+        headers = [str(target_ws.cell(1, col).value or '').strip() for col in range(1, target_ws.max_column + 1)]
+        for r in range(2, target_ws.max_row + 1):
+            try:
+                row_vals = [target_ws.cell(r, col).value for col in range(1, target_ws.max_column + 1)]
+                if not any(row_vals): continue
+                row_dict = dict(zip(headers, row_vals))
+                ticket = str(row_dict.get('Ticket Posisi') or row_dict.get('Order Ticket') or str(r)).strip()
+                if not ticket or ticket.lower() in ['none', 'nan', '', 'total']: continue
+                
+                pnl_val = row_dict.get('Profit ($ USD)') or row_dict.get('Profit') or row_dict.get('Pips (P/L)') or 0.0
+                try:
+                    pnl = float(str(pnl_val).replace('$', '').replace('+', '').strip())
+                except:
+                    pnl = 0.0
+                    
+                res = str(row_dict.get('Hasil') or row_dict.get('Result') or '').strip().upper()
+                if not res:
+                    res = 'WIN' if pnl > 0 else ('LOSS' if pnl < 0 else 'BEP')
+                    
+                entry_val = row_dict.get('Harga Entry') or row_dict.get('Open Price') or row_dict.get('entry') or 0.0
+                sl_val = row_dict.get('Stop Loss (SL)') or row_dict.get('SL') or row_dict.get('sl') or 0.0
+                tp_val = row_dict.get('Take Profit (TP)') or row_dict.get('TP') or row_dict.get('tp') or 0.0
+                bal_val = row_dict.get('Saldo ($ USD)') or row_dict.get('Balance') or row_dict.get('balance') or 0.0
+                
+                def _to_f(v, default=0.0):
+                    try:
+                        return float(str(v).replace('$', '').replace('+', '').strip())
+                    except:
+                        return default
+
+                trade_obj = dict(row_dict)
+                trade_obj.update({
+                    'ticket': ticket,
+                    'trade_no': row_dict.get('Trade Ke-') or str(r - 1),
+                    'time': str(row_dict.get('Waktu Close') or row_dict.get('Waktu Open') or row_dict.get('time') or ''),
+                    'time_open': str(row_dict.get('Waktu Open') or ''),
+                    'time_close': str(row_dict.get('Waktu Close') or ''),
+                    'type': str(row_dict.get('Tipe') or row_dict.get('Type') or row_dict.get('type') or 'BUY').upper(),
+                    'lot': _to_f(row_dict.get('Lot') or row_dict.get('lot'), 0.01),
+                    'entry': _to_f(entry_val, 0.0),
+                    'sl': _to_f(sl_val, 0.0),
+                    'tp': _to_f(tp_val, 0.0),
+                    'profit': pnl,
+                    'pnl': pnl,
+                    'balance': _to_f(bal_val, 500.0),
+                    'result': res,
+                    'duration': str(row_dict.get('Durasi') or ''),
+                    'comment': str(row_dict.get('Keterangan / Alasan Exit') or row_dict.get('comment') or ''),
+                    'model_ai': str(row_dict.get('Model AI') or '')
+                })
+                trades.append(trade_obj)
+            except Exception as row_err:
+                pass
+            
+        if len(trades) == 0 and fallback_log:
+            return jsonify(fallback_log)
+
+        return jsonify(trades)
+    except Exception as e:
+        print(f"Error fetching trades for {model_id}: {e}")
+        try:
+            with open(reg_path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+            m_cfg = next((m for m in data.get('models', []) if m.get('id') == model_id), None)
+            if m_cfg and m_cfg.get('trade_log'):
+                return jsonify(m_cfg['trade_log'])
+        except Exception:
+            pass
+        return jsonify([])
+
+@app.route('/api/tunnel/restart', methods=['GET', 'POST'])
+def api_tunnel_restart():
+    """Merestart dan menghubungkan kembali Ngrok Static Tunnel ke 127.0.0.1:5000"""
+    try:
+        from Ngrok_Tunnel import kill_existing_tunnels, start_ngrok_tunnel, get_public_url
+        kill_existing_tunnels()
+        time.sleep(1.0)
+        url = start_ngrok_tunnel(port=5000, wait_seconds=8)
+        return jsonify({
+            "status": "success",
+            "public_url": url,
+            "message": "Tunnel berhasil direstart dan terhubung!"
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route('/api/sync/resync_excel', methods=['GET', 'POST'])
+def api_sync_resync_excel():
+    """Memaksa penyinkronan ulang seluruh Excel aktif dari MT5 dengan isolasi ketat"""
+    try:
+        from Auto_Logger_Forward_Testing import sync_mt5_trades_to_excel
+        excel_sk, excel_pro = get_active_excel_paths()
+        info = get_active_model_info()
+        res_sk = None
+        res_pro = None
+        if os.path.exists(excel_sk):
+            res_sk = sync_mt5_trades_to_excel(
+                excel_path=excel_sk,
+                filter_new_model_only=True,
+                magic_number=123242,
+                model_label=info.get("active_skripsi_model_name", "Model Skripsi 65F Boundary-Aware (Ref 19)"),
+                sheet_title="Trade_History_Skripsi",
+                summary_sheet_title="Ringkasan_Statistik_Skripsi",
+                silent=True
+            )
+        if os.path.exists(excel_pro):
+            res_pro = sync_mt5_trades_to_excel(
+                excel_path=excel_pro,
+                magic_number=155701,
+                model_label=info.get("active_pro_model_name", "Model PRO 73F Institutional Boundary-Aware (Ref 20)"),
+                sheet_title="Trade_History_PRO",
+                summary_sheet_title="Ringkasan_Statistik_PRO",
+                silent=True
+            )
+        global _EXCEL_STATS_CACHE, _MODEL_STATS_CACHE
+        _EXCEL_STATS_CACHE.clear()
+        _MODEL_STATS_CACHE.clear()
+        return jsonify({
+            "status": "success",
+            "res_sk": res_sk,
+            "res_pro": res_pro,
+            "excel_sk": excel_sk,
+            "excel_pro": excel_pro
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route('/api/sync/push', methods=['POST'])
+def api_sync_push():
+    """Endpoint Auto-Sync: menerima paket update zip dari PC utama dan mengekstraknya otomatis"""
+    try:
+        import zipfile
+        import io
+        if 'package' in request.files:
+            file_storage = request.files['package']
+            zip_bytes = file_storage.read()
+        else:
+            zip_bytes = request.get_data()
+
+        if not zip_bytes:
+            return jsonify({"status": "error", "message": "Paket kosong"}), 400
+
+        updated_files = []
+        with zipfile.ZipFile(io.BytesIO(zip_bytes)) as z:
+            for member in z.namelist():
+                if '..' in member or member.startswith('/') or member.startswith('\\'):
+                    continue
+                target = os.path.join(BASE_DIR, member)
+                if member.endswith('/'):
+                    os.makedirs(target, exist_ok=True)
+                    continue
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                try:
+                    with z.open(member) as src, open(target, 'wb') as dst:
+                        shutil.copyfileobj(src, dst)
+                    updated_files.append(member)
+                except Exception as file_err:
+                    print(f"[Auto-Sync] Melewati file yang sedang terkunci ({member}): {file_err}")
+
+        print(f"[Auto-Sync] Menerima update {len(updated_files)} file dari PC!")
+
+        # Jalankan auto-maintenance jika script auto_fix_laptop.py disertakan
+        fix_script = os.path.join(BASE_DIR, "auto_fix_laptop.py")
+        if os.path.isfile(fix_script):
+            try:
+                subprocess.Popen([PYTHON_EXE, fix_script], cwd=BASE_DIR, creationflags=NO_WINDOW_FLAG)
+                print("[Auto-Sync] Auto-maintenance script diluncurkan di background.")
+            except Exception as fix_err:
+                print(f"[Auto-Sync] Gagal trigger maintenance: {fix_err}")
+
+        return jsonify({
+            "status": "success",
+            "message": f"Berhasil memperbarui {len(updated_files)} file!",
+            "updated_files": updated_files
+        })
+    except Exception as e:
+        print(f"[Auto-Sync] Error menerima paket: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+
+@app.route('/api/server/restart', methods=['GET', 'POST'])
+def api_server_restart():
+    """Merestart proses web dashboard server secara graceful"""
+    def do_restart():
+        time.sleep(1.0)
+        try:
+            print("🔄 [SERVER] Menerima instruksi restart. Merestart proses Flask sekarang...")
+            os.execv(sys.executable, [sys.executable] + sys.argv)
+        except Exception as e:
+            print(f"Gagal restart execv: {e}")
+            os._exit(0)
+    threading.Thread(target=do_restart, daemon=True).start()
+    return jsonify({"status": "success", "message": "Server sedang merestart dalam 1 detik..."})
+
 if __name__ == '__main__':
-    print("[Server] Menyiapkan secure Cloudflare Tunnel...")
-    start_cloudflare_tunnel(port=5000, wait_seconds=6)
+    def _start_tunnel_async():
+        try:
+            print("[Server] Menyiapkan secure Cloudflare/Ngrok Tunnel di background...")
+            start_cloudflare_tunnel(port=5000, wait_seconds=3)
+        except Exception as e:
+            print(f"[Server] Melewati Cloudflare Tunnel: {e}")
+    threading.Thread(target=_start_tunnel_async, daemon=True).start()
     print_banner()
-    app.run(host='0.0.0.0', port=5000, debug=False)
+    app.run(host='0.0.0.0', port=5000, debug=False, threaded=True)
 

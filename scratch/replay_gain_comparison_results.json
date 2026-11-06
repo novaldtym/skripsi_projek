@@ -1,0 +1,1288 @@
+{
+  "old_historical": {
+    "dataset": "FORWARD_TESTING_EXNESS",
+    "candles_count": 715,
+    "total_trades": 39,
+    "wins": 20,
+    "losses": 19,
+    "win_rate": 51.3,
+    "profit_factor": 1.51,
+    "net_pnl": 58.29,
+    "max_dd": 26.0,
+    "avg_win": 8.66,
+    "avg_loss": -6.05,
+    "buy_trades": 23,
+    "sell_trades": 16,
+    "win_selaras": 18,
+    "win_tidak_selaras": 2,
+    "loss_selaras": 6,
+    "loss_tidak_selaras": 13,
+    "start_price": 4117.106,
+    "end_price": 3887.739
+  },
+  "skripsi_65f": {
+    "total_trades": 26,
+    "wins": 20,
+    "losses": 6,
+    "win_rate": 76.92307692307693,
+    "win_loss_ratio": 3.3333333333333335,
+    "profit_factor": 3.965936739659368,
+    "net_pnl": 121.89999999999941,
+    "max_drawdown": 20.550000000000068,
+    "final_balance": 621.8999999999994,
+    "trades": [
+      {
+        "time": "2026-10-21 01:00:00",
+        "type": "SELL",
+        "entry": 4109.195,
+        "win": false,
+        "pnl": -6.85,
+        "balance": 493.15,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-21 04:00:00",
+        "type": "SELL",
+        "entry": 4122.849,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 501.29999999999995,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-22 00:00:00",
+        "type": "SELL",
+        "entry": 4120.812,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 509.44999999999993,
+        "duration_bars": 4
+      },
+      {
+        "time": "2026-10-22 02:30:00",
+        "type": "SELL",
+        "entry": 4116.93,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 517.5999999999999,
+        "duration_bars": 2
+      },
+      {
+        "time": "2026-10-22 03:15:00",
+        "type": "SELL",
+        "entry": 4100.15,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 525.7499999999999,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-22 05:30:00",
+        "type": "SELL",
+        "entry": 4074.991,
+        "win": false,
+        "pnl": -6.85,
+        "balance": 518.8999999999999,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-22 11:30:00",
+        "type": "SELL",
+        "entry": 4066.28,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 527.0499999999998,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-23 00:00:00",
+        "type": "SELL",
+        "entry": 4026.507,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 535.1999999999998,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-23 05:30:00",
+        "type": "SELL",
+        "entry": 4023.449,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 543.3499999999998,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-23 14:30:00",
+        "type": "SELL",
+        "entry": 4000.713,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 551.4999999999998,
+        "duration_bars": 11
+      },
+      {
+        "time": "2026-10-23 18:00:00",
+        "type": "SELL",
+        "entry": 3999.086,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 559.6499999999997,
+        "duration_bars": 19
+      },
+      {
+        "time": "2026-10-26 05:00:00",
+        "type": "SELL",
+        "entry": 4013.586,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 567.7999999999997,
+        "duration_bars": 5
+      },
+      {
+        "time": "2026-10-26 12:15:00",
+        "type": "SELL",
+        "entry": 4020.936,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 575.9499999999997,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-27 00:00:00",
+        "type": "SELL",
+        "entry": 4016.743,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 584.0999999999997,
+        "duration_bars": 2
+      },
+      {
+        "time": "2026-10-27 01:00:00",
+        "type": "SELL",
+        "entry": 4013.295,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 592.2499999999997,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-27 02:00:00",
+        "type": "SELL",
+        "entry": 4017.182,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 600.3999999999996,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-27 05:30:00",
+        "type": "SELL",
+        "entry": 4008.483,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 608.5499999999996,
+        "duration_bars": 4
+      },
+      {
+        "time": "2026-10-28 00:00:00",
+        "type": "SELL",
+        "entry": 4068.022,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 616.6999999999996,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-28 01:00:00",
+        "type": "SELL",
+        "entry": 4058.238,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 624.8499999999996,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-28 05:00:00",
+        "type": "SELL",
+        "entry": 4036.91,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 632.9999999999995,
+        "duration_bars": 6
+      },
+      {
+        "time": "2026-10-28 11:00:00",
+        "type": "SELL",
+        "entry": 4046.435,
+        "win": false,
+        "pnl": -6.85,
+        "balance": 626.1499999999995,
+        "duration_bars": 5
+      },
+      {
+        "time": "2026-10-29 01:15:00",
+        "type": "SELL",
+        "entry": 4065.893,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 634.2999999999995,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-29 01:45:00",
+        "type": "SELL",
+        "entry": 4062.379,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 642.4499999999995,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-29 05:45:00",
+        "type": "SELL",
+        "entry": 4024.87,
+        "win": false,
+        "pnl": -6.85,
+        "balance": 635.5999999999995,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-30 01:00:00",
+        "type": "SELL",
+        "entry": 4001.35,
+        "win": false,
+        "pnl": -6.85,
+        "balance": 628.7499999999994,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-30 12:00:00",
+        "type": "SELL",
+        "entry": 3961.147,
+        "win": false,
+        "pnl": -6.85,
+        "balance": 621.8999999999994,
+        "duration_bars": 1
+      }
+    ]
+  },
+  "skripsi_73f": {
+    "total_trades": 36,
+    "wins": 30,
+    "losses": 6,
+    "win_rate": 83.33333333333334,
+    "win_loss_ratio": 5.0,
+    "profit_factor": 5.9489051094890515,
+    "net_pnl": 203.39999999999918,
+    "max_drawdown": 6.850000000000023,
+    "final_balance": 703.3999999999992,
+    "trades": [
+      {
+        "time": "2026-10-21 00:00:00",
+        "type": "SELL",
+        "entry": 4117.106,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 508.15,
+        "duration_bars": 4
+      },
+      {
+        "time": "2026-10-21 04:00:00",
+        "type": "SELL",
+        "entry": 4122.849,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 516.3,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-21 05:15:00",
+        "type": "SELL",
+        "entry": 4128.001,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 524.4499999999999,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-21 11:30:00",
+        "type": "SELL",
+        "entry": 4137.857,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 532.5999999999999,
+        "duration_bars": 4
+      },
+      {
+        "time": "2026-10-22 00:00:00",
+        "type": "SELL",
+        "entry": 4120.812,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 540.7499999999999,
+        "duration_bars": 4
+      },
+      {
+        "time": "2026-10-22 01:15:00",
+        "type": "SELL",
+        "entry": 4116.919,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 548.8999999999999,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-22 02:30:00",
+        "type": "SELL",
+        "entry": 4116.93,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 557.0499999999998,
+        "duration_bars": 2
+      },
+      {
+        "time": "2026-10-22 03:15:00",
+        "type": "SELL",
+        "entry": 4100.15,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 565.1999999999998,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-22 05:15:00",
+        "type": "SELL",
+        "entry": 4088.396,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 573.3499999999998,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-22 05:45:00",
+        "type": "SELL",
+        "entry": 4089.73,
+        "win": false,
+        "pnl": -6.85,
+        "balance": 566.4999999999998,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-22 15:45:00",
+        "type": "SELL",
+        "entry": 4051.962,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 574.6499999999997,
+        "duration_bars": 2
+      },
+      {
+        "time": "2026-10-23 00:00:00",
+        "type": "SELL",
+        "entry": 4026.507,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 582.7999999999997,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-23 02:00:00",
+        "type": "SELL",
+        "entry": 4013.002,
+        "win": false,
+        "pnl": -6.85,
+        "balance": 575.9499999999997,
+        "duration_bars": 2
+      },
+      {
+        "time": "2026-10-23 03:15:00",
+        "type": "SELL",
+        "entry": 4018.226,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 584.0999999999997,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-23 05:00:00",
+        "type": "SELL",
+        "entry": 4014.902,
+        "win": false,
+        "pnl": -6.85,
+        "balance": 577.2499999999997,
+        "duration_bars": 2
+      },
+      {
+        "time": "2026-10-23 14:30:00",
+        "type": "SELL",
+        "entry": 4000.713,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 585.3999999999996,
+        "duration_bars": 11
+      },
+      {
+        "time": "2026-10-23 18:45:00",
+        "type": "SELL",
+        "entry": 3998.248,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 593.5499999999996,
+        "duration_bars": 16
+      },
+      {
+        "time": "2026-10-26 00:00:00",
+        "type": "SELL",
+        "entry": 3989.047,
+        "win": false,
+        "pnl": -6.85,
+        "balance": 586.6999999999996,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-26 05:00:00",
+        "type": "SELL",
+        "entry": 4013.586,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 594.8499999999996,
+        "duration_bars": 5
+      },
+      {
+        "time": "2026-10-26 12:15:00",
+        "type": "SELL",
+        "entry": 4020.936,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 602.9999999999995,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-27 00:00:00",
+        "type": "SELL",
+        "entry": 4016.743,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 611.1499999999995,
+        "duration_bars": 2
+      },
+      {
+        "time": "2026-10-27 01:00:00",
+        "type": "SELL",
+        "entry": 4013.295,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 619.2999999999995,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-27 02:00:00",
+        "type": "SELL",
+        "entry": 4017.182,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 627.4499999999995,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-27 03:30:00",
+        "type": "SELL",
+        "entry": 4020.423,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 635.5999999999995,
+        "duration_bars": 5
+      },
+      {
+        "time": "2026-10-27 05:30:00",
+        "type": "SELL",
+        "entry": 4008.483,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 643.7499999999994,
+        "duration_bars": 4
+      },
+      {
+        "time": "2026-10-27 17:30:00",
+        "type": "SELL",
+        "entry": 4063.075,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 651.8999999999994,
+        "duration_bars": 4
+      },
+      {
+        "time": "2026-10-28 00:00:00",
+        "type": "SELL",
+        "entry": 4068.022,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 660.0499999999994,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-28 01:00:00",
+        "type": "SELL",
+        "entry": 4058.238,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 668.1999999999994,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-28 05:00:00",
+        "type": "SELL",
+        "entry": 4036.91,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 676.3499999999993,
+        "duration_bars": 6
+      },
+      {
+        "time": "2026-10-28 08:00:00",
+        "type": "SELL",
+        "entry": 4046.968,
+        "win": false,
+        "pnl": -6.85,
+        "balance": 669.4999999999993,
+        "duration_bars": 2
+      },
+      {
+        "time": "2026-10-29 00:00:00",
+        "type": "SELL",
+        "entry": 4044.622,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 677.6499999999993,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-29 01:00:00",
+        "type": "SELL",
+        "entry": 4053.849,
+        "win": false,
+        "pnl": -6.85,
+        "balance": 670.7999999999993,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-29 01:45:00",
+        "type": "SELL",
+        "entry": 4062.379,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 678.9499999999992,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-29 05:30:00",
+        "type": "SELL",
+        "entry": 4035.779,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 687.0999999999992,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-30 00:45:00",
+        "type": "SELL",
+        "entry": 4005.099,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 695.2499999999992,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-30 05:30:00",
+        "type": "SELL",
+        "entry": 4002.211,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 703.3999999999992,
+        "duration_bars": 1
+      }
+    ]
+  },
+  "pro_dual": {
+    "total_trades": 22,
+    "wins": 18,
+    "losses": 4,
+    "win_rate": 81.81818181818183,
+    "win_loss_ratio": 4.5,
+    "profit_factor": 5.354014598540147,
+    "net_pnl": 119.2999999999995,
+    "max_drawdown": 13.700000000000045,
+    "final_balance": 619.2999999999995,
+    "trades": [
+      {
+        "time": "2026-10-21 01:00:00",
+        "type": "SELL",
+        "entry": 4109.195,
+        "win": false,
+        "pnl": -6.85,
+        "balance": 493.15,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-21 04:00:00",
+        "type": "SELL",
+        "entry": 4122.849,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 501.29999999999995,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-22 00:00:00",
+        "type": "SELL",
+        "entry": 4120.812,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 509.44999999999993,
+        "duration_bars": 4
+      },
+      {
+        "time": "2026-10-22 02:30:00",
+        "type": "SELL",
+        "entry": 4116.93,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 517.5999999999999,
+        "duration_bars": 2
+      },
+      {
+        "time": "2026-10-22 03:15:00",
+        "type": "SELL",
+        "entry": 4100.15,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 525.7499999999999,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-22 05:30:00",
+        "type": "SELL",
+        "entry": 4074.991,
+        "win": false,
+        "pnl": -6.85,
+        "balance": 518.8999999999999,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-23 00:00:00",
+        "type": "SELL",
+        "entry": 4026.507,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 527.0499999999998,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-23 05:30:00",
+        "type": "SELL",
+        "entry": 4023.449,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 535.1999999999998,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-23 14:30:00",
+        "type": "SELL",
+        "entry": 4000.713,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 543.3499999999998,
+        "duration_bars": 11
+      },
+      {
+        "time": "2026-10-26 05:00:00",
+        "type": "SELL",
+        "entry": 4013.586,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 551.4999999999998,
+        "duration_bars": 5
+      },
+      {
+        "time": "2026-10-26 12:15:00",
+        "type": "SELL",
+        "entry": 4020.936,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 559.6499999999997,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-27 00:00:00",
+        "type": "SELL",
+        "entry": 4016.743,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 567.7999999999997,
+        "duration_bars": 2
+      },
+      {
+        "time": "2026-10-27 01:00:00",
+        "type": "SELL",
+        "entry": 4013.295,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 575.9499999999997,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-27 02:00:00",
+        "type": "SELL",
+        "entry": 4017.182,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 584.0999999999997,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-27 05:30:00",
+        "type": "SELL",
+        "entry": 4008.483,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 592.2499999999997,
+        "duration_bars": 4
+      },
+      {
+        "time": "2026-10-28 00:00:00",
+        "type": "SELL",
+        "entry": 4068.022,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 600.3999999999996,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-28 01:00:00",
+        "type": "SELL",
+        "entry": 4058.238,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 608.5499999999996,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-28 05:00:00",
+        "type": "SELL",
+        "entry": 4036.91,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 616.6999999999996,
+        "duration_bars": 6
+      },
+      {
+        "time": "2026-10-29 01:15:00",
+        "type": "SELL",
+        "entry": 4065.893,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 624.8499999999996,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-29 01:45:00",
+        "type": "SELL",
+        "entry": 4062.379,
+        "win": true,
+        "pnl": 8.15,
+        "balance": 632.9999999999995,
+        "duration_bars": 1
+      },
+      {
+        "time": "2026-10-29 05:45:00",
+        "type": "SELL",
+        "entry": 4024.87,
+        "win": false,
+        "pnl": -6.85,
+        "balance": 626.1499999999995,
+        "duration_bars": 3
+      },
+      {
+        "time": "2026-10-30 01:00:00",
+        "type": "SELL",
+        "entry": 4001.35,
+        "win": false,
+        "pnl": -6.85,
+        "balance": 619.2999999999995,
+        "duration_bars": 1
+      }
+    ]
+  },
+  "forensic_details": [
+    {
+      "id": 1,
+      "time": "2026-10-22 12:45",
+      "hour": 12,
+      "old_type": "SELL",
+      "old_res": "WIN",
+      "old_pnl": 8.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 2,
+      "time": "2026-10-22 13:30",
+      "hour": 13,
+      "old_type": "BUY",
+      "old_res": "LOSS",
+      "old_pnl": -6.55,
+      "is_toxic": true,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIELIMINASI (Session Gate Memblokir Entri Toksik)"
+    },
+    {
+      "id": 3,
+      "time": "2026-10-22 13:45",
+      "hour": 13,
+      "old_type": "BUY",
+      "old_res": "LOSS",
+      "old_pnl": -6.87,
+      "is_toxic": true,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIELIMINASI (Session Gate Memblokir Entri Toksik)"
+    },
+    {
+      "id": 4,
+      "time": "2026-10-22 14:45",
+      "hour": 14,
+      "old_type": "SELL",
+      "old_res": "WIN",
+      "old_pnl": 8.7,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 5,
+      "time": "2026-10-22 17:00",
+      "hour": 17,
+      "old_type": "BUY",
+      "old_res": "WIN",
+      "old_pnl": 8.37,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 6,
+      "time": "2026-10-22 17:30",
+      "hour": 17,
+      "old_type": "SELL",
+      "old_res": "WIN",
+      "old_pnl": 8.55,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 7,
+      "time": "2026-10-22 19:15",
+      "hour": 19,
+      "old_type": "SELL",
+      "old_res": "LOSS",
+      "old_pnl": -6.5,
+      "is_toxic": true,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIELIMINASI (Session Gate Memblokir Entri Toksik)"
+    },
+    {
+      "id": 8,
+      "time": "2026-10-22 22:45",
+      "hour": 22,
+      "old_type": "SELL",
+      "old_res": "WIN",
+      "old_pnl": 8.5,
+      "is_toxic": true,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 9,
+      "time": "2026-10-23 00:15",
+      "hour": 0,
+      "old_type": "SELL",
+      "old_res": "WIN",
+      "old_pnl": 8.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 10,
+      "time": "2026-10-23 01:00",
+      "hour": 1,
+      "old_type": "SELL",
+      "old_res": "WIN",
+      "old_pnl": 8.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 11,
+      "time": "2026-10-23 01:15",
+      "hour": 1,
+      "old_type": "BUY",
+      "old_res": "WIN",
+      "old_pnl": 8.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 12,
+      "time": "2026-10-23 01:30",
+      "hour": 1,
+      "old_type": "BUY",
+      "old_res": "LOSS",
+      "old_pnl": -6.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIHINDARI (Model Memilih STANDBY)"
+    },
+    {
+      "id": 13,
+      "time": "2026-10-23 02:00",
+      "hour": 2,
+      "old_type": "BUY",
+      "old_res": "WIN",
+      "old_pnl": 8.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 14,
+      "time": "2026-10-23 02:15",
+      "hour": 2,
+      "old_type": "SELL",
+      "old_res": "LOSS",
+      "old_pnl": -6.65,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIHINDARI (Model Memilih STANDBY)"
+    },
+    {
+      "id": 15,
+      "time": "2026-10-23 02:45",
+      "hour": 2,
+      "old_type": "SELL",
+      "old_res": "WIN",
+      "old_pnl": 8.39,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 16,
+      "time": "2026-10-23 05:15",
+      "hour": 5,
+      "old_type": "SELL",
+      "old_res": "LOSS",
+      "old_pnl": -6.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIHINDARI (Model Memilih STANDBY)"
+    },
+    {
+      "id": 17,
+      "time": "2026-10-23 05:45",
+      "hour": 5,
+      "old_type": "SELL",
+      "old_res": "WIN",
+      "old_pnl": 8.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 18,
+      "time": "2026-10-23 07:00",
+      "hour": 7,
+      "old_type": "BUY",
+      "old_res": "WIN",
+      "old_pnl": 8.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 19,
+      "time": "2026-10-23 07:45",
+      "hour": 7,
+      "old_type": "SELL",
+      "old_res": "WIN",
+      "old_pnl": 8.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 20,
+      "time": "2026-10-23 08:15",
+      "hour": 8,
+      "old_type": "SELL",
+      "old_res": "LOSS",
+      "old_pnl": -6.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIHINDARI (Model Memilih STANDBY)"
+    },
+    {
+      "id": 21,
+      "time": "2026-10-23 08:45",
+      "hour": 8,
+      "old_type": "SELL",
+      "old_res": "LOSS",
+      "old_pnl": -6.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIHINDARI (Model Memilih STANDBY)"
+    },
+    {
+      "id": 22,
+      "time": "2026-10-23 09:15",
+      "hour": 9,
+      "old_type": "SELL",
+      "old_res": "LOSS",
+      "old_pnl": -6.44,
+      "is_toxic": true,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIELIMINASI (Session Gate Memblokir Entri Toksik)"
+    },
+    {
+      "id": 23,
+      "time": "2026-10-23 13:30",
+      "hour": 13,
+      "old_type": "BUY",
+      "old_res": "LOSS",
+      "old_pnl": -6.56,
+      "is_toxic": true,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIELIMINASI (Session Gate Memblokir Entri Toksik)"
+    },
+    {
+      "id": 24,
+      "time": "2026-10-23 14:30",
+      "hour": 14,
+      "old_type": "BUY",
+      "old_res": "WIN",
+      "old_pnl": 8.44,
+      "is_toxic": false,
+      "sig_sk": "SELL",
+      "sig_pro": "SELL",
+      "status": ""
+    },
+    {
+      "id": 25,
+      "time": "2026-10-23 15:00",
+      "hour": 15,
+      "old_type": "BUY",
+      "old_res": "LOSS",
+      "old_pnl": -6.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIHINDARI (Model Memilih STANDBY)"
+    },
+    {
+      "id": 26,
+      "time": "2026-10-23 15:15",
+      "hour": 15,
+      "old_type": "BUY",
+      "old_res": "WIN",
+      "old_pnl": 8.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 27,
+      "time": "2026-10-23 15:30",
+      "hour": 15,
+      "old_type": "BUY",
+      "old_res": "WIN",
+      "old_pnl": 8.23,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 28,
+      "time": "2026-10-23 18:30",
+      "hour": 18,
+      "old_type": "SELL",
+      "old_res": "WIN",
+      "old_pnl": 8.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 29,
+      "time": "2026-10-29 12:15",
+      "hour": 12,
+      "old_type": "BUY",
+      "old_res": "LOSS",
+      "old_pnl": -6.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIHINDARI (Model Memilih STANDBY)"
+    },
+    {
+      "id": 30,
+      "time": "2026-10-29 14:30",
+      "hour": 14,
+      "old_type": "BUY",
+      "old_res": "LOSS",
+      "old_pnl": -6.37,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIHINDARI (Model Memilih STANDBY)"
+    },
+    {
+      "id": 31,
+      "time": "2026-10-29 16:15",
+      "hour": 16,
+      "old_type": "BUY",
+      "old_res": "WIN",
+      "old_pnl": 8.5,
+      "is_toxic": true,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 32,
+      "time": "2026-10-29 17:45",
+      "hour": 17,
+      "old_type": "BUY",
+      "old_res": "LOSS",
+      "old_pnl": -6.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIHINDARI (Model Memilih STANDBY)"
+    },
+    {
+      "id": 33,
+      "time": "2026-10-29 18:15",
+      "hour": 18,
+      "old_type": "BUY",
+      "old_res": "WIN",
+      "old_pnl": 8.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 34,
+      "time": "2026-10-29 20:30",
+      "hour": 20,
+      "old_type": "BUY",
+      "old_res": "LOSS",
+      "old_pnl": -5.5,
+      "is_toxic": true,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIELIMINASI (Session Gate Memblokir Entri Toksik)"
+    },
+    {
+      "id": 35,
+      "time": "2026-10-30 00:00",
+      "hour": 0,
+      "old_type": "BUY",
+      "old_res": "LOSS",
+      "old_pnl": -3.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIHINDARI (Model Memilih STANDBY)"
+    },
+    {
+      "id": 36,
+      "time": "2026-10-30 00:45",
+      "hour": 0,
+      "old_type": "BUY",
+      "old_res": "LOSS",
+      "old_pnl": -5.5,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIHINDARI (Model Memilih STANDBY)"
+    },
+    {
+      "id": 37,
+      "time": "2026-10-30 01:00",
+      "hour": 1,
+      "old_type": "BUY",
+      "old_res": "LOSS",
+      "old_pnl": -3.5,
+      "is_toxic": false,
+      "sig_sk": "SELL",
+      "sig_pro": "SELL",
+      "status": "\ud83d\udee1\ufe0f LOSS DIHINDARI (Model Memilih STANDBY)"
+    },
+    {
+      "id": 38,
+      "time": "2026-10-30 01:15",
+      "hour": 1,
+      "old_type": "BUY",
+      "old_res": "WIN",
+      "old_pnl": 12.0,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\u26aa Terlewat oleh Filter Selektif"
+    },
+    {
+      "id": 39,
+      "time": "2026-10-30 02:00",
+      "hour": 2,
+      "old_type": "BUY",
+      "old_res": "LOSS",
+      "old_pnl": -5.45,
+      "is_toxic": false,
+      "sig_sk": "STANDBY",
+      "sig_pro": "FILTERED",
+      "status": "\ud83d\udee1\ufe0f LOSS DIHINDARI (Model Memilih STANDBY)"
+    }
+  ]
+}

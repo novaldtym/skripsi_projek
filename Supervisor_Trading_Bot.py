@@ -45,8 +45,15 @@ def get_python_exe():
     candidates = [
         shutil.which("python"),
         shutil.which("python3"),
+        shutil.which("pythonw"),
         os.path.expandvars(r"%LocalAppData%\Programs\Python\Python313\python.exe"),
+        os.path.expandvars(r"%LocalAppData%\Programs\Python\Python312\python.exe"),
+        os.path.expandvars(r"%LocalAppData%\Programs\Python\Python311\python.exe"),
+        os.path.expandvars(r"%LocalAppData%\Programs\Python\Python310\python.exe"),
         r"C:\Program Files\Python313\python.exe",
+        r"C:\Program Files\Python312\python.exe",
+        r"C:\Program Files\Python311\python.exe",
+        r"C:\Program Files\Python310\python.exe",
         sys.executable
     ]
     for c in candidates:
@@ -67,22 +74,28 @@ def is_mt5_running():
 
 def ensure_mt5_running():
     if not is_mt5_running():
-        if os.path.exists(MT5_PATH):
-            log_event("🚀 [SUPERVISOR] MetaTrader 5 belum menyala. Menjalankan MT5 Exness...")
-            subprocess.Popen([MT5_PATH])
-            time.sleep(5)
-        else:
-            log_event("⚠️ [SUPERVISOR] File MT5 terminal64.exe tidak ditemukan di lokasi standar.")
+        candidates = [
+            MT5_PATH,
+            r"C:\Program Files\MetaTrader 5 EXNESS\terminal64.exe",
+            r"C:\Program Files\MetaTrader 5\terminal64.exe",
+            r"C:\Program Files (x86)\MetaTrader 5 EXNESS\terminal64.exe",
+            r"C:\Program Files (x86)\MetaTrader 5\terminal64.exe"
+        ]
+        for c in candidates:
+            if os.path.exists(c):
+                log_event(f"🚀 [SUPERVISOR] MetaTrader 5 belum menyala. Menjalankan MT5: {c}...")
+                try:
+                    subprocess.Popen([c])
+                    time.sleep(4)
+                    return
+                except Exception as e:
+                    log_event(f"⚠️ [SUPERVISOR] Gagal menjalankan MT5 ({c}): {e}")
+        log_event("⚠️ [SUPERVISOR] File MT5 terminal64.exe tidak ditemukan di lokasi standar.")
 
 def is_port_in_use(port):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        try:
-            s.bind(('127.0.0.1', port))
-            return False
-        except socket.error:
-            return True
-        except Exception:
-            return False
+        s.settimeout(0.5)
+        return s.connect_ex(('127.0.0.1', port)) == 0
 
 def is_script_running(script_name):
     script_name = script_name.lower()
@@ -107,12 +120,13 @@ def start_script_process(script_rel_path, log_name):
     log_path = os.path.join(BASE_DIR, log_name)
     try:
         log_f = open(log_path, "a", encoding="utf-8")
+        flags = (subprocess.CREATE_NO_WINDOW | getattr(subprocess, 'DETACHED_PROCESS', 8) | getattr(subprocess, 'CREATE_NEW_PROCESS_GROUP', 512)) if os.name == 'nt' else 0
         proc = subprocess.Popen(
             [PYTHON_EXE, "-u", script_path],
             cwd=BASE_DIR,
             stdout=log_f,
             stderr=subprocess.STDOUT,
-            creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
+            creationflags=flags
         )
         log_event(f"✅ [SUPERVISOR] Berhasil menyalakan '{script_rel_path}' (PID: {proc.pid})")
         return proc
@@ -122,7 +136,7 @@ def start_script_process(script_rel_path, log_name):
 
 def main():
     log_event("="*75)
-    log_event("🛡️ SUPERVISOR TRADING BOT 24 JAM DIAKTIFKAN (SKRIPSI + PRO V6 DUAL-ENGINE)")
+    log_event("🛡️ SUPERVISOR TRADING BOT 24 JAM DIAKTIFKAN (SKRIPSI 65F + PRO 77F MASTER)")
     log_event(f"📁 Direktori: {BASE_DIR}")
     log_event(f"🐍 Python Exe: {PYTHON_EXE}")
     log_event("="*75)

@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>SPESIFIKASI TEKNIS & FORMULASI MATEMATIS MODEL LIGHTGBM V5.2 (65 FITUR BALANCED) - NOUVAL DITYA MAHESWARA</title>
+<!-- MathJax untuk rendering LaTeX matematis standar publikasi internasional -->
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+    @page { size: A4; margin: 16mm 14mm; }
+    body {
+        font-family: "Times New Roman", Georgia, serif;
+        color: #0f172a;
+        background: #ffffff;
+        line-height: 1.5;
+        font-size: 10.5pt;
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .no-print-bar {
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 12px 20px;
+        border-radius: 8px;
+        margin-bottom: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: Arial, sans-serif;
+    }
+    .print-btn {
+        background: #10b981;
+        color: #ffffff;
+        border: none;
+        padding: 9px 18px;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+        font-size: 10pt;
+    }
+    .print-btn:hover { background: #059669; }
+    @media print {
+        .no-print-bar { display: none !important; }
+        body { padding: 0; max-width: 100%; }
+        pre, table, .formula-box, .pipeline-card, .diagram-container { page-break-inside: avoid; }
+    }
+    h1 { font-size: 15pt; text-align: center; margin-bottom: 4px; text-transform: uppercase; color: #0f172a; }
+    .doc-subtitle { text-align: center; font-size: 10pt; color: #334155; margin-bottom: 18px; border-bottom: 2px solid #0f172a; padding-bottom: 10px; font-family: Arial, sans-serif; }
+    h2 { font-size: 12pt; color: #0f172a; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 4px; margin-top: 20px; text-transform: uppercase; }
+    h3 { font-size: 11pt; color: #1e293b; margin-top: 14px; margin-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9pt; font-family: Arial, sans-serif; }
+    th, td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; vertical-align: top; }
+    th { background-color: #f1f5f9; font-weight: bold; color: #0f172a; }
+    .formula-box {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-left: 4px solid #2563eb;
+        padding: 8px 12px;
+        margin: 8px 0;
+        border-radius: 4px;
+        font-size: 9.5pt;
+    }
+    .pipeline-card {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 12px;
+        margin: 10px 0;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .badge {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 8pt;
+        font-weight: bold;
+        font-family: Arial, sans-serif;
+    }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-green { background: #d1fae5; color: #065f46; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-purple { background: #f3e8ff; color: #6b21a8; }
+    pre {
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 10px;
+        border-radius: 6px;
+        font-family: Consolas, Monaco, monospace;
+        font-size: 8pt;
+        overflow-x: auto;
+        line-height: 1.35;
+    }
+    .diagram-container {
+        text-align: center;
+        margin: 14px 0;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 12px;
+    }
+    .diagram-container svg {
+        max-width: 100%;
+        height: auto;
+    }
+</style>
+</head>
+<body>
+
+<div class="no-print-bar">
+    <span><strong>Siap Cetak PDF (A4):</strong> Seluruh rumus matematis, diagram arsitektur, dan kode pipeline siap diekspor ke PDF.</span>
+    <button class="print-btn" onclick="window.print()">🖨️ Cetak / Simpan sebagai PDF</button>
+</div>
+
+<h1>SPESIFIKASI TEKNIS & FORMULASI MATEMATIS LENGKAP MODEL LIGHTGBM V5.2 (65 FITUR BALANCED)</h1>
+<div class="doc-subtitle">
+    <strong>Peneliti:</strong> Nouval Ditya Maheswara (NIM: 123230165) — S1 Informatika, FTI, UPN "Veteran" Yogyakarta<br>
+    <strong>Judul Skripsi:</strong> <em>Penerapan Algoritma LightGBM untuk Prediksi Probabilitas Arah Harga XAUUSD Berbasis Multi-Timeframe, Indeks Dolar AS (DXY), dan Makroekonomi</em><br>
+    <strong>Artefak Model Resmi:</strong> <code>model_m15_zone_integrated_50.pkl</code> (Alias Naskah: <code>model_m15_v52_canonical_65f.pkl</code>) | <strong>Status:</strong> Model Produksi Live Aktif (Exness MT5)
+</div>
+
+<h2>1. Arsitektur End-to-End: Alur Data dari Pasar Mentah Hingga Eksekusi Order</h2>
+<p>Model V5.2 beroperasi melalui arsitektur <strong>Tiga Layer Terintegrasi (*Three-Layer Integrated Architecture*)</strong> yang memisahkan secara tegas antara kecerdasan prediksi probabilitas murni (*Layer A*), gerbang seleksi kelayakan eksekusi & filter lingkungan (*Layer B*), dan mesin proteksi modal dinamis (*Layer C*).</p>
+
+<div class="diagram-container">
+    <svg viewBox="0 0 900 360" xmlns="http://www.w3.org/2000/svg" style="font-family: Arial, sans-serif;">
+        <!-- Background Panels -->
+        <rect x="10" y="10" width="160" height="340" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+        <rect x="190" y="10" width="190" height="340" rx="8" fill="#f0fdf4" stroke="#10b981" stroke-width="1.5"/>
+        <rect x="400" y="10" width="150" height="340" rx="8" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
+        <rect x="570" y="10" width="150" height="340" rx="8" fill="#fdf4ff" stroke="#a855f7" stroke-width="1.5"/>
+        <rect x="740" y="10" width="150" height="340" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5"/>
+
+        <!-- Headers -->
+        <text x="90" y="32" font-size="11" font-weight="bold" fill="#1e40af" text-anchor="middle">TAHAP 1: INPUT DATA MT5</text>
+        <text x="285" y="32" font-size="11" font-weight="bold" fill="#065f46" text-anchor="middle">TAHAP 2: 65 FITUR ENGINE</text>
+        <text x="475" y="32" font-size="11" font-weight="bold" fill="#854d0e" text-anchor="middle">TAHAP 3: LIGHTGBM PKL</text>
+        <text x="645" y="32" font-size="11" font-weight="bold" fill="#6b21a8" text-anchor="middle">TAHAP 4: LAYER B GATE</text>
+        <text x="815" y="32" font-size="11" font-weight="bold" fill="#991b1b" text-anchor="middle">TAHAP 5: LAYER C EXIT</text>
+
+        <!-- Tahap 1 Nodes -->
+        <rect x="25" y="50" width="130" height="50" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+        <text x="90" y="70" font-size="9" font-weight="bold" fill="#1e3a8a" text-anchor="middle">XAUUSD M15</text>
+        <text x="90" y="85" font-size="8" fill="#475569" text-anchor="middle">Open, High, Low, Close, Vol</text>
+
+        <rect x="25" y="120" width="130" height="50" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+        <text x="90" y="140" font-size="9" font-weight="bold" fill="#1e3a8a" text-anchor="middle">DXY M15 (Intermarket)</text>
+        <text x="90" y="155" font-size="8" fill="#475569" text-anchor="middle">Indeks Dolar Real-Time</text>
+
+        <rect x="25" y="190" width="130" height="50" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+        <text x="90" y="210" font-size="9" font-weight="bold" fill="#1e3a8a" text-anchor="middle">Multi-Timeframe</text>
+        <text x="90" y="225" font-size="8" fill="#475569" text-anchor="middle">H1 & H4 Trend EMA50/200</text>
+
+        <rect x="25" y="260" width="130" height="50" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+        <text x="90" y="280" font-size="9" font-weight="bold" fill="#1e3a8a" text-anchor="middle">Jadwal Kalender</text>
+        <text x="90" y="295" font-size="8" fill="#475569" text-anchor="middle">NFP Fri, CPI Wed, FOMC Wed</text>
+
+        <!-- Tahap 2 Nodes -->
+        <rect x="205" y="50" width="160" height="60" rx="6" fill="#ffffff" stroke="#86efac"/>
+        <text x="285" y="68" font-size="8.5" font-weight="bold" fill="#065f46" text-anchor="middle">Geometri & SMC (15F)</text>
+        <text x="285" y="82" font-size="7.5" fill="#334155" text-anchor="middle">Body, Wick, FVG, BOS, CHoCH,</text>
+        <text x="285" y="95" font-size="7.5" fill="#334155" text-anchor="middle">Sweep, Causal OrderBlock shift(2)</text>
+
+        <rect x="205" y="125" width="160" height="60" rx="6" fill="#ffffff" stroke="#86efac"/>
+        <text x="285" y="143" font-size="8.5" font-weight="bold" fill="#065f46" text-anchor="middle">Teknikal, Fibo & Zona (22F)</text>
+        <text x="285" y="157" font-size="7.5" fill="#334155" text-anchor="middle">RSI14, BB, ATR, ADX, Fibo 382/500/618,</text>
+        <text x="285" y="170" font-size="7.5" fill="#334155" text-anchor="middle">EMA 9/26 Ribbon, Zone Bounce</text>
+
+        <rect x="205" y="200" width="160" height="60" rx="6" fill="#ffffff" stroke="#86efac"/>
+        <text x="285" y="218" font-size="8.5" font-weight="bold" fill="#065f46" text-anchor="middle">DXY & SMT Divergence (13F)</text>
+        <text x="285" y="232" font-size="7.5" fill="#334155" text-anchor="middle">DXY Return, RSI, BOS, Supply/Demand</text>
+        <text x="285" y="245" font-size="7.5" fill="#334155" text-anchor="middle">POI, Smart Money Divergence Bull/Bear</text>
+
+        <rect x="205" y="275" width="160" height="45" rx="6" fill="#ffffff" stroke="#86efac"/>
+        <text x="285" y="293" font-size="8.5" font-weight="bold" fill="#065f46" text-anchor="middle">MTF & Makro Biner (9F)</text>
+        <text x="285" y="307" font-size="7.5" fill="#334155" text-anchor="middle">Trend H1/H4 (6F) + NFP/CPI/FOMC (3F)</text>
+
+        <!-- Tahap 3 Nodes -->
+        <rect x="415" y="60" width="120" height="90" rx="6" fill="#ffffff" stroke="#fde047"/>
+        <text x="475" y="80" font-size="9" font-weight="bold" fill="#854d0e" text-anchor="middle">Model PKL V5.2</text>
+        <text x="475" y="96" font-size="7.5" fill="#475569" text-anchor="middle">• 400 Decision Trees</text>
+        <text x="475" y="110" font-size="7.5" fill="#475569" text-anchor="middle">• Class Balanced Weight</text>
+        <text x="475" y="124" font-size="7.5" fill="#475569" text-anchor="middle">• Colsample/Subsample 0.8</text>
+        <text x="475" y="138" font-size="7.5" fill="#475569" text-anchor="middle">• Target: Horizon 5 Bar (75m)</text>
+
+        <rect x="415" y="180" width="120" height="70" rx="6" fill="#ffffff" stroke="#fde047"/>
+        <text x="475" y="200" font-size="8.5" font-weight="bold" fill="#854d0e" text-anchor="middle">Output Probabilitas</text>
+        <text x="475" y="218" font-size="8" fill="#15803d" font-weight="bold" text-anchor="middle">P(BUY) = [0.0 - 1.0]</text>
+        <text x="475" y="233" font-size="8" fill="#b91c1c" font-weight="bold" text-anchor="middle">P(SELL) = 1 - P(BUY)</text>
+
+        <!-- Tahap 4 Nodes -->
+        <rect x="585" y="60" width="120" height="80" rx="6" fill="#ffffff" stroke="#d8b4fe"/>
+        <text x="645" y="80" font-size="9" font-weight="bold" fill="#6b21a8" text-anchor="middle">Confidence Gate</text>
+        <text x="645" y="96" font-size="7.5" fill="#475569" text-anchor="middle">Conf = max(P_Buy, P_Sell)</text>
+        <text x="645" y="112" font-size="7.5" fill="#16a34a" font-weight="bold" text-anchor="middle">Conf >= 60% (Lolos)</text>
+        <text x="645" y="126" font-size="7.5" fill="#dc2626" text-anchor="middle">Conf < 60% (Standby/Reject)</text>
+
+        <rect x="585" y="165" width="120" height="75" rx="6" fill="#ffffff" stroke="#d8b4fe"/>
+        <text x="645" y="185" font-size="8.5" font-weight="bold" fill="#6b21a8" text-anchor="middle">Spread Safeguard</text>
+        <text x="645" y="202" font-size="7.5" fill="#475569" text-anchor="middle">Live Spread = Ask - Bid</text>
+        <text x="645" y="217" font-size="7.5" fill="#16a34a" font-weight="bold" text-anchor="middle">Spread <= 35 pts (OK)</text>
+        <text x="645" y="231" font-size="7.5" fill="#dc2626" text-anchor="middle">Spread > 35 pts (Freeze)</text>
+
+        <!-- Tahap 5 Nodes -->
+        <rect x="755" y="50" width="120" height="50" rx="6" fill="#ffffff" stroke="#fca5a5"/>
+        <text x="815" y="70" font-size="8.5" font-weight="bold" fill="#991b1b" text-anchor="middle">Order Send MT5</text>
+        <text x="815" y="85" font-size="7.5" fill="#475569" text-anchor="middle">Lot 0.01 | SL $4 | TP $8</text>
+
+        <rect x="755" y="115" width="120" height="70" rx="6" fill="#ffffff" stroke="#fca5a5"/>
+        <text x="815" y="133" font-size="8.5" font-weight="bold" fill="#991b1b" text-anchor="middle">Tier 1 BEP Lock</text>
+        <text x="815" y="148" font-size="7.5" fill="#475569" text-anchor="middle">Jika Floating >= +$2.50:</text>
+        <text x="815" y="162" font-size="7.5" fill="#15803d" font-weight="bold" text-anchor="middle">SL dikunci ke BEP +$0.20</text>
+        <text x="815" y="174" font-size="7" fill="#64748b" text-anchor="middle">(Kompensasi Spread SELL)</text>
+
+        <rect x="755" y="200" width="120" height="55" rx="6" fill="#ffffff" stroke="#fca5a5"/>
+        <text x="815" y="218" font-size="8.5" font-weight="bold" fill="#991b1b" text-anchor="middle">Dynamic Trailing</text>
+        <text x="815" y="233" font-size="7.5" fill="#475569" text-anchor="middle">Trailing step $1.50 saat</text>
+        <text x="815" y="246" font-size="7.5" fill="#475569" text-anchor="middle">keuntungan ekspansif</text>
+
+        <rect x="755" y="270" width="120" height="50" rx="6" fill="#ffffff" stroke="#fca5a5"/>
+        <text x="815" y="288" font-size="8.5" font-weight="bold" fill="#991b1b" text-anchor="middle">Time Cut-Off 75M</text>
+        <text x="815" y="303" font-size="7.5" fill="#475569" text-anchor="middle">Paksa Exit di Lilin ke-5</text>
+
+        <!-- Arrows -->
+        <line x1="155" y1="170" x2="205" y2="170" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+        <line x1="365" y1="170" x2="415" y2="170" stroke="#64748b" stroke-width="2"/>
+        <line x1="535" y1="170" x2="585" y2="170" stroke="#64748b" stroke-width="2"/>
+        <line x1="705" y1="170" x2="755" y2="170" stroke="#64748b" stroke-width="2"/>
+    </svg>
+</div>
+
+<h2>2. Formulasi Matematis Rinci Seluruh 65 Fitur Kanonikal Model V5.2</h2>
+<p>Seluruh 65 fitur di bawah ini dirancang dengan prinsip <strong>Kausalitas Temporal Murni (*Zero Lookahead Bias*)</strong>. Nilai fitur pada bar $t$ hanya menggunakan data penutupan bar $t$ ke belakang ($t, t-1, t-2, \dots$).</p>
+
+<table>
+    <thead>
+        <tr>
+            <th style="width: 5%;">No</th>
+            <th style="width: 20%;">Nama Fitur</th>
+            <th style="width: 45%;">Rumus Matematis Formal ($\LaTeX$)</th>
+            <th style="width: 30%;">Penjelasan Teknis & Logika Kausal</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- Kelompok 1 -->
+        <tr style="background:#f1f5f9;"><td colspan="4"><strong>KELOMPOK 1: GEOMETRI LILIN & PRICE ACTION MURNI M15 (3 FITUR)</strong></td></tr>
+        <tr>
+            <td>1</td>
+            <td><code>Body_Ratio</code></td>
+            <td>$$\text{Body\_Ratio}_t = \frac{|\text{Close}_t - \text{Open}_t|}{(\text{High}_t - \text{Low}_t) + \epsilon}$$</td>
+            <td>Mengukur kepadatan batang lilin. Nilai mendekati 1 mengindikasikan momentum kuat (*Marubozu*), sedangkan mendekati 0 mengindikasikan ketidakpastian (*Doji*). $\epsilon = 10^{-6}$.</td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td><code>Lower_Wick_Ratio</code></td>
+            <td>$$\text{Lower\_Wick\_Ratio}_t = \frac{\min(\text{Open}_t, \text{Close}_t) - \text{Low}_t}{(\text{High}_t - \text{Low}_t) + \epsilon}$$</td>
+            <td>Mengukur proporsi ekor/sumbu bawah. Mengindikasikan penolakan harga (*price rejection*) oleh pembeli dari area bawah.</td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td><code>Upper_Wick_Ratio</code></td>
+            <td>$$\text{Upper\_Wick\_Ratio}_t = \frac{\text{High}_t - \max(\text{Open}_t, \text{Close}_t)}{(\text{High}_t - \text{Low}_t) + \epsilon}$$</td>
+            <td>Mengukur proporsi sumbu atas lilin. Mengindikasikan tekanan jual agresif dari area puncak resistensi.</td>
+        </tr>
+
+        <!-- Kelompok 2 -->
+        <tr style="background:#f1f5f9;"><td colspan="4"><strong>KELOMPOK 2: SMART MONEY CONCEPTS (SMC) & STRUKTUR PASAR KAUSAL (12 FITUR)</strong></td></tr>
+        <tr>
+            <td>4</td>
+            <td><code>FVG_Bull</code></td>
+            <td>$$\text{FVG\_Bull}_t = \mathbb{I}(\text{Low}_t > \text{High}_{t-2})$$</td>
+            <td>*Fair Value Gap Bullish* (ketidakseimbangan likuiditas akibat lonjakan beli agresif meninggalkan celah kosong antara bar $t$ dan $t-2$).</td>
+        </tr>
+        <tr>
+            <td>5</td>
+            <td><code>FVG_Bear</code></td>
+            <td>$$\text{FVG\_Bear}_t = \mathbb{I}(\text{High}_t < \text{Low}_{t-2})$$</td>
+            <td>*Fair Value Gap Bearish* (celah ketidakseimbangan saat tekanan jual membanting harga tanpa mitigasi).</td>
+        </tr>
+        <tr>
+            <td>6</td>
+            <td><code>Dist_Support</code></td>
+            <td>$$\text{Dist\_Support}_t = \frac{\text{Close}_t - \min_{1 \le k \le 20}(\text{Low}_{t-k})}{\text{Close}_t}$$</td>
+            <td>Jarak persentase relatif harga saat ini ke lantai dasar terendah (*Swing Low*) dalam 20 bar M15 terakhir.</td>
+        </tr>
+        <tr>
+            <td>7</td>
+            <td><code>Dist_Resistance</code></td>
+            <td>$$\text{Dist\_Resistance}_t = \frac{\max_{1 \le k \le 20}(\text{High}_{t-k}) - \text{Close}_t}{\text{Close}_t}$$</td>
+            <td>Jarak persentase relatif harga saat ini ke atap plafon tertinggi (*Swing High*) dalam 20 bar M15 terakhir.</td>
+        </tr>
+        <tr>
+            <td>8</td>
+            <td><code>BOS_Bull</code></td>
+            <td>$$\text{BOS\_Bull}_t = \mathbb{I}\left(\text{Close}_t > \max_{1 \le k \le 20}(\text{High}_{t-k})\right)$$</td>
+            <td>*Break of Structure Bullish*: Penembusan resmi rekor tertinggi 20 bar oleh harga penutupan (konfirmasi kelanjutan tren naik).</td>
+        </tr>
+        <tr>
+            <td>9</td>
+            <td><code>BOS_Bear</code></td>
+            <td>$$\text{BOS\_Bear}_t = \mathbb{I}\left(\text{Close}_t < \min_{1 \le k \le 20}(\text{Low}_{t-k})\right)$$</td>
+            <td>*Break of Structure Bearish*: Penembusan resmi rekor lembah terendah 20 bar (konfirmasi kelanjutan tren turun).</td>
+        </tr>
+        <tr>
+            <td>10</td>
+            <td><code>CHoCH_Bull</code></td>
+            <td>$$\text{CHoCH\_Bull}_t = \text{BOS\_Bull}_t \times \mathbb{I}\left(\frac{\text{Close}_t - \text{Close}_{t-20}}{\text{Close}_{t-20}} < 0\right)$$</td>
+            <td>*Change of Character Bullish*: Penembusan puncak saat tren makro 20 bar sebelumnya sedang menurun (sinyal pembalikan arah dari *downtrend* ke *uptrend*).</td>
+        </tr>
+        <tr>
+            <td>11</td>
+            <td><code>CHoCH_Bear</code></td>
+            <td>$$\text{CHoCH\_Bear}_t = \text{BOS\_Bear}_t \times \mathbb{I}\left(\frac{\text{Close}_t - \text{Close}_{t-20}}{\text{Close}_{t-20}} > 0\right)$$</td>
+            <td>*Change of Character Bearish*: Penembusan dasar saat tren makro 20 bar sebelumnya naik (sinyal pembalikan ke *downtrend*).</td>
+        </tr>
+        <tr>
+            <td>12</td>
+            <td><code>Liquidity_Sweep_High</code></td>
+            <td>$$\mathbb{I}\left(\text{High}_t > \max_{1 \le k \le 20}(\text{High}_{t-k})\right) \times \mathbb{I}\left(\text{Close}_t < \max_{1 \le k \le 20}(\text{High}_{t-k})\right)$$</td>
+            <td>Manipulasi pembersihan likuiditas: Sumbu atas menembus rekor puncak untuk menjebol stop-loss ritel, tetapi penutupan kembali di bawah plafon (*Judas Swing*).</td>
+        </tr>
+        <tr>
+            <td>13</td>
+            <td><code>Liquidity_Sweep_Low</code></td>
+            <td>$$\mathbb{I}\left(\text{Low}_t < \min_{1 \le k \le 20}(\text{Low}_{t-k})\right) \times \mathbb{I}\left(\text{Close}_t > \min_{1 \le k \le 20}(\text{Low}_{t-k})\right)$$</td>
+            <td>Pembersihan likuiditas bawah: Sumbu bawah menembus lembah lalu ditarik naik sebelum bar tutup.</td>
+        </tr>
+        <tr>
+            <td>14</td>
+            <td><code>Order_Block_Bull</code></td>
+            <td>$$\mathbb{I}(\text{Close}_{t-2} < \text{Open}_{t-2}) \times \mathbb{I}(\text{Close}_t > \text{Open}_t) \times \mathbb{I}\left(|\Delta P_t| > 1.5 \overline{|\Delta P|}_{20}\right)$$</td>
+            <td>Lilin *bearish* historis ($t-2$) sebelum ledakan impulsif naik $\ge 1.5\times$ rata-rata tubuh lilin. **Kausal murni: menggunakan shift(2), zero lookahead bias!**</td>
+        </tr>
+        <tr>
+            <td>15</td>
+            <td><code>Order_Block_Bear</code></td>
+            <td>$$\mathbb{I}(\text{Close}_{t-2} > \text{Open}_{t-2}) \times \mathbb{I}(\text{Close}_t < \text{Open}_t) \times \mathbb{I}\left(|\Delta P_t| > 1.5 \overline{|\Delta P|}_{20}\right)$$</td>
+            <td>Lilin *bullish* historis ($t-2$) sebelum ledakan impulsif turun institusional.</td>
+        </tr>
+
+        <!-- Kelompok 3 -->
+        <tr style="background:#f1f5f9;"><td colspan="4"><strong>KELOMPOK 3: FIBONACCI RETRACEMENT SPASIAL 100 BAR (4 FITUR)</strong></td></tr>
+        <tr>
+            <td>16</td>
+            <td><code>Fibo_Pos_100</code></td>
+            <td>$$\text{Fibo\_Pos\_100}_t = \frac{\text{Close}_t - \min_{100}(\text{Low})}{\max_{100}(\text{High}) - \min_{100}(\text{Low}) + \epsilon}$$</td>
+            <td>Posisi relatif harga saat ini di dalam rentang absolut 100 lilin M15 terakhir ($[0, 1]$).</td>
+        </tr>
+        <tr>
+            <td>17</td>
+            <td><code>Fibo_Dist_382</code></td>
+            <td>$$\frac{\text{Close}_t - \left(\max_{100}(\text{High}) - 0.382 \times \text{Range}_{100}\right)}{\text{Close}_t}$$</td>
+            <td>Jarak persentase harga ke rasio emas Fibonacci 38.2% (zona pantulan tren dangkal).</td>
+        </tr>
+        <tr>
+            <td>18</td>
+            <td><code>Fibo_Dist_500</code></td>
+            <td>$$\frac{\text{Close}_t - \left(\max_{100}(\text{High}) - 0.500 \times \text{Range}_{100}\right)}{\text{Close}_t}$$</td>
+            <td>Jarak persentase harga ke titik keseimbangan adil (*Fair Value Equilibrium*) 50.0%.</td>
+        </tr>
+        <tr>
+            <td>19</td>
+            <td><code>Fibo_Dist_618</code></td>
+            <td>$$\frac{\text{Close}_t - \left(\max_{100}(\text{High}) - 0.618 \times \text{Range}_{100}\right)}{\text{Close}_t}$$</td>
+            <td>Jarak harga ke zona emas institusional (*Golden Pocket*) Fibonacci 61.8%.</td>
+        </tr>
+
+        <!-- Kelompok 4 -->
+        <tr style="background:#f1f5f9;"><td colspan="4"><strong>KELOMPOK 4: OSILATOR MOMENTUM & VOLATILITAS TEKNIKAL M15 (6 FITUR)</strong></td></tr>
+        <tr>
+            <td>20</td>
+            <td><code>RSI_14</code></td>
+            <td>$$100 - \frac{100}{1 + \frac{\text{SMA}_{14}(\max(0, \Delta P))}{\text{SMA}_{14}(\max(0, -\Delta P)) + \epsilon}}$$</td>
+            <td>*Relative Strength Index* standar Wilder 14 periode untuk mendeteksi jenuh beli ($> 70$) dan jenuh jual ($< 30$).</td>
+        </tr>
+        <tr>
+            <td>21</td>
+            <td><code>BB_Bandwidth</code></td>
+            <td>$$\text{BB\_Bandwidth}_t = \frac{4 \times \sigma_{20}(P)}{\text{SMA}_{20}(P) + \epsilon}$$</td>
+            <td>Lebar pita Bollinger Bands 20 periode. Mengukur kompresi volatilitas sebelum terjadinya ledakan harga (*breakout*).</td>
+        </tr>
+        <tr>
+            <td>22</td>
+            <td><code>BB_Pos</code></td>
+            <td>$$\text{BB\_Pos}_t = \frac{\text{Close}_t - (\text{SMA}_{20} - 2\sigma_{20})}{4\sigma_{20} + \epsilon}$$</td>
+            <td>Posisi relatif harga di dalam Bollinger Bands (0 = pita bawah, 0.5 = garis tengah SMA, 1 = pita atas).</td>
+        </tr>
+        <tr>
+            <td>23–25</td>
+            <td><code>XAU_Return_1 / 3 / 5</code></td>
+            <td>$$\text{XAU\_Return\_k}_t = \frac{\text{Close}_t - \text{Close}_{t-k}}{\text{Close}_{t-k}}, \quad k \in \{1, 3, 5\}$$</td>
+            <td>Tingkat pengembalian (*return*) instrumen XAUUSD pada 1 bar (15m), 3 bar (45m), dan 5 bar (75m).</td>
+        </tr>
+
+        <!-- Kelompok 5 -->
+        <tr style="background:#f1f5f9;"><td colspan="4"><strong>KELOMPOK 5: DINAMIKA TREN, RUNTUNAN LILIN & VOLUME M15 (6 FITUR)</strong></td></tr>
+        <tr>
+            <td>26</td>
+            <td><code>Consecutive_Bull</code></td>
+            <td>$$\sum_{k=0}^M \mathbb{I}(\text{Close}_{t-k} > \text{Open}_{t-k}) \quad \text{sejak lilin bearish terakhir}$$</td>
+            <td>Jumlah lilin hijau (*bullish*) berturut-turut tanpa terputus (mengukur kegigihan tren beli).</td>
+        </tr>
+        <tr>
+            <td>27</td>
+            <td><code>Consecutive_Bear</code></td>
+            <td>$$\sum_{k=0}^M \mathbb{I}(\text{Close}_{t-k} < \text{Open}_{t-k}) \quad \text{sejak lilin bullish terakhir}$$</td>
+            <td>Jumlah lilin merah (*bearish*) berturut-turut tanpa terputus.</td>
+        </tr>
+        <tr>
+            <td>28</td>
+            <td><code>ATR_14</code></td>
+            <td>$$\text{ATR}_{14} = \frac{1}{14} \sum_{k=0}^{13} \max(H-L, |H-C_{-1}|, |L-C_{-1}|)$$</td>
+            <td>*Average True Range* 14 periode: Mengukur rata-rata rentang pergerakan harga fisik emas ($ USD).</td>
+        </tr>
+        <tr>
+            <td>29</td>
+            <td><code>ADX_14</code></td>
+            <td>$$\text{ADX}_{14} = \text{SMA}_{14}\left(100 \times \frac{|+DI_{14} - -DI_{14}|}{+DI_{14} + -DI_{14} + \epsilon}\right)$$</td>
+            <td>*Average Directional Index*: Mengukur kekuatan tren pasar (nilai $\ge 25$ = tren kuat, $< 20$ = konsolidasi *sideways*).</td>
+        </tr>
+        <tr>
+            <td>30</td>
+            <td><code>Volume_Ratio</code></td>
+            <td>$$\text{Volume\_Ratio}_t = \frac{\text{Tick\_Volume}_t}{\frac{1}{20}\sum_{k=1}^{20} \text{Tick\_Volume}_{t-k} + \epsilon}$$</td>
+            <td>Rasio volume aktivitas pasar saat ini terhadap rata-rata 20 lilin sebelumnya (deteksi anomali lonjakan transaksi).</td>
+        </tr>
+        <tr>
+            <td>31</td>
+            <td><code>Swing_High_20</code></td>
+            <td>$$\text{Swing\_High\_20}_t = \max_{1 \le k \le 20}(\text{High}_{t-k})$$</td>
+            <td>Level harga nominal plafon tertinggi 20 bar terakhir yang berlaku sebagai resistensi terdekat.</td>
+        </tr>
+
+        <!-- Kelompok 6 -->
+        <tr style="background:#f1f5f9;"><td colspan="4"><strong>KELOMPOK 6: INTEGRASI ZONA SPASIAL & PANTULAN GEOMETRI (6 FITUR)</strong></td></tr>
+        <tr>
+            <td>32</td>
+            <td><code>Zone_A_Bounce_Bull</code></td>
+            <td>$$\mathbb{I}(\text{Dist\_Support} \le 0.0015) \times \mathbb{I}(\text{Lower\_Wick\_Ratio} \ge 0.20)$$</td>
+            <td>Konfluensi pantulan support: Harga berada $\le 0.15\%$ dari lantai dasar dan memiliki sumbu bawah panjang $\ge 20\%$.</td>
+        </tr>
+        <tr>
+            <td>33</td>
+            <td><code>Zone_A_Bounce_Bear</code></td>
+            <td>$$\mathbb{I}(\text{Dist\_Resistance} \le 0.0015) \times \mathbb{I}(\text{Upper\_Wick\_Ratio} \ge 0.20)$$</td>
+            <td>Konfluensi pantulan resistensi: Harga berada $\le 0.15\%$ dari plafon atas dan memiliki sumbu atas panjang $\ge 20\%$.</td>
+        </tr>
+        <tr>
+            <td>34</td>
+            <td><code>Zone_B_Prox_Bull</code></td>
+            <td>$$\mathbb{I}(\text{Dist\_Support} \le 0.0040) \times \mathbb{I}(\text{Lower\_Wick\_Ratio} \ge 0.18)$$</td>
+            <td>Proksimitas zona beli menengah: Berada dalam jarak $\le 0.40\%$ dari support dengan respon pantulan.</td>
+        </tr>
+        <tr>
+            <td>35</td>
+            <td><code>Zone_B_Prox_Bear</code></td>
+            <td>$$\mathbb{I}(\text{Dist\_Resistance} \le 0.0040) \times \mathbb{I}(\text{Upper\_Wick\_Ratio} \ge 0.18)$$</td>
+            <td>Proksimitas zona jual menengah: Berada dalam jarak $\le 0.40\%$ dari resistensi dengan respon penolakan.</td>
+        </tr>
+        <tr>
+            <td>36</td>
+            <td><code>Zone_Clearance_Safe_Bull</code></td>
+            <td>$$\mathbb{I}(\text{Dist\_Resistance} \ge 0.0018)$$</td>
+            <td>Ruang gerak bebas ke atas: Ruang menuju resistensi di atasnya masih $\ge 0.18\%$, aman untuk eksekusi BUY tanpa tertabrak plafon.</td>
+        </tr>
+        <tr>
+            <td>37</td>
+            <td><code>Zone_Clearance_Safe_Bear</code></td>
+            <td>$$\mathbb{I}(\text{Dist\_Support} \ge 0.0018)$$</td>
+            <td>Ruang gerak bebas ke bawah: Ruang menuju support di bawahnya masih $\ge 0.18\%$, aman untuk eksekusi SELL.</td>
+        </tr>
+
+        <!-- Kelompok 7 -->
+        <tr style="background:#f1f5f9;"><td colspan="4"><strong>KELOMPOK 7: DINAMIKA MOVING AVERAGE & EMA RIBBON 9/26 M15 (6 FITUR)</strong></td></tr>
+        <tr>
+            <td>38</td>
+            <td><code>EMA_9_Cross_26_Bull</code></td>
+            <td>$$\mathbb{I}(\text{EMA}_9(\text{Close}_t) > \text{EMA}_{26}(\text{Close}_t))$$</td>
+            <td>Status persilangan pita EMA: Bernilai 1 jika EMA 9 berada di atas EMA 26 (*Bullish Alignment*), 0 jika *Bearish*.</td>
+        </tr>
+        <tr>
+            <td>39</td>
+            <td><code>Dist_EMA9_M15</code></td>
+            <td>$$\frac{\text{Close}_t - \text{EMA}_9(\text{Close}_t)}{\text{Close}_t}$$</td>
+            <td>Jarak persentase harga penutupan terhadap garis Exponential Moving Average 9 periode.</td>
+        </tr>
+        <tr>
+            <td>40</td>
+            <td><code>Dist_EMA26_M15</code></td>
+            <td>$$\frac{\text{Close}_t - \text{EMA}_{26}(\text{Close}_t)}{\text{Close}_t}$$</td>
+            <td>Jarak persentase harga penutupan terhadap garis Exponential Moving Average 26 periode.</td>
+        </tr>
+        <tr>
+            <td>41</td>
+            <td><code>Spread_EMA_9_26</code></td>
+            <td>$$\frac{\text{EMA}_9(\text{Close}_t) - \text{EMA}_{26}(\text{Close}_t)}{\text{Close}_t}$$</td>
+            <td>Lebar celah renggang antara EMA 9 dan EMA 26 (mengukur akselerasi momentum tren mikro).</td>
+        </tr>
+        <tr>
+            <td>42</td>
+            <td><code>Pullback_EMA_Bull</code></td>
+            <td>$$(\text{EMA}_9 > \text{EMA}_{26}) \times \mathbb{I}(\text{Low}_t \le \text{EMA}_9) \times \mathbb{I}(\text{Close}_t > \text{EMA}_9) \times \mathbb{I}(\text{Lower\_Wick} \ge 0.2)$$</td>
+            <td>Konfluensi *pullback* beli: Tren bullish di mana harga sempat menguji garis EMA 9 lalu memantul ditutup di atasnya.</td>
+        </tr>
+        <tr>
+            <td>43</td>
+            <td><code>Pullback_EMA_Bear</code></td>
+            <td>$$(\text{EMA}_9 \le \text{EMA}_{26}) \times \mathbb{I}(\text{High}_t \ge \text{EMA}_9) \times \mathbb{I}(\text{Close}_t < \text{EMA}_9) \times \mathbb{I}(\text{Upper\_Wick} \ge 0.2)$$</td>
+            <td>Konfluensi *pullback* jual: Tren bearish di mana harga sempat naik menyentuh EMA 9 lalu terbanting turun.</td>
+        </tr>
+
+        <!-- Kelompok 8 -->
+        <tr style="background:#f1f5f9;"><td colspan="4"><strong>KELOMPOK 8: TRANSMISI INTERMARKET INDEKS DOLAR AS (DXY) & SMT DIVERGENCE (13 FITUR)</strong></td></tr>
+        <tr>
+            <td>44–45</td>
+            <td><code>DXY_Return_1 / 3</code></td>
+            <td>$$\text{DXY\_Return\_k}_t = \frac{\text{DXY}_t - \text{DXY}_{t-k}}{\text{DXY}_{t-k}}, \quad k \in \{1, 3\}$$</td>
+            <td>Tingkat pengembalian Indeks Dolar AS pada 1 bar dan 3 bar terakhir (hubungan transmisi terbalik terhadap emas).</td>
+        </tr>
+        <tr>
+            <td>46</td>
+            <td><code>DXY_Trend</code></td>
+            <td>$$\mathbb{I}(\text{DXY}_t > \text{EMA}_{20}(\text{DXY}_t))$$</td>
+            <td>Arah tren Indeks Dolar (1 jika Dolar menguat di atas EMA 20, 0 jika melemah).</td>
+        </tr>
+        <tr>
+            <td>47</td>
+            <td><code>XAU_DXY_Ratio_Return</code></td>
+            <td>$$\text{XAU\_Return\_1}_t - \text{DXY\_Return\_1}_t$$</td>
+            <td>Selisih return harian antara Emas dan Dolar (mengukur apakah pergerakan emas dipicu oleh faktor dolar atau komoditas independen).</td>
+        </tr>
+        <tr>
+            <td>48</td>
+            <td><code>DXY_Dist_Resistance</code></td>
+            <td>$$\frac{\max_{20}(\text{DXY}_{High}) - \text{DXY}_t}{\text{DXY}_t + \epsilon}$$</td>
+            <td>Jarak Indeks Dolar ke level plafon resistensi 20 bar terdekat.</td>
+        </tr>
+        <tr>
+            <td>49</td>
+            <td><code>DXY_Dist_Support</code></td>
+            <td>$$\frac{\text{DXY}_t - \min_{20}(\text{DXY}_{Low})}{\text{DXY}_t + \epsilon}$$</td>
+            <td>Jarak Indeks Dolar ke level lantai support 20 bar terdekat.</td>
+        </tr>
+        <tr>
+            <td>50</td>
+            <td><code>DXY_At_Supply_POI</code></td>
+            <td>$$\mathbb{I}(\text{DXY\_Dist\_Resistance} \le 0.0010)$$</td>
+            <td>Dolar menabrak dinding penawaran (*Supply POI* $\le 0.10\%$) $\rightarrow$ Dolar siap anjlok $\rightarrow$ Sinyal emas siap melesat naik (*BUY*).</td>
+        </tr>
+        <tr>
+            <td>51</td>
+            <td><code>DXY_At_Demand_POI</code></td>
+            <td>$$\mathbb{I}(\text{DXY\_Dist\_Support} \le 0.0010)$$</td>
+            <td>Dolar menyentuh lantai permintaan (*Demand POI* $\le 0.10\%$) $\rightarrow$ Dolar siap memantul $\rightarrow$ Sinyal emas tertekan (*SELL*).</td>
+        </tr>
+        <tr>
+            <td>52</td>
+            <td><code>DXY_RSI_14</code></td>
+            <td>$$100 - \frac{100}{1 + \frac{\text{SMA}_{14}(\max(0, \Delta \text{DXY}))}{\text{SMA}_{14}(\max(0, -\Delta \text{DXY})) + \epsilon}}$$</td>
+            <td>RSI 14 periode dari Indeks Dolar AS untuk mendeteksi kelelahan momentum mata uang acuan global.</td>
+        </tr>
+        <tr>
+            <td>53</td>
+            <td><code>DXY_BOS_Bull</code></td>
+            <td>$$\mathbb{I}\left(\text{DXY}_t > \max_{1 \le k \le 20}(\text{DXY}_{High, t-k})\right)$$</td>
+            <td>Konfirmasi penembusan struktur rekor tertinggi pada Indeks Dolar AS.</td>
+        </tr>
+        <tr>
+            <td>54</td>
+            <td><code>DXY_BOS_Bear</code></td>
+            <td>$$\mathbb{I}\left(\text{DXY}_t < \min_{1 \le k \le 20}(\text{DXY}_{Low, t-k})\right)$$</td>
+            <td>Konfirmasi penembusan struktur rekor terendah pada Indeks Dolar AS.</td>
+        </tr>
+        <tr>
+            <td>55</td>
+            <td><code>SMT_Divergence_Bull</code></td>
+            <td>$$\mathbb{I}(\text{Liquidity\_Sweep\_Low}_{XAU} == 1) \times \mathbb{I}(\text{DXY\_BOS\_Bull} == 0)$$</td>
+            <td>*Smart Money Technique Bullish*: Emas membuat lembah baru (*Lower Low*), tetapi Dolar gagal membuat puncak baru (*Fail to make Higher High*). Manipulasi terdeteksi: Emas siap melesat naik!</td>
+        </tr>
+        <tr>
+            <td>56</td>
+            <td><code>SMT_Divergence_Bear</code></td>
+            <td>$$\mathbb{I}(\text{Liquidity\_Sweep\_High}_{XAU} == 1) \times \mathbb{I}(\text{DXY\_BOS\_Bear} == 0)$$</td>
+            <td>*Smart Money Technique Bearish*: Emas membuat puncak baru, tetapi Dolar gagal membuat lembah baru. Manipulasi bandar: Emas siap jatuh (*SELL*)!</td>
+        </tr>
+
+        <!-- Kelompok 9 -->
+        <tr style="background:#f1f5f9;"><td colspan="4"><strong>KELOMPOK 9: KONFLUENSI MULTI-TIMEFRAME (MTF) TREN MAKRO H1 & H4 (6 FITUR)</strong></td></tr>
+        <tr>
+            <td>57</td>
+            <td><code>Trend_H1_Bull</code></td>
+            <td>$$\mathbb{I}(\text{Close}_{H1} > \text{EMA}_{50}(\text{Close}_{H1}))$$</td>
+            <td>Status tren 1 Jam (H1): Bernilai 1 jika harga berada di atas EMA 50 H1.</td>
+        </tr>
+        <tr>
+            <td>58</td>
+            <td><code>Trend_H1_Strong</code></td>
+            <td>$$\mathbb{I}\left(\frac{|\text{Close}_{H1} - \text{EMA}_{50}(\text{Close}_{H1})|}{\text{Close}_{H1}} > 0.0030\right)$$</td>
+            <td>Kekuatan tren H1: Jarak harga ke EMA 50 H1 melampaui $0.30\%$ (tren bertenaga).</td>
+        </tr>
+        <tr>
+            <td>59</td>
+            <td><code>H1_Dist_EMA50</code></td>
+            <td>$$\frac{\text{Close}_{H1} - \text{EMA}_{50}(\text{Close}_{H1})}{\text{Close}_{H1}}$$</td>
+            <td>Jarak persentase kontinu harga penutupan H1 terhadap garis tren EMA 50 H1.</td>
+        </tr>
+        <tr>
+            <td>60</td>
+            <td><code>Trend_H4_Bull</code></td>
+            <td>$$\mathbb{I}(\text{Close}_{H4} > \text{EMA}_{50}(\text{Close}_{H4}))$$</td>
+            <td>Status tren 4 Jam (H4): Konfirmasi arah tren besar institusional.</td>
+        </tr>
+        <tr>
+            <td>61</td>
+            <td><code>Trend_H4_Strong</code></td>
+            <td>$$\mathbb{I}\left(\frac{|\text{Close}_{H4} - \text{EMA}_{50}(\text{Close}_{H4})|}{\text{Close}_{H4}} > 0.0050\right)$$</td>
+            <td>Kekuatan tren H4: Jarak harga ke EMA 50 H4 melampaui $0.50\%$.</td>
+        </tr>
+        <tr>
+            <td>62</td>
+            <td><code>H4_Dist_EMA50</code></td>
+            <td>$$\frac{\text{Close}_{H4} - \text{EMA}_{50}(\text{Close}_{H4})}{\text{Close}_{H4}}$$</td>
+            <td>Jarak persentase kontinu harga penutupan H4 terhadap garis tren EMA 50 H4.</td>
+        </tr>
+
+        <!-- Kelompok 10 -->
+        <tr style="background:#f1f5f9;"><td colspan="4"><strong>KELOMPOK 10: EVENT-DRIVEN MACROECONOMIC CALENDAR PROXIES (3 FITUR)</strong></td></tr>
+        <tr>
+            <td>63</td>
+            <td><code>Is_NFP_Week</code></td>
+            <td>$$\mathbb{I}(\text{Day} \le 7 \land \text{DayName} == \text{"Friday"})$$</td>
+            <td>Penanda biner rilis data ketenagakerjaan AS (*Non-Farm Payrolls* pada Jumat pertama awal bulan).</td>
+        </tr>
+        <tr>
+            <td>64</td>
+            <td><code>Is_CPI_Day</code></td>
+            <td>$$\mathbb{I}(\text{Day} \in [10, 15] \land \text{DayName} == \text{"Wednesday"})$$</td>
+            <td>Penanda biner hari rilis Indeks Harga Konsumen / Inflasi AS (*Consumer Price Index*).</td>
+        </tr>
+        <tr>
+            <td>65</td>
+            <td><code>Is_FOMC_Week</code></td>
+            <td>$$\mathbb{I}(\text{Day} \in [15, 22] \land \text{DayName} == \text{"Wednesday"})$$</td>
+            <td>Penanda biner pekan pengumuman suku bunga acuan Federal Reserve AS (*FOMC Statement*).</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>3. Arsitektur Model File PKL, Pelatihan, & Balanced Class Weighting</h2>
+<div class="pipeline-card">
+    <h3>Spesifikasi Parameter Pelatihan Model PKL (LightGBM V5.2):</h3>
+    <pre><code>lgb_params = {
+    'n_estimators': 400,          # Jumlah pohon keputusan bertingkat (ensemble)
+    'learning_rate': 0.02,         # Laju pembelajaran konservatif untuk mencegah over-fitting
+    'num_leaves': 31,              # Kapasitas kompleksitas cabang pohon (2^5 - 1)
+    'subsample': 0.8,              # Stochastic bagging (80% sampel bar acak per iterasi)
+    'subsample_freq': 1,           # Frekuensi subsampling setiap pohon baru
+    'colsample_bytree': 0.8,       # Feature fraction (80% fitur acak per split pohon)
+    'class_weight': 'balanced',    # Penyeimbangan bobot kelas otomatis anti-bias
+    'random_state': 42,            # Keterulangan eksperimen deterministik
+    'verbose': -1                  # Mode komputasi hening
+}</code></pre>
+
+    <div class="formula-box">
+        <strong>Fungsi Bobot Penyeimbang Kelas (Balanced Class Weight):</strong>
+        $$w_0 = \frac{N}{2 \times N_{\text{SELL}}}, \qquad w_1 = \frac{N}{2 \times N_{\text{BUY}}}$$
+        $$\mathcal{L}(\theta) = -\sum_{i=1}^N \left[ w_1 y_i \ln(p_i) + w_0 (1 - y_i) \ln(1 - p_i) \right]$$
+        <em>Rasional Akademis:</em> Pada data pasar emas yang terkadang mengalami tren naik berkepanjangan, model tanpa bobot seimbang (*unbalanced*) akan malas dan hanya memprediksi BUY (mengakibatkan hancur saat terjadi *crash*). Parameter <code>class_weight='balanced'</code> memaksa LightGBM memberikan penalti setara pada kelas minoritas sehingga rasio prediksi BUY vs SELL di data uji terbukti seimbang (49.7% BUY / 50.3% SELL).
+    </div>
+</div>
+
+<h2>4. Proses Inferensi Real-Time: Dari Vektor Fitur Hingga Angka Probabilitas</h2>
+<div class="formula-box">
+    <strong>1. Agregasi Skor Pohon Keputusan Menjadi Nilai Logit $F(X_t)$ Melalui 400 Trees:</strong>
+    $$F(X_t) = F_0 + \sum_{m=1}^{400} \gamma_m h_m(X_t)$$
+    Di mana $X_t \in \mathbb{R}^{65}$ adalah vektor 65 fitur kanonikal yang dihitung tepat saat lilin M15 selesai menutup, $h_m(X_t)$ adalah prediksi pohon ke-$m$, dan $\gamma_m$ adalah laju pembelajaran ($\eta = 0.02$).
+</div>
+
+<div class="formula-box">
+    <strong>2. Transformasi Fungsi Sigmoid Menjadi Probabilitas Kontinu $P(\text{BUY})$:</strong>
+    $$P(Y_t=1 \mid X_t) = \sigma(F(X_t)) = \frac{1}{1 + e^{-F(X_t)}} \in [0.00, 1.00]$$
+    $$P(\text{BUY}) = P(Y_t=1 \mid X_t), \qquad P(\text{SELL}) = 1.0 - P(\text{BUY})$$
+</div>
+
+<div class="formula-box">
+    <strong>3. Perhitungan Skor Keyakinan (*Confidence Score*) & Reject Option (Layer B):</strong>
+    $$\text{Confidence}_t = \max\Big(P(\text{BUY}), P(\text{SELL})\Big) \in [0.50, 1.00]$$
+    $$\text{Keputusan Aksi} = \begin{cases} 
+    \text{BUY}, & \text{jika } P(\text{BUY}) \ge \tau \land \text{Spread}_t \le 35\text{ poin} \\ 
+    \text{SELL}, & \text{jika } P(\text{SELL}) \ge \tau \land \text{Spread}_t \le 35\text{ poin} \\ 
+    \textbf{STANDBY / REJECT}, & \text{jika } \text{Confidence}_t < \tau \lor \text{Spread}_t > 35\text{ poin} 
+    \end{cases}$$
+    Di mana $\tau = 0.60$ (Ambang Normal) dan $\tau = 0.65$ (Ambang Sniper RRR 1:2).
+</div>
+
+<h2>5. Implementasi ke Pasar Nyata: Proteksi Modal Layer C & Multi-Tier BEP</h2>
+<p>Setelah sinyal lolos seleksi probabilitas di *Layer B*, tiket order dikirimkan ke terminal MetaTrader 5 secara terisolasi menggunakan *Magic Number* resmi (<code>123242</code>). Selanjutnya, posisi dikawal secara otomatis oleh mesin *Layer C*:</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Mekanisme Proteksi Layer C</th>
+            <th>Rumus & Logika Eksekusi</th>
+            <th>Tujuan Preservasi Modal</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>Ukuran Lot Standar</strong></td>
+            <td>$$\text{Volume} = 0.01\text{ micro lot}$$</td>
+            <td>Batas risiko terkendali: $1.00 USD per 100 pips pergerakan harga emas.</td>
+        </tr>
+        <tr>
+            <td><strong>Stop Loss & Take Profit Awal</strong></td>
+            <td>$$\text{SL} = \$4.00 \text{ (400 pips)}, \quad \text{TP} = \$8.00 \text{ (800 pips)}$$</td>
+            <td>Menetapkan rasio Risk-to-Reward asimetris **RRR 1:2**.</td>
+        </tr>
+        <tr>
+            <td><strong>Tier 1 BEP Lock (Kompensasi Spread)</strong></td>
+            <td>$$\text{Jika Floating} \ge +\$2.50:$$<br>$$\text{SL}_{\text{Buy}} = \text{Entry} + \$0.20$$<br>$$\text{SL}_{\text{Sell}} = \text{Entry} - \text{Spread}_{\text{Current}} - \$0.20$$</td>
+            <td>Mengunci posisi ke status impas (*Break-Even Point* +$0.20 USD). Kompensasi $\text{Spread}_{\text{Current}}$ menjamin posisi SELL tidak mengalami *micro-loss* saat terkena BEP.</td>
+        </tr>
+        <tr>
+            <td><strong>Dynamic Trailing Stop</strong></td>
+            <td>$$\text{Trailing Step} = \$1.50 \text{ saat Floating} \ge +\$5.00$$</td>
+            <td>Mengamankan keuntungan yang membesar saat harga mengalami pergerakan ekspansif.</td>
+        </tr>
+        <tr>
+            <td><strong>Time Cut-Off 75 Menit (5 Bar)</strong></td>
+            <td>$$\text{Waktu Bertahan Maksimal} = 5 \text{ Lilin M15 } (T+5)$$</td>
+            <td>Mematuhi horizon prediksi akademis S1: jika dalam 75 menit belum menyentuh TP/SL, posisi wajib ditutup di harga pasar penutupan lilin ke-5.</td>
+        </tr>
+    </tbody>
+</table>
+
+<hr style="border: 0; border-top: 1px solid #cbd5e1; margin: 20px 0;">
+<div style="text-align: center; font-size: 9pt; color: #64748b; font-family: Arial, sans-serif;">
+    <strong>Dokumen Spesifikasi Resmi Model Skripsi V5.2</strong> — S1 Informatika UPN "Veteran" Yogyakarta &copy; 2026 Nouval Ditya Maheswara
+</div>
+
+</body>
+</html>

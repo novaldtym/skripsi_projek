@@ -1,0 +1,4 @@
+Rezim_Kalender,Jumlah_Bar_OOS,M5_Trades,M5_WinRate_Pct,M5_NetPnL_USD,M5_ProfitFactor,M5_MaxDD_USD,M5_PureDirAcc_Pct,M8_Trades,M8_WinRate_Pct,M8_NetPnL_USD,M8_ProfitFactor,M8_MaxDD_USD,M8_PureDirAcc_Pct,Dampak_PnL_Kehadiran_Makro,Reduksi_Risiko_Drawdown
+1. Rezim Siklus Makro Aktif (NFP / CPI / FOMC),620 (12.4%),232,56.9,410.6,2.84,20.7,73.28,233,54.94,408.55,2.78,20.7,74.68,$-2.05 USD (-0.5%),$+0.00 USD (0.0%)
+2. Rezim Pasar Reguler (Non-Makro / Tenang),4360 (87.6%),1568,57.97,2596.8,2.88,27.7,78.38,1569,57.23,2549.65,2.79,27.7,77.82,$-47.15 USD (Stabilitas Terjaga),Stabilitas Terjaga
+3. Total Akumulasi Keseluruhan OOS,4980 (100.0%),1798,57.84,3001.9,2.87,27.7,77.7,1799,56.92,2953.55,2.79,27.7,77.54,$-48.35 USD (-1.6%),$+0.00 USD (0.0%)

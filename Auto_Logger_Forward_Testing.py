@@ -1,5 +1,6 @@
 import sys
 import os
+import time
 import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
@@ -16,11 +17,19 @@ try:
 except Exception:
     pass
 
-# Path Excel Baru (Khusus Model Terbaru LightGBM SMC/ICT)
+import tempfile
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+_SCRATCH_TMP = os.path.join(BASE_DIR, "scratch", "tmp")
+os.makedirs(_SCRATCH_TMP, exist_ok=True)
+tempfile.tempdir = _SCRATCH_TMP
+os.environ["TEMP"] = _SCRATCH_TMP
+os.environ["TMP"] = _SCRATCH_TMP
+
+# Path Excel Baru (Khusus Model Terbaru LightGBM SMC/ICT)
 EXCEL_PATH_NEW_MODEL = os.path.join(BASE_DIR, "Laporan_Forward_Testing_Model_Terbaru_SMC.xlsx") if os.path.exists(os.path.join(BASE_DIR, "Laporan_Forward_Testing_Model_Terbaru_SMC.xlsx")) else r"d:\SKRIPSI INFORMATIKA\Laporan_Forward_Testing_Model_Terbaru_SMC.xlsx"
 EXCEL_PATH_M5        = os.path.join(BASE_DIR, "Laporan_Forward_Testing_Model_M5_Scalping.xlsx") if os.path.exists(os.path.join(BASE_DIR, "Laporan_Forward_Testing_Model_M5_Scalping.xlsx")) else r"d:\SKRIPSI INFORMATIKA\Laporan_Forward_Testing_Model_M5_Scalping.xlsx"
 EXCEL_PATH_ARCHIVE   = os.path.join(BASE_DIR, "Laporan_Forward_Testing_100_Trade.xlsx") if os.path.exists(os.path.join(BASE_DIR, "Laporan_Forward_Testing_100_Trade.xlsx")) else r"d:\SKRIPSI INFORMATIKA\Laporan_Forward_Testing_100_Trade.xlsx"
+EXCEL_PATH_MASTER    = os.path.join(BASE_DIR, "MASTER_DATABASE_FORWARD_TESTING.xlsx") if os.path.exists(os.path.join(BASE_DIR, "MASTER_DATABASE_FORWARD_TESTING.xlsx")) else r"d:\SKRIPSI INFORMATIKA\MASTER_DATABASE_FORWARD_TESTING.xlsx"
 
 MT5_PATH = r"C:\Program Files\MetaTrader 5 EXNESS\terminal64.exe"
 
@@ -30,10 +39,16 @@ MAGIC_NEW_MODEL  = 123242  # Default aktif sekarang: v4.2 Pure 100
 MAGIC_V41_ARCHIVE= 123230  # Arsip Batch 1 (v4.1 - 46 Trade)
 MAGIC_M5_SCALP   = 123236  # Bot M5 Scalper
 
-# CUTOFF WAKTU:
-# 1. Versi 5.2 / v4.2 Pure 100 Trades: Dimulai 8 Oktober 2026 00:30:00 WIB (Reset Bersih Model 65 Fitur)
-V42_START_TIME = datetime(2026, 10, 8, 0, 30, 0)
-# 2. Versi 4.1 Batch 1 (Arsip 46 Trade): 18 September 2026 21:55:00 WIB
+# CUTOFF WAKTU BATCH 4 RESMI (CLEAN RELOAD & RESET 22 OKTOBER 2026 19:40 WIB):
+# 1. Versi 5.3 Skripsi 65 Fitur In-Model Intelligence (Reset Fresh Model Baru 29 Oktober 13:00 WIB):
+SKRIPSI_V52_START_TIME = datetime(2026, 10, 29, 13, 0, 0)
+
+# 2. Versi PRO V6.3 In-Model Intelligence Master: Dimulai 22 Oktober 2026 19:40:00 WIB
+PRO_V62_START_TIME = datetime(2026, 10, 22, 19, 40, 0)
+
+V52_START_TIME = SKRIPSI_V52_START_TIME
+V42_START_TIME = SKRIPSI_V52_START_TIME
+# 3. Versi 4.1 Batch 1 (Arsip 46 Trade): 18 September 2026 21:55:00 WIB
 V37_START_TIME = datetime(2026, 9, 18, 21, 55, 0)
 STARTING_BALANCE_DEFAULT = 500.00
 
@@ -52,22 +67,37 @@ def sync_mt5_trades_to_excel(
     silent=False
 ):
     """
-    Menyinkronkan data trade MT5 Versi 4.2 (Pure 100 Trades) & v4.1 ke tab khusus di Excel secara otomatis.
-    - Menjaga tab arsip (v4.1, v3.6, dan v3.5) tetap utuh tanpa terhapus.
+    Menyinkronkan data trade MT5 Versi 5.2 (Pure 100 Trades 65F & PRO 77F Master) ke tab khusus di Excel secara otomatis.
+    - Menjaga tab arsip tetap utuh tanpa terhapus.
     - Menghitung perkembangan Saldo ($ USD) dari modal awal $500.00.
     - Menghitung Win Rate Murni (BEP dihitung Netral dan terpisah dari Win/Loss).
     """
     is_m5 = (magic_number in [123236, 123235]) or ("m5" in os.path.basename(excel_path).lower())
     is_v42 = (magic_number == 123242)
+    is_pro = (magic_number == 155701) or ("pro" in os.path.basename(excel_path).lower())
 
     if start_date is None:
-        start_date = V42_START_TIME if is_v42 else V37_START_TIME
+        base_lower = os.path.basename(excel_path).lower()
+        if "v21" in base_lower:
+            start_date = datetime(2026, 11, 5, 23, 20, 0)
+        elif "v19" in base_lower or "v20" in base_lower:
+            start_date = datetime(2026, 11, 4, 23, 45, 0)
+        elif "v17" in base_lower or "v18" in base_lower:
+            start_date = datetime(2026, 11, 4, 21, 30, 0)
+        elif "monolitik" in base_lower:
+            start_date = datetime(2026, 11, 4, 18, 0, 0)
+        elif is_pro:
+            start_date = PRO_V62_START_TIME
+        elif is_v42:
+            start_date = SKRIPSI_V52_START_TIME
+        else:
+            start_date = V37_START_TIME
 
     if model_label is None:
         if is_m5:
             model_label = "LightGBM M5 v4.1 (Scalper Dynamic RRR)"
         elif is_v42:
-            model_label = "LightGBM M15 v4.2 (Pure 100 Trades)"
+            model_label = "LightGBM Kanonikal M15 (65 Fitur Balanced v5.2)"
         else:
             model_label = "LightGBM M15 v4.1 (Structural RRR + 30D HTF)"
 
@@ -75,7 +105,7 @@ def sync_mt5_trades_to_excel(
         if is_m5:
             threshold_label = "Versi 4.1 Multi-Zone Scalper (Dynamic RRR)"
         elif is_v42:
-            threshold_label = "Versi 4.2 Pure 100 (SMC Adaptive Hybrid + Dynamic RRR)"
+            threshold_label = "Versi 5.2 Pure AI 65F Balanced (Ambang 60% / 65% Sniper)"
         else:
             threshold_label = "Versi 4.1 (Structural RRR + Adaptive Hybrid)"
 
@@ -84,7 +114,7 @@ def sync_mt5_trades_to_excel(
         if is_m5:
             sheet_title = "Trade Log M5 Scalping (v4.1)"
         elif is_v42:
-            sheet_title = "Trade Log Pure 100 (v4.2)"
+            sheet_title = "Trade Log Skripsi 65F (v5.2)"
         else:
             sheet_title = "Trade Log Model Terbaru (v4.1)"
 
@@ -92,7 +122,7 @@ def sync_mt5_trades_to_excel(
         if is_m5:
             summary_sheet_title = "Ringkasan Statistik M5 (v4.1)"
         elif is_v42:
-            summary_sheet_title = "Ringkasan Statistik (v4.2)"
+            summary_sheet_title = "Ringkasan Statistik (v5.2)"
         else:
             summary_sheet_title = "Ringkasan Statistik (v4.1)"
 
@@ -132,8 +162,9 @@ def sync_mt5_trades_to_excel(
             deal_out = p['out']
             
             if deal_in is not None and deal_out is not None:
+                deal_time = datetime.fromtimestamp(deal_in.time)
                 # Filter deal HANYA yang dibuka SETELAH cutoff Versi 3.6
-                if datetime.fromtimestamp(deal_in.time) < start_date:
+                if deal_time < start_date:
                     continue
 
                 # Filter khusus model/magic
@@ -144,6 +175,17 @@ def sync_mt5_trades_to_excel(
                     elif deal_in.magic != magic_number:
                         continue
                     if comment_filter is not None and comment_filter.lower() not in (deal_in.comment or '').lower():
+                        continue
+
+                # Isolasi Ketat PRO V20 (Ref 20) vs PRO V21 (Ref 21) (Magic 155701):
+                # - PRO V20 (Ref 20): Kanonikal 8 Trade (5 Nov 07:15 s/d 5 Nov 18:16:03 WIB, Saldo $537.92, 6W/2L, WR 75.0%).
+                # - PRO V21 (Ref 21): Trade sejak 5 Nov 22:00 WIB ke atas (dimulai dari tiket 2806860352).
+                base_lower = os.path.basename(excel_path).lower()
+                if "v20" in base_lower:
+                    if deal_time < datetime(2026, 11, 5, 0, 0) or deal_time > datetime(2026, 11, 5, 19, 0):
+                        continue
+                elif "v21" in base_lower:
+                    if deal_time < datetime(2026, 11, 5, 22, 0):
                         continue
 
                 open_time_dt = datetime.fromtimestamp(deal_in.time)
@@ -233,7 +275,8 @@ def sync_mt5_trades_to_excel(
                     'Model AI': model_label
                 })
 
-    mt5.shutdown()
+    # Jangan shutdown MT5 di sini agar koneksi bot/server tetap stabil
+    # mt5.shutdown()
 
     # Evaluasi mendalam otomatis setiap trade tertutup ke Scenario Evaluator Engine
     eval_lookup = {}
@@ -246,7 +289,7 @@ def sync_mt5_trades_to_excel(
         except Exception:
             pass
 
-    if is_v42 and len(trade_records) > 0:
+    if (is_v42 or is_pro) and len(trade_records) > 0:
         try:
             import Scenario_Evaluator_Engine as scenario_eval
             has_new_eval = False
@@ -465,11 +508,167 @@ def sync_mt5_trades_to_excel(
         if not silent:
             print(f"✅ Rekap Forward Testing Versi 3.6 Berhasil Disinkronkan ke:")
             print(f"   📁 {excel_path} [Tab: {sheet_title}]")
+
+        # Sinkronkan otomatis ke MASTER_DATABASE_FORWARD_TESTING.xlsx jika ada trade baru
+        try:
+            target_tab = "PRO_73F_CHAMPION_LIVE" if is_pro else ("SKRIPSI_65F_LIVE_AKTIF" if is_v42 else None)
+            if target_tab and os.path.exists(EXCEL_PATH_MASTER) and df_trades is not None and len(df_trades) > 0:
+                _sync_tab_to_master_database(df_trades, target_tab)
+        except Exception:
+            pass
     except Exception as e:
         if not silent:
             print(f"⚠️ Catatan Sync Excel ({os.path.basename(excel_path)}): {e}")
 
     return summary_df, df_trades
+
+
+def _sync_tab_to_master_database(df_trades, target_tab):
+    """Menyinkronkan data trade model aktif secara atomik ke tab terkait di MASTER_DATABASE_FORWARD_TESTING.xlsx
+    serta memastikan setiap transaksi tercatat di tab master REKAP_GLOBAL_SEMUA_TRADE untuk visualisasi Wide Mode.
+    """
+    if not os.path.exists(EXCEL_PATH_MASTER) or df_trades is None or df_trades.empty:
+        return
+    temp_path = EXCEL_PATH_MASTER + f".tmp_{os.getpid()}_{int(time.time()*1000)}"
+    try:
+        wb_m = openpyxl.load_workbook(EXCEL_PATH_MASTER)
+
+        # 1. Tulis ke tab model spesifik (SKRIPSI_65F_LIVE_AKTIF atau PRO_73F_CHAMPION_LIVE)
+        if target_tab in wb_m.sheetnames:
+            ws = wb_m[target_tab]
+            headers = [ws.cell(row=1, column=c).value for c in range(1, ws.max_column + 1)]
+            if ws.max_row > 1:
+                ws.delete_rows(2, ws.max_row)
+            for r_idx, (_, row) in enumerate(df_trades.iterrows(), 2):
+                for c_idx, h in enumerate(headers, 1):
+                    val = row.get(h, None)
+                    ws.cell(row=r_idx, column=c_idx, value=val)
+
+        # 2. Sinkronkan tiket baru ke REKAP_GLOBAL_SEMUA_TRADE (Dataset Master & Wide Mode)
+        if "REKAP_GLOBAL_SEMUA_TRADE" in wb_m.sheetnames:
+            ws_global = wb_m["REKAP_GLOBAL_SEMUA_TRADE"]
+            existing_tickets = set()
+            max_no = 0
+            for r in range(2, ws_global.max_row + 1):
+                no_val = ws_global.cell(row=r, column=1).value
+                ticket_val = ws_global.cell(row=r, column=5).value
+                if no_val is not None:
+                    try:
+                        max_no = max(max_no, int(no_val))
+                    except Exception:
+                        pass
+                if ticket_val is not None:
+                    try:
+                        existing_tickets.add(int(ticket_val))
+                    except Exception:
+                        existing_tickets.add(str(ticket_val).strip())
+
+            is_pro = "PRO" in target_tab
+            ref_model = "REF-MDL-12" if is_pro else "REF-MDL-11"
+            nama_model = "PRO 73F Geometric Master" if is_pro else "Skripsi 65F Kanonikal"
+            magic_num = 155701 if is_pro else 123242
+
+            for _, r_val in df_trades.iterrows():
+                t_posisi = r_val.get('Ticket Posisi')
+                try:
+                    t_pos_int = int(t_posisi)
+                except Exception:
+                    t_pos_int = t_posisi
+
+                if t_pos_int not in existing_tickets and str(t_posisi).strip() not in existing_tickets:
+                    max_no += 1
+                    next_row = ws_global.max_row + 1
+                    pnl = float(r_val.get('Profit ($ USD)', 0.0) or 0.0)
+                    hasil = str(r_val.get('Hasil', 'WIN' if pnl >= 0 else 'LOSS'))
+                    alasan = str(r_val.get('Keterangan / Alasan Exit', ''))
+                    komentar = f"[{'tp' if 'Take Profit' in alasan else 'sl'} {r_val.get('Harga Exit', 0)}]"
+
+                    row_data = [
+                        max_no,
+                        ref_model,
+                        nama_model,
+                        magic_num,
+                        t_pos_int,
+                        t_pos_int,
+                        str(r_val.get('Waktu Open', '')),
+                        str(r_val.get('Waktu Close', '')),
+                        str(r_val.get('Tipe', 'BUY')),
+                        float(r_val.get('Lot', 0.01)),
+                        float(r_val.get('Harga Entry', 0.0)),
+                        float(r_val.get('Harga Exit', 0.0)),
+                        pnl,
+                        0,
+                        pnl,
+                        hasil,
+                        alasan,
+                        komentar
+                    ]
+                    for c_idx, val in enumerate(row_data, 1):
+                        ws_global.cell(row=next_row, column=c_idx, value=val)
+                    existing_tickets.add(t_pos_int)
+
+        # 3. Update tab KOMPARASI_STATISTIK_MODEL jika tersedia
+        if "KOMPARASI_STATISTIK_MODEL" in wb_m.sheetnames and "REKAP_GLOBAL_SEMUA_TRADE" in wb_m.sheetnames:
+            ws_komp = wb_m["KOMPARASI_STATISTIK_MODEL"]
+            glob_rows = ws_global.max_row - 1
+            glob_wins = 0
+            glob_pnl = 0.0
+            for r in range(2, ws_global.max_row + 1):
+                st = str(ws_global.cell(row=r, column=16).value or '').upper()
+                p = ws_global.cell(row=r, column=15).value
+                if st == 'WIN': glob_wins += 1
+                try: glob_pnl += float(p or 0.0)
+                except Exception: pass
+            glob_loss = glob_rows - glob_wins
+            glob_wr = (glob_wins / glob_rows * 100.0) if glob_rows > 0 else 0.0
+
+            ws_komp.cell(row=2, column=2, value=f"{glob_rows} Trade")
+            ws_komp.cell(row=2, column=3, value=f"{glob_wins} Trade")
+            ws_komp.cell(row=2, column=4, value=f"{glob_loss} Trade")
+            ws_komp.cell(row=2, column=5, value=f"{glob_wr:.1f}%")
+            ws_komp.cell(row=2, column=6, value=f"${glob_pnl:+.2f}")
+
+            if target_tab in wb_m.sheetnames:
+                ws_spec = wb_m[target_tab]
+                spec_rows = max(0, ws_spec.max_row - 1)
+                spec_wins = 0
+                spec_pnl = 0.0
+                for r in range(2, ws_spec.max_row + 1):
+                    # Cari kolom 'Hasil' dan 'Profit ($ USD)'
+                    st = ''
+                    p = 0.0
+                    for c in range(1, ws_spec.max_column + 1):
+                        h_val = ws_spec.cell(row=1, column=c).value
+                        if h_val == 'Hasil':
+                            st = str(ws_spec.cell(row=r, column=c).value or '').upper()
+                        elif h_val == 'Profit ($ USD)':
+                            p = ws_spec.cell(row=r, column=c).value
+                    if st == 'WIN': spec_wins += 1
+                    try: spec_pnl += float(p or 0.0)
+                    except Exception: pass
+                spec_loss = spec_rows - spec_wins
+                spec_wr = (spec_wins / spec_rows * 100.0) if spec_rows > 0 else 0.0
+
+                komp_target_row = 3 if "SKRIPSI" in target_tab else 4
+                ws_komp.cell(row=komp_target_row, column=2, value=f"{spec_rows} Trade")
+                ws_komp.cell(row=komp_target_row, column=3, value=f"{spec_wins} Trade")
+                ws_komp.cell(row=komp_target_row, column=4, value=f"{spec_loss} Trade")
+                ws_komp.cell(row=komp_target_row, column=5, value=f"{spec_wr:.1f}%")
+                ws_komp.cell(row=komp_target_row, column=6, value=f"${spec_pnl:+.2f}")
+
+        wb_m.save(temp_path)
+        for _ in range(5):
+            try:
+                os.replace(temp_path, EXCEL_PATH_MASTER)
+                break
+            except PermissionError:
+                time.sleep(0.1)
+    except Exception as ex:
+        print(f"⚠️ Error sinkronisasi Master Database: {ex}")
+    finally:
+        if os.path.exists(temp_path):
+            try: os.remove(temp_path)
+            except Exception: pass
 
 
 if __name__ == "__main__":

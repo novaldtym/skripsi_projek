@@ -1,0 +1,17 @@
+{
+  "GENERAL_ENTRY": {
+    "total_tested": 73,
+    "wins_murni": 30,
+    "bep_rebound": 16,
+    "bep_netral": 3,
+    "losses": 24,
+    "wins_efektif": 46,
+    "win_rate": 63.0,
+    "total_pnl": 1.66,
+    "milestone_win": true,
+    "milestone_loss": true,
+    "milestone_label": "\ud83c\udf1f ANDAL (>=10x Win Valid)",
+    "status": "\ud83c\udf1f SKENARIO UNGGULAN (Rekomendasi Entry)",
+    "action": "ALLOW_AND_BOOST"
+  }
+}

@@ -1,0 +1,213 @@
+Total cells: 22
+
+==================== CELL 02 (Exec Count: 1) ====================
+Code Preview: import os
+[STREAM OUTPUT (stdout)]:
+✅ Seluruh pustaka sains data berhasil dimuat dengan sukses.
+
+
+==================== CELL 04 (Exec Count: 2) ====================
+Code Preview: print("📥 Menghubungkan ke terminal MetaTrader 5 Exness...")
+[STREAM OUTPUT (stdout)]:
+📥 Menghubungkan ke terminal MetaTrader 5 Exness...
+
+[STREAM OUTPUT (stdout)]:
+📊 Mengambil data historis: 25.000 candle XAUUSD M15, 8.000 H1, 2.500 H4, 600 D1, dan 25.000 DXY M15...
+[STREAM OUTPUT (stdout)]:
+
+✅ Data Terkumpul: 25000 candle M15 (2025-10-02 23:45:00 s/d 2026-10-23 20:45:00)
+   Multi-Timeframe: H1=8000, H4=2500, D1=600, DXY=25000
+
+
+==================== CELL 06 (Exec Count: 3) ====================
+Code Preview: print("⚙️ Mengekstraksi 65 Fitur Kanonikal Resmi In-Model Intelligence...")
+[STREAM OUTPUT (stdout)]:
+⚙️ Mengekstraksi 65 Fitur Kanonikal Resmi In-Model Intelligence...
+📊 Validasi Jumlah Fitur: 65 Fitur Kanonikal
+✅ Ekstraksi selesai. Total sampel data valid: 24999 baris x 65 kolom.
+
+
+==================== CELL 08 (Exec Count: 4) ====================
+Code Preview: print("🎯 Menghitung Target Triple-Barrier 3-Class (TP +$8.50 / SL -$6.50 / Horizon 5 Lilin M15)...")
+[STREAM OUTPUT (stdout)]:
+🎯 Menghitung Target Triple-Barrier 3-Class (TP +$8.50 / SL -$6.50 / Horizon 5 Lilin M15)...
+
+[STREAM OUTPUT (stdout)]:
+📊 Distribusi Target Valid (Tanpa 5 bar unconfirmed):
+   Kelas 0 (NOISE / STANDBY) : 6660 (26.65%)
+   Kelas 1 (BUY Alpha WIN)   : 9037 (36.16%)
+   Kelas 2 (SELL Alpha WIN)  : 9298 (37.20%)
+   Risk-to-Reward Ratio (RRR): 1.31:1 (Positif Murni)
+
+
+==================== CELL 10 (Exec Count: 5) ====================
+Code Preview: # 70% Train, 15% Validation, 15% Test
+[STREAM OUTPUT (stdout)]:
+📊 Partisi Data Kronologis:
+   Train Set      : 17464 candle (2025-10-02 23:45:00 s/d 2026-07-01 16:30:00)
+   Purge Buffer 1 : 32 candle (8 jam tereliminasi)
+   Validation Set : 3717 candle (2026-07-02 01:30:00 s/d 2026-08-27 14:45:00)
+   Purge Buffer 2 : 32 candle (8 jam tereliminasi)
+   Test Set (OOS) : 3750 candle (2026-08-27 23:45:00 s/d 2026-10-23 19:30:00)
+✅ Boundary Purging berhasil ditegakkan; zero temporal leakage terjamin.
+
+
+==================== CELL 12 (Exec Count: 6) ====================
+Code Preview: experiment_models = {
+[STREAM OUTPUT (stdout)]:
+===============================================================================================
+🔄 MEMULAI PELATIHAN & PENGUJIAN KOMPARASI PAIRED BENCHMARK (4 KELUARGA MODEL)...
+===============================================================================================
+
+[STREAM OUTPUT (stdout)]:
+✅ LightGBM (Baseline)            -> Akurasi: 37.15% | F1: 35.65% | AUC: 55.28% | Waktu: 2.274s
+
+[STREAM OUTPUT (stdout)]:
+✅ LightGBM (Tuned Proposed)      -> Akurasi: 38.67% | F1: 36.86% | AUC: 57.75% | Waktu: 1.310s
+
+[STREAM OUTPUT (stdout)]:
+✅ XGBoost (Baseline)             -> Akurasi: 37.31% | F1: 36.59% | AUC: 54.74% | Waktu: 1.682s
+
+[STREAM OUTPUT (stdout)]:
+✅ XGBoost (Tuned)                -> Akurasi: 39.31% | F1: 37.33% | AUC: 57.51% | Waktu: 2.008s
+
+[STREAM OUTPUT (stdout)]:
+✅ Random Forest (Baseline)       -> Akurasi: 37.52% | F1: 35.47% | AUC: 55.88% | Waktu: 2.547s
+
+[STREAM OUTPUT (stdout)]:
+✅ Random Forest (Tuned)          -> Akurasi: 38.51% | F1: 33.96% | AUC: 57.43% | Waktu: 2.660s
+
+[STREAM OUTPUT (stdout)]:
+✅ Logistic Regression (Baseline) -> Akurasi: 36.37% | F1: 29.53% | AUC: 56.02% | Waktu: 0.507s
+
+[STREAM OUTPUT (stdout)]:
+✅ Logistic Regression (Tuned)    -> Akurasi: 36.35% | F1: 28.91% | AUC: 56.12% | Waktu: 0.233s
+
+===============================================================================================
+🏆 TABEL HASIL EVALUASI KOMPARATIF LENGKAP (BAB 4 SKRIPSI)
+===============================================================================================
+              Model   Varian  Akurasi (%)  Precision (%)  Recall (%)  F1-Score (%)  ROC-AUC (%)  Log Loss  Waktu Latih (dtk)
+           LightGBM Baseline        37.15          37.97       36.45         35.65        55.28    1.1147              2.274
+           LightGBM    Tuned        38.67          40.49       37.81         36.86        57.75    1.0852              1.310
+            XGBoost Baseline        37.31          38.06       36.90         36.59        54.74    1.1727              1.682
+            XGBoost    Tuned        39.31          40.84       38.39         37.33        57.51    1.0854              2.008
+      Random Forest Baseline        37.52          39.48       36.84         35.47        55.88    1.0999              2.547
+      Random Forest    Tuned        38.51          42.27       37.12         33.96        57.43    1.0889              2.660
+Logistic Regression Baseline        36.37          38.01       34.72         29.53        56.02    1.0964              0.507
+Logistic Regression    Tuned        36.35          37.78       34.63         28.91        56.12    1.0959              0.233
+
+
+==================== CELL 13 (Exec Count: 7) ====================
+Code Preview: # Analisis Delta Peningkatan
+[STREAM OUTPUT (stdout)]:
+===============================================================================================
+📈 TABEL DELTA PENINGKATAN HYPERPARAMETER TUNING TERHADAP BASELINE:
+===============================================================================================
+              Model Akurasi Base (%) Akurasi Tuned (%) Delta Akurasi Delta F1-Score Delta ROC-AUC    Efisiensi Waktu
+           LightGBM           37.15%            38.67%        +1.52%         +1.21%        +2.47%  1.74x Lebih Cepat
+            XGBoost           37.31%            39.31%        +2.00%         +0.74%        +2.77% 1.19x Lebih Lambat
+      Random Forest           37.52%            38.51%        +0.99%         -1.51%        +1.55% 1.04x Lebih Lambat
+Logistic Regression           36.37%            36.35%        -0.02%         -0.62%        +0.10%  2.18x Lebih Cepat
+
+[DISPLAY DATA]: Keys = ['image/png', 'text/plain']
+[STREAM OUTPUT (stdout)]:
+📊 Grafik perbandingan komparatif disimpan ke: d:\SKRIPSI INFORMATIKA\03_DATA_DAN_HASIL_EVALUASI\Plot_Benchmark_Baseline_vs_Tuned_Bab4.png
+
+
+==================== CELL 15 (Exec Count: 8) ====================
+Code Preview: model_lgb = trained_models["LightGBM (Tuned Proposed)"]
+[STREAM OUTPUT (stdout)]:
+===============================================================================================
+🎯 PENGUJIAN AMBANG BATAS KEYAKINAN (SELECTIVE PREDICTION WITH REJECT OPTION):
+===============================================================================================
+Ambang Batas Keyakinan (theta)  Jumlah Sinyal Coverage (%) Selective Precision (Action Macro %) Signal Win Rate (%)
+                           45%            533       14.21%                               43.86%              42.96%
+                           50%             95        2.53%                               36.18%              41.05%
+                           55%             19        0.51%                               77.78%              57.89%
+                           58%              5        0.13%                               40.00%              80.00%
+                           60%              1        0.03%                               50.00%             100.00%
+                           62%              0        0.00%                                0.00%               0.00%
+                           65%              0        0.00%                                0.00%               0.00%
+
+
+==================== CELL 17 (Exec Count: 9) ====================
+Code Preview: # Definisi Komposisi Fitur Per Domain
+[STREAM OUTPUT (stdout)]:
+===============================================================================================
+🔬 MENJALANKAN STUDI ABLASI DOMAIN FITUR 3-CLASS TRIPLE-BARRIER (BAB 4 SKRIPSI)...
+===============================================================================================
+
+[STREAM OUTPUT (stdout)]:
+[M1] 1. Baseline Murni (Hanya M15 Polosan)      | Feats: 43 | Acc: 39.09% | F1: 37.44% | AUC: 56.96% | Trades:  51 | WR: 39.22%
+
+[STREAM OUTPUT (stdout)]:
+[M2] 2. Baseline + DXY Saja                     | Feats: 56 | Acc: 38.91% | F1: 37.28% | AUC: 56.98% | Trades:  57 | WR: 31.58%
+
+[STREAM OUTPUT (stdout)]:
+[M3] 3. Baseline + MTF (H1/H4) Saja             | Feats: 49 | Acc: 38.99% | F1: 36.12% | AUC: 57.42% | Trades:  41 | WR: 39.02%
+
+[STREAM OUTPUT (stdout)]:
+[M4] 4. Baseline + Makroekonomi Saja            | Feats: 46 | Acc: 38.40% | F1: 35.17% | AUC: 57.56% | Trades:  32 | WR: 46.88%
+
+[STREAM OUTPUT (stdout)]:
+[M5] 5. Baseline + DXY + MTF                    | Feats: 62 | Acc: 38.43% | F1: 35.45% | AUC: 56.98% | Trades:  43 | WR: 48.84%
+
+[STREAM OUTPUT (stdout)]:
+[M6] 6. Baseline + DXY + Makroekonomi           | Feats: 59 | Acc: 38.24% | F1: 36.01% | AUC: 57.21% | Trades:  55 | WR: 38.18%
+
+[STREAM OUTPUT (stdout)]:
+[M7] 7. Baseline + MTF + Makroekonomi           | Feats: 52 | Acc: 38.77% | F1: 36.64% | AUC: 57.11% | Trades:  76 | WR: 47.37%
+
+[STREAM OUTPUT (stdout)]:
+[M8] 8. Model Penuh Skripsi (65 Fitur)          | Feats: 65 | Acc: 38.67% | F1: 36.86% | AUC: 57.75% | Trades:  95 | WR: 41.05%
+
+===============================================================================================
+📊 TABEL LENGKAP HASIL ABLASI DOMAIN FITUR EMPIRIS 3-CLASS (SINKRON STEP 6):
+===============================================================================================
+ID                           Konfigurasi  N_Fitur  Akurasi_ML  F1_Macro  ROC_AUC  Trades  Win_Rate  Net_PnL  Profit_Factor
+M1 1. Baseline Murni (Hanya M15 Polosan)       43       39.09     37.44  56.9562      51     39.22   -49.35           0.77
+M2                2. Baseline + DXY Saja       56       38.91     37.28  56.9754      57     31.58  -120.45           0.55
+M3        3. Baseline + MTF (H1/H4) Saja       49       38.99     36.12  57.4152      41     39.02   -40.85           0.76
+M4       4. Baseline + Makroekonomi Saja       46       38.40     35.17  57.5560      32     46.88     5.80           1.05
+M5               5. Baseline + DXY + MTF       62       38.43     35.45  56.9797      43     48.84    20.45           1.14
+M6      6. Baseline + DXY + Makroekonomi       59       38.24     36.01  57.2076      55     38.18   -61.75           0.73
+M7      7. Baseline + MTF + Makroekonomi       52       38.77     36.64  57.1144      76     47.37    19.40           1.07
+M8     8. Model Penuh Skripsi (65 Fitur)       65       38.67     36.86  57.7526      95     41.05   -65.75           0.83
+
+💾 Hasil tabel ablasi disinkronkan ke file: d:\SKRIPSI INFORMATIKA\03_DATA_DAN_HASIL_EVALUASI\Tabel_Ablasi_Fitur_Empiris_Skripsi.csv
+
+
+==================== CELL 19 (Exec Count: 10) ====================
+Code Preview: # Ekstraksi Feature Gain dari Model LightGBM Tuned
+[STREAM OUTPUT (stdout)]:
+===============================================================================================
+🏆 15 FITUR PALING BERPENGARUH (TOP-15 NORMALIZED RELATIVE GAIN):
+===============================================================================================
+                     Feature         Gain  Relative_Gain (%)
+0                     ATR_14  9157.608148          12.210513
+1               Volume_Ratio  5342.298750           7.123280
+2      Dist_Macro_D1_Support  4783.359626           6.378005
+3              H4_Dist_EMA50  3777.618981           5.036977
+4               Macro_H4_Pos  3409.853394           4.546609
+5          Swing_Range_Ratio  3270.599230           4.360931
+6   Dist_Macro_D1_Resistance  2953.908521           3.938664
+7               Macro_D1_Pos  2902.302632           3.869854
+8              H1_Dist_EMA50  2856.126493           3.808284
+9                     ADX_14  2603.336985           3.471221
+10           Channel_400_Pos  2568.584478           3.424883
+11           Dist_Resistance  2215.992245           2.954746
+12              BB_Bandwidth  1899.188078           2.532327
+13               Stoch_RSI_D  1820.361300           2.427222
+14       DXY_Dist_Resistance  1624.609150           2.166211
+
+[DISPLAY DATA]: Keys = ['image/png', 'text/plain']
+[STREAM OUTPUT (stdout)]:
+📊 Grafik feature importance disimpan ke: d:\SKRIPSI INFORMATIKA\03_DATA_DAN_HASIL_EVALUASI\Plot_Feature_Importance_Top15_Gain.png
+
+
+==================== CELL 21 (Exec Count: 11) ====================
+Code Preview: # Serialisasi Model Resmi Skripsi
+[STREAM OUTPUT (stdout)]:
+💾 Model resmi berhasil disimpan ke: d:\SKRIPSI INFORMATIKA\model_m15_canonical_65.pkl dan d:\SKRIPSI INFORMATIKA\model_lightgbm_xauusd.pkl
+🎉 PIPELINE EXPERIMENTAL SUDAH TERVERIFIKASI 100% LENGKAP & SIAP UNTUK BAB 4 & 5 SKRIPSI!
+

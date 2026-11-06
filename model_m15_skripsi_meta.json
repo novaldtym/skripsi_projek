@@ -1,0 +1,17 @@
+{
+    "model_code": "MOD-V4-SKRIPSI65",
+    "name": "Canonical Thesis In-Model Intelligence 65F",
+    "role": "M15 Skripsi Bot (Magic: 123242)",
+    "features_count": 65,
+    "tp_dollars": 8.5,
+    "sl_dollars": 6.5,
+    "rrr": "1.31:1",
+    "horizon_bars": 32,
+    "live_trades_count": 39,
+    "live_wins": 20,
+    "live_losses": 19,
+    "live_win_rate_pct": 51.3,
+    "live_net_pnl_usd": 45.6,
+    "current_balance_usd": 545.6,
+    "active_threshold": 58.0
+}

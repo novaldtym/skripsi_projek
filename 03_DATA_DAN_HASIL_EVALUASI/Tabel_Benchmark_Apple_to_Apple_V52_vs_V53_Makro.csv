@@ -1,0 +1,9 @@
+Model,Threshold,Total_Trades,Win_Rate,Profit_Factor,Net_Profit,Return_Pct,Max_Drawdown,Max_DD_Pct,Buy_Pct,Sell_Pct,Expectancy,Scenario
+Model V5.2 (Live 65F Kanonikal),Conf >= 50%,995,47.24,1.53,1172.14,234.43,64.31,12.86,49.7,50.3,1.178,Horizon Murni (Conf > 50%)
+Model V5.3 (Enhanced Macro 76F),Conf >= 50%,995,46.83,1.5,1120.8,224.16,58.46,11.69,48.5,51.5,1.126,Horizon Murni (Conf > 50%)
+Model V5.2 (Live 65F Kanonikal),Conf >= 60%,923,52.33,1.83,1561.65,312.33,55.45,11.09,47.8,52.2,1.692,Normal Operational Gate (Conf >= 60%)
+Model V5.3 (Enhanced Macro 76F),Conf >= 60%,921,50.92,1.74,1420.14,284.03,58.19,11.64,45.9,54.1,1.542,Normal Operational Gate (Conf >= 60%)
+Model V5.2 (Live 65F Kanonikal),Conf >= 65%,850,55.18,2.06,1730.42,346.08,72.94,14.59,48.7,51.3,2.036,Sniper High-Conviction (Conf >= 65%)
+Model V5.3 (Enhanced Macro 76F),Conf >= 65%,852,55.16,2.05,1732.85,346.57,39.15,7.83,47.7,52.3,2.034,Sniper High-Conviction (Conf >= 65%)
+Model V5.2 (Live 65F Kanonikal),Conf >= 65%,850,55.18,2.06,1730.42,346.08,72.94,14.59,48.7,51.3,2.036,Sniper + Macro Danger Gate (Conf >= 65% + Gate)
+Model V5.3 (Enhanced Macro 76F),Conf >= 65% + DangerGate,848,55.54,2.08,1761.14,352.23,39.15,7.83,47.6,52.4,2.077,Sniper + Macro Danger Gate (Conf >= 65% + Gate)

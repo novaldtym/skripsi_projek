@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulator Interaktif MT5: Visual Replay, 75m Horizon Box & AI Diagnostics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="/lightweight-charts.standalone.production.js"></script>
+    <script>
+        if (typeof LightweightCharts === 'undefined') {
+            document.write('<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"><\/script>');
+        }
+    </script>
+    <script src="/real_forward_testing_unified.js"></script>
+    <script src="/real_mt5_simulation_chart_data.js"></script>
+    <script src="/synthetic_simulation_chart_data.js"></script>
+    <style>
+        :root {
+            --bg-dark: #080c14;
+            --card-bg: #0f172a;
+            --card-border: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-cyan: #38bdf8;
+            --accent-blue: #2563eb;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --accent-amber: #f59e0b;
+            --accent-purple: #a855f7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 16px 22px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1760px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--card-border);
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header-title h1 {
+            font-size: 21px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-title p {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            border: 1px solid var(--card-border);
+            background: #1e293b;
+            color: var(--text-main);
+        }
+
+        .btn:hover {
+            background: #334155;
+            border-color: #475569;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+            border: none;
+            color: white;
+        }
+
+        /* 3 Dataset Tabs Switcher */
+        .dataset-switcher-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.9) 100%);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 8px 14px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .dataset-btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-dataset {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            background: #1e293b;
+            color: var(--text-muted);
+            border: 1px solid var(--card-border);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-dataset:hover {
+            color: var(--text-main);
+            background: #334155;
+            border-color: #475569;
+        }
+
+        .btn-dataset.active {
+            background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+            color: white;
+            border-color: #38bdf8;
+            box-shadow: 0 0 16px rgba(2, 132, 199, 0.4);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+            animation: pulse-green 1.5s infinite;
+        }
+
+        @keyframes pulse-green {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        /* KPI Cards Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--accent-cyan);
+        }
+
+        .kpi-card.green::before { background: var(--accent-green); }
+        .kpi-card.red::before { background: var(--accent-red); }
+        .kpi-card.amber::before { background: var(--accent-amber); }
+        .kpi-card.purple::before { background: var(--accent-purple); }
+
+        .kpi-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .kpi-val {
+            font-size: 20px;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .kpi-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        /* 4 Alignment Breakdown Grid */
+        .alignment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .align-card {
+            background: #111827;
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .align-card:hover {
+            border-color: #475569;
+            background: #162032;
+        }
+
+        .align-card.active {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+        }
+
+        .align-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .align-title {
+            font-size: 11px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .align-desc {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .align-stat {
+            font-size: 16px;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Filter Pills */
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            padding: 5px 10px;
+            border-radius: 16px;
+            font-size: 11px;
+            font-weight: 700;
+            background: #1e293b;
+            color: var(--text-muted);
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .pill:hover {
+            color: var(--text-main);
+            background: #334155;
+        }
+
+        .pill.active {
+            background: #38bdf8;
+            color: #0f172a;
+            border-color: #38bdf8;
+        }
+
+        /* Replay & Playback Controls */
+        .playback-bar {
+            background: #0f172a;
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 8px 16px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .play-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-ctrl {
+            background: #1e293b;
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-ctrl:hover {
+            background: #334155;
+            border-color: #475569;
+        }
+
+        .btn-ctrl.active-play {
+            background: #22c55e;
+            color: #052e16;
+            border-color: #16a34a;
+        }
+
+        .speed-select {
+            background: #1e293b;
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 5px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .scrub-container {
+            flex: 1;
+            min-width: 250px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .scrub-slider {
+            flex: 1;
+            height: 5px;
+            border-radius: 3px;
+            background: #334155;
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        .scrub-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            cursor: pointer;
+            box-shadow: 0 0 6px var(--accent-cyan);
+        }
+
+        .candle-counter {
+            font-size: 11px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        /* Workspace Grid */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 440px;
+            gap: 16px;
+        }
+
+        @media (max-width: 1200px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-box {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chart-header-left h2 {
+            font-size: 14px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 12px;
+            font-size: 11px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+        }
+
+        /* Chart & SVG Overlay Container */
+        .chart-relative-wrap {
+            position: relative;
+            width: 100%;
+            height: 480px;
+        }
+
+        #chart-candlestick {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0; left: 0;
+        }
+
+        #chart-overlay-svg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Animated Event Toast Notification */
+        .event-toast {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            z-index: 20;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid #38bdf8;
+            color: #f8fafc;
+            display: none;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+            transition: all 0.3s ease;
+        }
+
+        .event-toast.tp {
+            border-color: #22c55e;
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+            color: #4ade80;
+        }
+
+        .event-toast.sl {
+            border-color: #ef4444;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+            color: #f87171;
+        }
+
+        #chart-equity {
+            width: 100%;
+            height: 170px;
+            position: relative;
+            margin-top: 6px;
+        }
+
+        /* Sidebar Panels */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .panel-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .panel-header h3 {
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .trades-table-wrap {
+            max-height: 420px;
+            overflow-y: auto;
+        }
+
+        table.trades-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        table.trades-table th {
+            text-align: left;
+            padding: 6px 6px;
+            background: #1e293b;
+            color: var(--text-muted);
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+
+        table.trades-table td {
+            padding: 6px 6px;
+            border-bottom: 1px solid #1e293b;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        table.trades-table tr {
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        table.trades-table tr:hover {
+            background: #1e293b;
+        }
+
+        table.trades-table tr.selected {
+            background: rgba(56, 189, 248, 0.15);
+            border-left: 3px solid var(--accent-cyan);
+        }
+
+        .badge-buy { background: rgba(34, 197, 94, 0.2); color: #4ade80; padding: 1px 5px; border-radius: 4px; font-weight: 700; font-size: 10px; }
+        .badge-sell { background: rgba(239, 68, 68, 0.2); color: #f87171; padding: 1px 5px; border-radius: 4px; font-weight: 700; font-size: 10px; }
+        .profit-win { color: #4ade80; font-weight: 700; }
+        .profit-loss { color: #f87171; font-weight: 700; }
+
+        /* Trade Inspector Grid */
+        .trade-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .trade-detail-item {
+            background: #162032;
+            border: 1px solid var(--card-border);
+            border-radius: 6px;
+            padding: 6px 8px;
+        }
+
+        .td-label {
+            font-size: 9px;
+            color: var(--text-muted);
+            margin-bottom: 1px;
+        }
+
+        .td-val {
+            font-size: 11px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Horizon Box Banner */
+        .horizon-box-banner {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 11px;
+        }
+
+        .hb-title {
+            font-weight: 800;
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .ai-prob-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+            font-size: 10px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .prob-bar-track {
+            flex: 1;
+            height: 7px;
+            background: #1e293b;
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .pb-buy { background: #22c55e; }
+        .pb-noise { background: #64748b; }
+        .pb-sell { background: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-title">
+                <h1>🔬 SIMULATOR INTERAKTIF: VISUAL REPLAY & 75M HORIZON BOX</h1>
+                <p>Uji Kejujuran Model Tanpa Overtrading | Kotak Hijau/Kuning/Merah 75 Menit | Garis Open-Close MT5 & Animasi Intra-Candle</p>
+            </div>
+            <div class="nav-links">
+                <a href="/" class="btn">📊 Dashboard Monitoring</a>
+                <a href="/simulator" class="btn">📦 Arsip 88 Trade</a>
+                <button class="btn" onclick="openStabilityModal()" style="border-color:#38bdf8; color:#38bdf8; font-weight:700;">📈 Rekap Uji 10 Data Dummy</button>
+                <button class="btn btn-primary" onclick="window.location.reload()">🔄 Refresh Replay</button>
+            </div>
+        </header>
+
+        <!-- Top 3-Dataset Tabs Switcher -->
+        <div class="dataset-switcher-bar">
+            <div class="dataset-btn-group">
+                <button class="btn-dataset active" id="tab-forward" onclick="switchDataset('FORWARD')">
+                    <span class="pulse-dot"></span> 🔥 FORWARD TEST RIIL MT5 (39 Trade Nyata Exness)
+                </button>
+                <button class="btn-dataset" id="tab-real" onclick="switchDataset('REAL')">
+                    📊 PASAR ASLI MT5 (5.000 Candle Kontinyu OOS)
+                </button>
+                <button class="btn-dataset" id="tab-syn" onclick="switchDataset('SYNTHETIC')">
+                    🧪 DATA SINTETIS 10X (Pilih Seed 101 - 110)
+                </button>
+                <select id="synthetic-seed-select" class="btn-dataset" style="display:none; outline:none; background:#1e293b; border-color:#38bdf8; font-weight:700; color: #f8fafc;" onchange="onSelectSeed(this.value)">
+                    <option value="101">Seed #01 (101) - 5.000 Candle (52 Hari Bursa)</option>
+                    <option value="102">Seed #02 (102) - 5.000 Candle (52 Hari Bursa)</option>
+                    <option value="103">Seed #03 (103) - 5.000 Candle (52 Hari Bursa)</option>
+                    <option value="104">Seed #04 (104) - 5.000 Candle (52 Hari Bursa)</option>
+                    <option value="105">Seed #05 (105) - 5.000 Candle (52 Hari Bursa)</option>
+                    <option value="106">Seed #06 (106) - 5.000 Candle (52 Hari Bursa)</option>
+                    <option value="107">Seed #07 (107) - 5.000 Candle (52 Hari Bursa)</option>
+                    <option value="108">Seed #08 (108) - 5.000 Candle (52 Hari Bursa)</option>
+                    <option value="109">Seed #09 (109) - 5.000 Candle (52 Hari Bursa)</option>
+                    <option value="110">Seed #10 (110) - 5.000 Candle (52 Hari Bursa)</option>
+                </select>
+            </div>
+            <div style="font-size: 11px; color: var(--text-muted);" id="dataset-indicator-text">
+                Menampilkan: <strong>Trade Forward Testing Nyata di Exness MT5</strong> (28 Trade Live + 11 Trade Terbaru Hari Ini).
+            </div>
+        </div>
+
+        <!-- KPI Cards Grid -->
+        <div class="kpi-grid">
+            <div class="kpi-card green">
+                <div class="kpi-label">Win Rate Bersih</div>
+                <div class="kpi-val" id="kpi-wr" style="color: #4ade80;">--%</div>
+                <div class="kpi-sub" id="kpi-trades-sub">-- WIN / -- LOSS</div>
+            </div>
+            <div class="kpi-card purple">
+                <div class="kpi-label">Profit Factor & RRR</div>
+                <div class="kpi-val" id="kpi-pf" style="color: #c084fc;">PF --</div>
+                <div class="kpi-sub" id="kpi-rrr-sub">Avg Win vs Avg Loss</div>
+            </div>
+            <div class="kpi-card amber">
+                <div class="kpi-label">Total Net Profit (Modal $500)</div>
+                <div class="kpi-val" id="kpi-pnl" style="color: #f59e0b;">+$0.00</div>
+                <div class="kpi-sub" id="kpi-bal-sub">Saldo Akhir: $500.00 USD</div>
+            </div>
+            <div class="kpi-card red">
+                <div class="kpi-label">Maksimum Drawdown</div>
+                <div class="kpi-val" id="kpi-dd" style="color: #f87171;">$0.00</div>
+                <div class="kpi-sub">Terkendali Aman</div>
+            </div>
+        </div>
+
+        <!-- 4 Alignment Breakdown Grid -->
+        <div class="alignment-grid">
+            <div class="align-card active" onclick="setFilter('WIN_SELARAS')" id="card-win-selaras">
+                <div class="align-left">
+                    <span class="align-title" style="color: #4ade80;">🟩 HIJAU: TP & Selaras Arah</span>
+                    <span class="align-desc">Kena TP & Arah 75m Terbukti Searah Prediksi</span>
+                </div>
+                <div class="align-stat" id="stat-win-selaras" style="color: #4ade80;">--</div>
+            </div>
+            <div class="align-card" onclick="setFilter('WIN_TIDAK_SELARAS')" id="card-win-luck">
+                <div class="align-left">
+                    <span class="align-title" style="color: #f59e0b;">🟨 KUNING: TP Tidak Selaras (Wick Luck)</span>
+                    <span class="align-desc">Kena TP sesaat, tapi 75m harga berbalik lawan arah</span>
+                </div>
+                <div class="align-stat" id="stat-win-luck" style="color: #f59e0b;">--</div>
+            </div>
+            <div class="align-card" onclick="setFilter('LOSS_SELARAS')" id="card-loss-stopout">
+                <div class="align-left">
+                    <span class="align-title" style="color: #f59e0b;">🟨 KUNING: SL Selaras (Wick Stop-Out)</span>
+                    <span class="align-desc">Kena SL prematur, padahal arah 75m terbukti benar!</span>
+                </div>
+                <div class="align-stat" id="stat-loss-stopout" style="color: #f59e0b;">--</div>
+            </div>
+            <div class="align-card" onclick="setFilter('LOSS_TIDAK_SELARAS')" id="card-loss-wrong">
+                <div class="align-left">
+                    <span class="align-title" style="color: #ef4444;">🟥 MERAH: SL & Tidak Selaras (Salah Arah)</span>
+                    <span class="align-desc">Model memang salah baca arah pasar & kena SL</span>
+                </div>
+                <div class="align-stat" id="stat-loss-wrong" style="color: #ef4444;">--</div>
+            </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <span style="font-size: 11px; color: var(--text-muted); font-weight: 700; margin-right: 4px;">FILTER TRADE:</span>
+            <div class="pill active" onclick="setFilter('ALL')" id="pill-all">Semua (<span id="cnt-all">0</span>)</div>
+            <div class="pill" onclick="setFilter('WIN_SELARAS')" id="pill-ws">🟩 WIN Selaras (<span id="cnt-ws">0</span>)</div>
+            <div class="pill" onclick="setFilter('WIN_TIDAK_SELARAS')" id="pill-wt">🟨 Wick Luck (<span id="cnt-wt">0</span>)</div>
+            <div class="pill" onclick="setFilter('LOSS_SELARAS')" id="pill-ls">🟨 Wick Stop-Out (<span id="cnt-ls">0</span>)</div>
+            <div class="pill" onclick="setFilter('LOSS_TIDAK_SELARAS')" id="pill-lt">🟥 Salah Arah (<span id="cnt-lt">0</span>)</div>
+            <div class="pill" onclick="setFilter('BUY')" id="pill-buy">🟢 BUY (<span id="cnt-buy">0</span>)</div>
+            <div class="pill" onclick="setFilter('SELL')" id="pill-sell">🔴 SELL (<span id="cnt-sell">0</span>)</div>
+        </div>
+
+        <!-- Replay Controls Bar with 15m Real Speed & Intra-Candle Animation -->
+        <div class="playback-bar">
+            <div class="play-controls">
+                <button class="btn-ctrl" id="btn-play" onclick="togglePlay()">▶ Play Replay</button>
+                <button class="btn-ctrl" onclick="stepCandle(-1)">⏮ -1</button>
+                <button class="btn-ctrl" onclick="stepCandle(1)">+1 ⏭</button>
+                <button class="btn-ctrl" onclick="resetToBeginning()">↺ Reset</button>
+                <select class="speed-select" id="replay-speed" onchange="changeSpeed(this.value)">
+                    <option value="900000">1x Real-Time (15 Menit/Lilin)</option>
+                    <option value="5000">Lambat Realistis (5 Detik/Lilin)</option>
+                    <option value="1500" selected>Sedang (1.5 Detik/Lilin)</option>
+                    <option value="500">Cepat (500ms/Lilin)</option>
+                    <option value="100">Turbo (100ms/Lilin)</option>
+                    <option value="30">Lightning (30ms/Lilin)</option>
+                </select>
+                <label style="font-size: 11px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
+                    <input type="checkbox" id="chk-intracandle" checked> Gerak Intra-Candle Live
+                </label>
+            </div>
+            <div class="scrub-container">
+                <input type="range" class="scrub-slider" id="scrub-slider" min="20" max="100" value="100" oninput="onScrub(this.value)">
+                <span class="candle-counter" id="candle-counter">Lilin 0 / 0</span>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="workspace-grid">
+            <!-- Left: Interactive Charts & SVG Overlay -->
+            <div class="chart-box">
+                <!-- Toast Notification Event -->
+                <div class="event-toast" id="event-toast">🚀 OPEN BUY #1 @ $4090.96</div>
+
+                <div class="chart-header">
+                    <div class="chart-header-left">
+                        <h2 id="chart-main-title">📈 XAUUSD M15 — Visual Replay & Garis Transaksi MT5</h2>
+                        <span style="font-size: 11px; color: var(--text-muted);" id="current-candle-time">-</span>
+                    </div>
+                    <div class="chart-legend">
+                        <div class="legend-item"><div class="legend-dot" style="background: #22c55e;"></div> Entry BUY</div>
+                        <div class="legend-item"><div class="legend-dot" style="background: #ef4444;"></div> Entry SELL</div>
+                        <div class="legend-item"><div class="legend-dot" style="background: #38bdf8;"></div> TP Target</div>
+                        <div class="legend-item"><div class="legend-dot" style="background: #f43f5e;"></div> SL Defense</div>
+                        <div class="legend-item"><div class="legend-dot" style="background: #f59e0b; border: 1px dashed #fff;"></div> 75m Close</div>
+                    </div>
+                </div>
+
+                <!-- Candlestick Chart & SVG Layer -->
+                <div class="chart-relative-wrap">
+                    <div id="chart-candlestick"></div>
+                    <svg id="chart-overlay-svg"></svg>
+                </div>
+
+                <!-- Equity Curve Chart -->
+                <div style="border-top: 1px solid var(--card-border); padding-top: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <span style="font-size: 11px; font-weight: 700; color: #cbd5e1;">💰 Kurva Pertumbuhan Saldo Akun (Equity Curve)</span>
+                        <span style="font-size: 11px; color: var(--accent-cyan); font-family: 'JetBrains Mono', monospace;" id="equity-cur-label">$500.00 USD</span>
+                    </div>
+                    <div id="chart-equity"></div>
+                </div>
+            </div>
+
+            <!-- Right: Trade Table & Inspector -->
+            <div class="sidebar">
+                <!-- Trade Detail & AI Telemetry Inspector -->
+                <div class="panel-card" id="trade-inspector">
+                    <div class="panel-header">
+                        <h3>🔍 Telemetri & Inteligensi AI Model</h3>
+                        <span id="insp-badge" class="badge-buy">BUY #1</span>
+                    </div>
+
+                    <!-- AI Probabilities Breakdown -->
+                    <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 2px;">Probabilitas Saat Lilin Ditutup:</div>
+                    <div class="ai-prob-row">
+                        <span style="color: #4ade80;">B: <span id="tele-buy">--%</span></span>
+                        <div class="prob-bar-track">
+                            <div class="pb-buy" id="bar-buy" style="width: 50%;"></div>
+                            <div class="pb-noise" id="bar-noise" style="width: 20%;"></div>
+                            <div class="pb-sell" id="bar-sell" style="width: 30%;"></div>
+                        </div>
+                        <span style="color: #94a3b8;">N: <span id="tele-noise">--%</span></span>
+                        <span style="color: #f87171;">S: <span id="tele-sell">--%</span></span>
+                    </div>
+
+                    <!-- Trade Metrics Grid -->
+                    <div class="trade-detail-grid">
+                        <div class="trade-detail-item">
+                            <div class="td-label">Waktu Entry</div>
+                            <div class="td-val" id="insp-entry-time">-</div>
+                        </div>
+                        <div class="trade-detail-item">
+                            <div class="td-label">Waktu Exit</div>
+                            <div class="td-val" id="insp-exit-time">-</div>
+                        </div>
+                        <div class="trade-detail-item">
+                            <div class="td-label">Harga Entry</div>
+                            <div class="td-val" id="insp-entry-price">-</div>
+                        </div>
+                        <div class="trade-detail-item">
+                            <div class="td-label">Harga Exit</div>
+                            <div class="td-val" id="insp-exit-price">-</div>
+                        </div>
+                        <div class="trade-detail-item">
+                            <div class="td-label">Target TP / SL</div>
+                            <div class="td-val" id="insp-targets">-</div>
+                        </div>
+                        <div class="trade-detail-item">
+                            <div class="td-label">Profit / Loss (USD)</div>
+                            <div class="td-val profit-win" id="insp-profit">+$0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- Horizon 75m Range Box Info -->
+                    <div class="horizon-box-banner">
+                        <div class="hb-title">
+                            <span>📦 KOTAK RANGE PREDIKSI 75M (5 Lilin)</span>
+                            <span id="insp-align-badge" style="color: #4ade80; font-weight: 800;">SELARAS</span>
+                        </div>
+                        <div style="color: #cbd5e1; font-size: 11px;" id="insp-horizon-desc">
+                            Harga 75m setelah entry ditutup pada <strong>$0.00</strong>.
+                        </div>
+                        <div style="display: flex; gap: 8px; font-size: 10px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; flex-wrap: wrap;">
+                            <span>DXY Trend: <strong id="tele-dxy" style="color: #f8fafc;">0.00</strong></span>
+                            <span>H1 Trend: <strong id="tele-h1" style="color: #4ade80;">BULLISH</strong></span>
+                            <span>ATR: <strong id="tele-atr" style="color: #f8fafc;">$6.50</strong></span>
+                            <span>RSI: <strong id="tele-rsi" style="color: #f8fafc;">50.0</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trades Log List -->
+                <div class="panel-card" style="flex: 1;">
+                    <div class="panel-header">
+                        <h3>📋 Rekap Transaksi (<span id="trades-count-span">0</span>)</h3>
+                        <span style="font-size: 10px; color: var(--text-muted);">Klik baris untuk sorot</span>
+                    </div>
+                    <div class="trades-table-wrap">
+                        <table class="trades-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Tipe</th>
+                                    <th>Entry</th>
+                                    <th>Exit</th>
+                                    <th>P/L ($)</th>
+                                    <th>Prob AI</th>
+                                    <th>Kotak 75m</th>
+                                </tr>
+                            </thead>
+                            <tbody id="trades-tbody">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDatasetKey = 'FORWARD'; // 'FORWARD', 'REAL', 'SYNTHETIC'
+        let currentData = null;
+
+        let chart = null;
+        let candleSeries = null;
+        let volumeSeries = null;
+        let equityChart = null;
+        let equitySeries = null;
+
+        let entryLine = null;
+        let tpLine = null;
+        let slLine = null;
+        let horizonLine = null;
+
+        let currentCandleIndex = 100;
+        let isPlaying = false;
+        let playInterval = null;
+        let playSpeed = 1500;
+
+        let activeFilter = 'ALL';
+        let selectedTrade = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initData();
+        });
+
+        function initData() {
+            if (currentDatasetKey === 'FORWARD') {
+                if (window.REAL_FORWARD_TEST_DATA) {
+                    currentData = window.REAL_FORWARD_TEST_DATA;
+                    setupDatasetUI();
+                } else {
+                    fetch('/api/simulator/forward_testing_data')
+                        .then(r => r.json())
+                        .then(d => { currentData = d; setupDatasetUI(); })
+                        .catch(e => console.error("Error loading forward data", e));
+                }
+            } else if (currentDatasetKey === 'REAL') {
+                if (window.REAL_MT5_SIM_DATA) {
+                    currentData = window.REAL_MT5_SIM_DATA;
+                    setupDatasetUI();
+                } else if (window.realSimulationChartData) {
+                    currentData = window.realSimulationChartData;
+                    setupDatasetUI();
+                } else {
+                    fetch('/api/simulator/real_data')
+                        .then(r => r.json())
+                        .then(d => { currentData = d; setupDatasetUI(); })
+                        .catch(e => console.error("Error loading real data", e));
+                }
+            } else {
+                const seedSelect = document.getElementById('synthetic-seed-select');
+                const curSeed = (seedSelect && seedSelect.value) ? seedSelect.value : '101';
+                if (window.ALL_SYNTHETIC_SEEDS && window.ALL_SYNTHETIC_SEEDS[curSeed]) {
+                    currentData = window.ALL_SYNTHETIC_SEEDS[curSeed];
+                    setupDatasetUI();
+                } else if (window.SYNTHETIC_SIM_DATA) {
+                    currentData = window.SYNTHETIC_SIM_DATA;
+                    setupDatasetUI();
+                } else if (window.syntheticSimulationChartData) {
+                    currentData = window.syntheticSimulationChartData;
+                    setupDatasetUI();
+                } else {
+                    fetch('/api/simulator/synthetic_data')
+                        .then(r => r.json())
+                        .then(d => { currentData = d; setupDatasetUI(); })
+                        .catch(e => console.error("Error loading synthetic data", e));
+                }
+            }
+        }
+
+        function switchDataset(key) {
+            pause();
+            currentDatasetKey = key;
+            document.getElementById('tab-forward').classList.toggle('active', key === 'FORWARD');
+            document.getElementById('tab-real').classList.toggle('active', key === 'REAL');
+            document.getElementById('tab-syn').classList.toggle('active', key === 'SYNTHETIC');
+
+            const seedSelect = document.getElementById('synthetic-seed-select');
+            if (seedSelect) {
+                seedSelect.style.display = (key === 'SYNTHETIC') ? 'inline-block' : 'none';
+            }
+
+            if (key === 'FORWARD') {
+                document.getElementById('dataset-indicator-text').innerHTML = 'Menampilkan: <strong>Trade Forward Testing Nyata di Exness MT5</strong> (39 Trade Nyata Eksekusi).';
+                document.getElementById('chart-main-title').innerHTML = '🔥 XAUUSD M15 — Forward Testing Nyata MT5 Exness';
+            } else if (key === 'REAL') {
+                document.getElementById('dataset-indicator-text').innerHTML = 'Menampilkan: <strong>Pasar Asli MT5 XAUUSD OOS (Dual Consensus Champion)</strong> (5.000 Candle Kontinyu OOS / 52 Hari Bursa).';
+                document.getElementById('chart-main-title').innerHTML = '🏆 XAUUSD M15 — Pasar Asli MT5 OOS (Dual Consensus Champion)';
+            } else {
+                const curSeed = seedSelect ? seedSelect.value : '101';
+                document.getElementById('dataset-indicator-text').innerHTML = `Menampilkan: <strong>Data Sintetis Realistis — Seed #${curSeed}</strong> (5.000 Lilin M15 / ~52 Hari Bursa).`;
+                document.getElementById('chart-main-title').innerHTML = `🧪 XAUUSD M15 — Sintetis Seed #${curSeed} (Dual Consensus)`;
+            }
+
+            initData();
+        }
+
+        function onSelectSeed(seedId) {
+            pause();
+            if (window.ALL_SYNTHETIC_SEEDS && window.ALL_SYNTHETIC_SEEDS[seedId]) {
+                currentData = window.ALL_SYNTHETIC_SEEDS[seedId];
+                document.getElementById('dataset-indicator-text').innerHTML = `Menampilkan: <strong>Data Sintetis Realistis — Seed #${seedId}</strong> (5.000 Lilin M15 / ~52 Hari Bursa).`;
+                document.getElementById('chart-main-title').innerHTML = `🧪 XAUUSD M15 — Sintetis Seed #${seedId} (Dual Consensus)`;
+                setupDatasetUI();
+            }
+        }
+
+        function setupDatasetUI() {
+            if (!currentData || !currentData.candles) return;
+            const sm = currentData.summary;
+
+            // Update KPI
+            const avgW = (sm.avg_win !== undefined && sm.avg_win !== null) ? Number(sm.avg_win).toFixed(2) : (sm.wins > 0 ? (Math.max(0, sm.net_pnl) / sm.wins).toFixed(2) : '0.00');
+            const avgL = (sm.avg_loss !== undefined && sm.avg_loss !== null) ? Math.abs(Number(sm.avg_loss)).toFixed(2) : '4.50';
+
+            document.getElementById('kpi-wr').innerText = sm.win_rate + '%';
+            document.getElementById('kpi-trades-sub').innerText = `${sm.wins} WIN / ${sm.losses} LOSS (${sm.total_trades} Selesai)`;
+            document.getElementById('kpi-pf').innerText = 'PF ' + sm.profit_factor;
+            document.getElementById('kpi-rrr-sub').innerText = `Avg Win +$${avgW} vs Avg Loss -$${avgL}`;
+            document.getElementById('kpi-pnl').innerText = `${sm.net_pnl >= 0 ? '+$' : '-$'}${Math.abs(sm.net_pnl).toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+            document.getElementById('kpi-bal-sub').innerText = `Saldo Akhir: $${(500 + sm.net_pnl).toLocaleString('en-US', {minimumFractionDigits: 2})} USD`;
+            document.getElementById('kpi-dd').innerText = '$' + sm.max_dd;
+
+            // Update 4 Alignment Stats
+            const total = sm.total_trades || 1;
+            document.getElementById('stat-win-selaras').innerText = `${sm.win_selaras} (${(sm.win_selaras/total*100).toFixed(1)}%)`;
+            document.getElementById('stat-win-luck').innerText = `${sm.win_tidak_selaras} (${(sm.win_tidak_selaras/total*100).toFixed(1)}%)`;
+            document.getElementById('stat-loss-stopout').innerText = `${sm.loss_selaras} (${(sm.loss_selaras/total*100).toFixed(1)}%)`;
+            document.getElementById('stat-loss-wrong').innerText = `${sm.loss_tidak_selaras} (${(sm.loss_tidak_selaras/total*100).toFixed(1)}%)`;
+
+            // Filter Counts
+            document.getElementById('cnt-all').innerText = total;
+            document.getElementById('cnt-ws').innerText = sm.win_selaras;
+            document.getElementById('cnt-wt').innerText = sm.win_tidak_selaras;
+            document.getElementById('cnt-ls').innerText = sm.loss_selaras;
+            document.getElementById('cnt-lt').innerText = sm.loss_tidak_selaras;
+            document.getElementById('cnt-buy').innerText = sm.buy_trades;
+            document.getElementById('cnt-sell').innerText = sm.sell_trades;
+            document.getElementById('trades-count-span').innerText = total;
+
+            // Slider max
+            const slider = document.getElementById('scrub-slider');
+            slider.max = currentData.candles.length;
+            slider.value = currentData.candles.length;
+            currentCandleIndex = currentData.candles.length;
+
+            createCharts();
+            populateTradesTable();
+            renderVisibleSlice(currentCandleIndex);
+
+            if (currentData.trades.length > 0) {
+                selectTrade(currentData.trades[0].id);
+            }
+        }
+
+        function createCharts() {
+            const chartEl = document.getElementById('chart-candlestick');
+            chartEl.innerHTML = '';
+            chart = LightweightCharts.createChart(chartEl, {
+                width: chartEl.clientWidth,
+                height: 480,
+                layout: {
+                    background: { color: '#0f172a' },
+                    textColor: '#94a3b8',
+                },
+                grid: {
+                    vertLines: { color: 'rgba(30, 41, 59, 0.35)' },
+                    horzLines: { color: 'rgba(30, 41, 59, 0.35)' },
+                },
+                crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+                rightPriceScale: { borderColor: '#1e293b', scaleMargins: { top: 0.1, bottom: 0.2 } },
+                timeScale: {
+                    borderColor: '#1e293b',
+                    timeVisible: true,
+                    secondsVisible: false,
+                    barSpacing: 9,
+                    minBarSpacing: 1.5,
+                    rightOffset: 12
+                },
+            });
+
+            candleSeries = chart.addCandlestickSeries({
+                upColor: '#22c55e', downColor: '#ef4444',
+                borderVisible: false,
+                wickUpColor: '#22c55e', wickDownColor: '#ef4444',
+            });
+
+            volumeSeries = chart.addHistogramSeries({
+                color: '#38bdf8',
+                priceFormat: { type: 'volume' },
+                priceScaleId: '',
+                scaleMargins: { top: 0.85, bottom: 0 },
+            });
+
+            // Equity Curve Chart
+            const eqEl = document.getElementById('chart-equity');
+            eqEl.innerHTML = '';
+            equityChart = LightweightCharts.createChart(eqEl, {
+                width: eqEl.clientWidth,
+                height: 170,
+                layout: {
+                    background: { color: '#0f172a' },
+                    textColor: '#94a3b8',
+                },
+                grid: {
+                    vertLines: { color: 'rgba(30, 41, 59, 0.2)' },
+                    horzLines: { color: 'rgba(30, 41, 59, 0.2)' },
+                },
+                rightPriceScale: { borderColor: '#1e293b' },
+                timeScale: { borderColor: '#1e293b', timeVisible: true },
+            });
+
+            equitySeries = equityChart.addAreaSeries({
+                topColor: 'rgba(56, 189, 248, 0.45)',
+                bottomColor: 'rgba(56, 189, 248, 0.0)',
+                lineColor: '#38bdf8',
+                lineWidth: 2,
+            });
+
+            // Re-render SVG overlay on scroll/zoom
+            chart.timeScale().subscribeVisibleTimeRangeChange(() => {
+                drawHorizonBoxAndMT5Lines();
+            });
+
+            window.addEventListener('resize', () => {
+                if (chart) chart.applyOptions({ width: chartEl.clientWidth });
+                if (equityChart) equityChart.applyOptions({ width: eqEl.clientWidth });
+                drawHorizonBoxAndMT5Lines();
+            });
+        }
+
+        function renderVisibleSlice(n) {
+            if (!candleSeries || !currentData || !currentData.candles) return;
+            const slice = currentData.candles.slice(0, n);
+            candleSeries.setData(slice);
+
+            const volData = slice.map(c => ({
+                time: c.time, value: c.volume,
+                color: c.close >= c.open ? 'rgba(34, 197, 94, 0.25)' : 'rgba(239, 68, 68, 0.25)'
+            }));
+            volumeSeries.setData(volData);
+
+            const lastCandle = slice[slice.length - 1];
+            document.getElementById('current-candle-time').innerText = lastCandle.time_str + ' WIB';
+            document.getElementById('candle-counter').innerText = `Lilin ${n} / ${currentData.candles.length}`;
+
+            // Markers & Equity Curve Sync (Strict Ascending Order & Safe Accumulator)
+            const markers = [];
+            let cumBal = 500.0;
+            const eqData = [{ time: currentData.candles[0].time, value: 500.0 }];
+            const seenTimes = new Set();
+            seenTimes.add(currentData.candles[0].time);
+
+            currentData.trades.forEach(t => {
+                const candleMatch = currentData.candles.find(c => c.time_str === t.entry_time);
+                if (candleMatch && candleMatch.time <= lastCandle.time) {
+                    markers.push({
+                        time: candleMatch.time,
+                        position: t.type === 'BUY' ? 'belowBar' : 'aboveBar',
+                        color: t.type === 'BUY' ? '#22c55e' : '#ef4444',
+                        shape: t.type === 'BUY' ? 'arrowUp' : 'arrowDown',
+                        text: `${t.type} @ $${t.entry_price.toFixed(2)}`,
+                    });
+
+                    const pnlVal = (t.pnl !== undefined ? Number(t.pnl) : (t.profit !== undefined ? Number(t.profit) : 0));
+                    if (!isNaN(pnlVal)) {
+                        cumBal += pnlVal;
+                    }
+                    if (!seenTimes.has(candleMatch.time)) {
+                        seenTimes.add(candleMatch.time);
+                        eqData.push({ time: candleMatch.time, value: round(cumBal, 2) });
+                    } else {
+                        eqData[eqData.length - 1].value = round(cumBal, 2);
+                    }
+                }
+            });
+
+            candleSeries.setMarkers(markers);
+            equitySeries.setData(eqData);
+            document.getElementById('equity-cur-label').innerText = `$${cumBal.toFixed(2)} USD`;
+
+            updateActivePriceLines();
+            drawHorizonBoxAndMT5Lines();
+        }
+
+        function populateTradesTable() {
+            const tbody = document.getElementById('trades-tbody');
+            tbody.innerHTML = '';
+            const filtered = getFilteredTrades();
+
+            filtered.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.id = 'trade-row-' + t.id;
+                tr.onclick = () => onRecapRowClick(t.id);
+                const pnlVal = (t.pnl !== undefined ? t.pnl : (t.profit !== undefined ? t.profit : 0));
+                const isWin = pnlVal > 0;
+                
+                let evalBadge = '';
+                if (t.box_color === 'GREEN' || t.selaras) evalBadge = '<span style="color:#4ade80; font-weight:800;">🟩 Selaras TP</span>';
+                else if ((t.box_color === 'YELLOW' || !t.selaras) && isWin) evalBadge = '<span style="color:#f59e0b; font-weight:800;">🟨 Wick Luck</span>';
+                else if ((t.box_color === 'YELLOW' || t.selaras) && !isWin) evalBadge = '<span style="color:#f59e0b; font-weight:800;">🟨 Stop-Out</span>';
+                else evalBadge = '<span style="color:#ef4444; font-weight:800;">🟥 Salah Arah</span>';
+
+                const ai = t.ai_telemetry || { prob_buy: t.confidence || 50, prob_sell: 100 - (t.confidence || 50), prob_noise: 0 };
+                const buyP = (ai.prob_buy !== undefined && ai.prob_buy !== null) ? ai.prob_buy : (t.type === 'BUY' ? (t.confidence || 60) : 30);
+                const sellP = (ai.prob_sell !== undefined && ai.prob_sell !== null) ? ai.prob_sell : (t.type === 'SELL' ? (t.confidence || 60) : 30);
+                const probText = `<span style="color:#4ade80">B:${buyP}%</span> <span style="color:#f87171">S:${sellP}%</span>`;
+
+                tr.innerHTML = `
+                    <td>#${t.id}</td>
+                    <td><span class="${t.type === 'BUY' ? 'badge-buy' : 'badge-sell'}">${t.type}</span></td>
+                    <td>$${(t.entry_price || 0).toFixed(2)}</td>
+                    <td>$${(t.exit_price || 0).toFixed(2)}</td>
+                    <td class="${isWin ? 'profit-win' : 'profit-loss'}">${isWin ? '+' : ''}$${pnlVal.toFixed(2)}</td>
+                    <td>${probText}</td>
+                    <td>${evalBadge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function getFilteredTrades() {
+            if (!currentData || !currentData.trades) return [];
+            return currentData.trades.filter(t => {
+                if (activeFilter === 'ALL') return true;
+                if (activeFilter === 'WIN_SELARAS') return t.box_color === 'GREEN';
+                if (activeFilter === 'WIN_TIDAK_SELARAS') return t.box_color === 'YELLOW' && t.profit > 0;
+                if (activeFilter === 'LOSS_SELARAS') return t.box_color === 'YELLOW' && t.profit <= 0;
+                if (activeFilter === 'LOSS_TIDAK_SELARAS') return t.box_color === 'RED';
+                if (activeFilter === 'BUY') return t.type === 'BUY';
+                if (activeFilter === 'SELL') return t.type === 'SELL';
+                return true;
+            });
+        }
+
+        function setFilter(filt) {
+            activeFilter = filt;
+            document.querySelectorAll('.filter-bar .pill').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.alignment-grid .align-card').forEach(c => c.classList.remove('active'));
+
+            if (filt === 'ALL') document.getElementById('pill-all').classList.add('active');
+            else if (filt === 'WIN_SELARAS') { document.getElementById('pill-ws').classList.add('active'); document.getElementById('card-win-selaras').classList.add('active'); }
+            else if (filt === 'WIN_TIDAK_SELARAS') { document.getElementById('pill-wt').classList.add('active'); document.getElementById('card-win-luck').classList.add('active'); }
+            else if (filt === 'LOSS_SELARAS') { document.getElementById('pill-ls').classList.add('active'); document.getElementById('card-loss-stopout').classList.add('active'); }
+            else if (filt === 'LOSS_TIDAK_SELARAS') { document.getElementById('pill-lt').classList.add('active'); document.getElementById('card-loss-wrong').classList.add('active'); }
+            else if (filt === 'BUY') document.getElementById('pill-buy').classList.add('active');
+            else if (filt === 'SELL') document.getElementById('pill-sell').classList.add('active');
+
+            populateTradesTable();
+            const fTrades = getFilteredTrades();
+            if (fTrades.length > 0) {
+                selectTrade(fTrades[0].id);
+            }
+        }
+
+        // AUTO-REPLAY & AUTO-JUMP SAAT BARIS REKAP DIKLIK (User Request #2 & Fix Pause)
+        let autoPlayTimeout = null;
+        let intraTimeouts = [];
+
+        function clearAllTimers() {
+            if (playInterval) { clearInterval(playInterval); playInterval = null; }
+            if (autoPlayTimeout) { clearTimeout(autoPlayTimeout); autoPlayTimeout = null; }
+            intraTimeouts.forEach(t => clearTimeout(t));
+            intraTimeouts = [];
+        }
+
+        function onRecapRowClick(tradeId) {
+            if (!currentData || !currentData.trades) return;
+            const t = currentData.trades.find(x => x.id === tradeId);
+            if (!t) return;
+
+            const wasPlaying = isPlaying;
+            // 1. Pause dan bersihkan semua timer yang sedang aktif
+            pause();
+
+            // 2. Cari lilin entry transaksi
+            const cEntry = currentData.candles.find(c => c.time_str === t.entry_time);
+            if (!cEntry) return;
+            const entryIdx = currentData.candles.indexOf(cEntry);
+
+            // 3. Posisikan scrubber tepat saat lilin entry muncul (entryIdx + 1)
+            currentCandleIndex = Math.min(currentData.candles.length, entryIdx + 1);
+            document.getElementById('scrub-slider').value = currentCandleIndex;
+
+            // 4. Pilih trade & update inspector telemetri & overlay
+            selectTrade(t.id);
+
+            // 5. Render lilin sampai entry
+            renderVisibleSlice(currentCandleIndex);
+
+            // 6. Geser chart secara halus tanpa merusak zoom / barSpacing yang sudah diatur user
+            chart.timeScale().scrollToPosition(12, false);
+
+            // 7. Tampilkan toast event entry
+            triggerEventToast(`🎯 LOKASI TRADE #${t.id} (${t.type}) @ $${t.entry_price.toFixed(2)} | TP $${t.tp_price.toFixed(2)}`, 'open');
+
+            // 8. Jika sebelumnya sedang berjalan (playing), lanjutkan play secara mulus.
+            // Jika sedang pause, biarkan tetap pause agar user bisa tenang menginspeksi setup chart tanpa dipaksa jalan!
+            if (wasPlaying) {
+                autoPlayTimeout = setTimeout(() => {
+                    play();
+                    autoPlayTimeout = null;
+                }, 400);
+            }
+        }
+
+        function clearActivePriceLines() {
+            if (entryLine && candleSeries) { candleSeries.removePriceLine(entryLine); entryLine = null; }
+            if (tpLine && candleSeries) { candleSeries.removePriceLine(tpLine); tpLine = null; }
+            if (slLine && candleSeries) { candleSeries.removePriceLine(slLine); slLine = null; }
+            if (horizonLine && candleSeries) { candleSeries.removePriceLine(horizonLine); horizonLine = null; }
+        }
+
+        // HANYA MUNCULKAN GARIS TP, SL, OPEN, 75M KETIKA TRADE SEDANG AKTIF TERBUKA (Fix Gambar 2)
+        function updateActivePriceLines() {
+            clearActivePriceLines();
+            if (!currentData || !currentData.candles || !candleSeries) return;
+
+            // Cari transaksi yang benar-benar SEDANG TERBUKA/AKTIF pada posisi lilin saat ini
+            let activeTrade = null;
+            if (selectedTrade) {
+                const cEn = currentData.candles.find(c => c.time_str === selectedTrade.entry_time);
+                if (cEn) {
+                    const enIdx = currentData.candles.indexOf(cEn);
+                    const cEx = currentData.candles.find(c => c.time_str === selectedTrade.exit_time);
+                    const exIdx = cEx ? currentData.candles.indexOf(cEx) : (enIdx + (selectedTrade.bars || 5));
+                    // Trade aktif hanya jika scrubber sedang berada di dalam masa aktif trade
+                    if (currentCandleIndex > enIdx && currentCandleIndex <= exIdx + 1) {
+                        activeTrade = selectedTrade;
+                    }
+                }
+            }
+
+            // Jika selectedTrade bukan trade aktif di lilin ini, cek apakah ada trade lain yang aktif
+            if (!activeTrade && currentData.trades) {
+                activeTrade = currentData.trades.find(t => {
+                    const cEn = currentData.candles.find(c => c.time_str === t.entry_time);
+                    if (!cEn) return false;
+                    const enIdx = currentData.candles.indexOf(cEn);
+                    const cEx = currentData.candles.find(c => c.time_str === t.exit_time);
+                    const exIdx = cEx ? currentData.candles.indexOf(cEx) : (enIdx + (t.bars || 5));
+                    return (currentCandleIndex > enIdx && currentCandleIndex <= exIdx + 1);
+                });
+            }
+
+            // JIKA TIDAK ADA TRADE YANG SEDANG OPEN DI POSISI SAAT INI -> JANGAN GAMBAR GARIS! (Fix Gambar 2)
+            if (!activeTrade) {
+                return;
+            }
+
+            // Munculkan garis Open, TP Target, SL Defense, dan 75M Close HANYA untuk transaksi yang sedang aktif!
+            const t = activeTrade;
+            entryLine = candleSeries.createPriceLine({
+                price: t.entry_price, color: '#f8fafc', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed,
+                axisLabelVisible: true, title: `OPEN #${t.id} @ $${t.entry_price.toFixed(2)}`,
+            });
+            tpLine = candleSeries.createPriceLine({
+                price: t.tp_price, color: '#38bdf8', lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Solid,
+                axisLabelVisible: true, title: `TP TARGET +$${Math.abs(t.tp_price - t.entry_price).toFixed(2)}`,
+            });
+            slLine = candleSeries.createPriceLine({
+                price: t.sl_price, color: '#ef4444', lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Solid,
+                axisLabelVisible: true, title: `SL DEFENSE -$${Math.abs(t.entry_price - t.sl_price).toFixed(2)}`,
+            });
+            const hClose = (t.horizon_close !== undefined ? Number(t.horizon_close) : (t.horizon_75m_price !== undefined ? Number(t.horizon_75m_price) : Number(t.entry_price)));
+            horizonLine = candleSeries.createPriceLine({
+                price: hClose, color: '#f59e0b', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dotted,
+                axisLabelVisible: true, title: `75M CLOSE @ $${hClose.toFixed(2)}`,
+            });
+        }
+
+        function selectTrade(tradeId) {
+            if (!currentData || !currentData.trades) return;
+            const t = currentData.trades.find(x => x.id === tradeId);
+            if (!t) return;
+            selectedTrade = t;
+
+            // Highlight baris tabel
+            document.querySelectorAll('table.trades-table tr').forEach(r => r.classList.remove('selected'));
+            const row = document.getElementById('trade-row-' + tradeId);
+            if (row) {
+                row.classList.add('selected');
+                row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            // Update Inspector Panel
+            const badge = document.getElementById('insp-badge');
+            badge.className = t.type === 'BUY' ? 'badge-buy' : 'badge-sell';
+            badge.innerText = `${t.type} #${t.id}`;
+
+            document.getElementById('insp-entry-time').innerText = t.entry_time;
+            document.getElementById('insp-exit-time').innerText = t.exit_time;
+            document.getElementById('insp-entry-price').innerText = '$' + t.entry_price.toFixed(2);
+            document.getElementById('insp-exit-price').innerText = '$' + t.exit_price.toFixed(2);
+            document.getElementById('insp-targets').innerText = `TP: $${t.tp_price.toFixed(2)} | SL: $${t.sl_price.toFixed(2)}`;
+
+            const pnlVal = (t.pnl !== undefined ? Number(t.pnl) : (t.profit !== undefined ? Number(t.profit) : 0));
+            const isWin = pnlVal > 0;
+            const profEl = document.getElementById('insp-profit');
+            profEl.className = isWin ? 'td-val profit-win' : 'td-val profit-loss';
+            profEl.innerText = `${isWin ? '+' : ''}$${pnlVal.toFixed(2)} USD (${t.result})`;
+
+            // AI Probabilities
+            const ai = t.ai_telemetry || { prob_buy: 50, prob_sell: 50, prob_noise: 0, dxy_trend: 0, h1_trend: 'BULLISH', atr_14: 6.5, rsi_14: 50 };
+            document.getElementById('tele-buy').innerText = ai.prob_buy + '%';
+            document.getElementById('tele-sell').innerText = ai.prob_sell + '%';
+            document.getElementById('tele-noise').innerText = ai.prob_noise + '%';
+            document.getElementById('bar-buy').style.width = ai.prob_buy + '%';
+            document.getElementById('bar-noise').style.width = ai.prob_noise + '%';
+            document.getElementById('bar-sell').style.width = ai.prob_sell + '%';
+
+            document.getElementById('tele-dxy').innerText = ai.dxy_trend;
+            document.getElementById('tele-h1').innerText = ai.h1_trend;
+            document.getElementById('tele-atr').innerText = '$' + ai.atr_14;
+            document.getElementById('tele-rsi').innerText = ai.rsi_14;
+
+            // Horizon Description & Badge
+            const alignBadge = document.getElementById('insp-align-badge');
+            if (t.box_color === 'GREEN') {
+                alignBadge.innerText = '🟩 HIJAU: TP & SELARAS';
+                alignBadge.style.color = '#4ade80';
+            } else if (t.box_color === 'YELLOW' && t.profit > 0) {
+                alignBadge.innerText = '🟨 KUNING: TP WICK LUCK';
+                alignBadge.style.color = '#f59e0b';
+            } else if (t.box_color === 'YELLOW' && t.profit <= 0) {
+                alignBadge.innerText = '🟨 KUNING: SL PREMATURE STOP-OUT';
+                alignBadge.style.color = '#f59e0b';
+            } else {
+                alignBadge.innerText = '🟥 MERAH: SALAH ARAH';
+                alignBadge.style.color = '#ef4444';
+            }
+
+            const hClose = (t.horizon_close !== undefined ? Number(t.horizon_close) : (t.horizon_75m_price !== undefined ? Number(t.horizon_75m_price) : Number(t.entry_price)));
+            const pnlH = t.type === 'BUY' ? (hClose - t.entry_price) : (t.entry_price - hClose);
+            document.getElementById('insp-horizon-desc').innerHTML = `
+                Harga 75m (+5 lilin) ditutup pada <strong>$${hClose.toFixed(2)}</strong> (${pnlH >= 0 ? '+' : ''}$${pnlH.toFixed(2)} USD dari Entry).
+            `;
+
+            // Update price lines (hanya jika transaksi aktif di lilin saat ini)
+            updateActivePriceLines();
+
+            // Gambar Kotak Overlay 75M & Garis MT5 secara pas dan permanen (User Request #1 & #3)
+            drawHorizonBoxAndMT5Lines();
+        }
+
+        // KOTAK OVERLAY 75M PRESISI, PAS, & PATEN PERMANEN
+        function drawHorizonBoxAndMT5Lines() {
+            const svg = document.getElementById('chart-overlay-svg');
+            if (!svg) return;
+            svg.innerHTML = '';
+            if (!selectedTrade || !chart || !candleSeries || !currentData || !currentData.candles) return;
+
+            const t = selectedTrade;
+            const cEntry = currentData.candles.find(c => c.time_str === t.entry_time);
+            if (!cEntry) return;
+
+            const entryIdx = currentData.candles.indexOf(cEntry);
+            // Rentang tepat 5 lilin M15 (entryIdx sampai entryIdx + 4) = 75 menit horizon
+            const hIdx = Math.min(currentData.candles.length - 1, entryIdx + 4);
+            const cH = currentData.candles[hIdx];
+            const cExit = currentData.candles.find(c => c.time_str === t.exit_time) || cH;
+
+            const barSpacing = (chart.timeScale().options && chart.timeScale().options().barSpacing) ? chart.timeScale().options().barSpacing : 9;
+            const halfBar = barSpacing / 2;
+
+            let xStart = chart.timeScale().timeToCoordinate(cEntry.time);
+            const visibleRange = chart.timeScale().getVisibleRange();
+
+            // Jika lilin entry tidak berada langsung di layar:
+            if (xStart === null) {
+                if (visibleRange) {
+                    // Jika seluruh rentang 5 lilin sudah lewat di sebelah kiri layar:
+                    if (cH && cH.time < visibleRange.from) return;
+                    // Jika lilin entry masih di masa depan (sebelah kanan layar):
+                    if (cEntry.time > visibleRange.to) return;
+
+                    // Jika lilin horizon (cH) masih di layar tapi entry sudah bergeser keluar kiri:
+                    if (cH) {
+                        const xH = chart.timeScale().timeToCoordinate(cH.time);
+                        if (xH !== null) xStart = xH - 4 * barSpacing;
+                    }
+                }
+                if (xStart === null) return;
+            }
+
+            // Box horizon 75 menit SELALU TEPAT 5 LILIN M15!
+            // Tidak pernah melar ke ujung monitor!
+            const boxLeft = xStart - halfBar;
+            const boxW = 5 * barSpacing;
+
+            // Koordinat Exit untuk garis MT5
+            let xExit = cExit ? chart.timeScale().timeToCoordinate(cExit.time) : null;
+            if (xExit === null || xExit < xStart) {
+                const durBars = Math.min(4, Math.max(1, t.bars || 1));
+                xExit = xStart + durBars * barSpacing;
+            }
+
+            // Batas harga kotak horizon: tepat membingkai zona target trade TP s/d SL (+ 0.50 cushion)
+            const highVal = Math.max(t.tp_price, t.sl_price, t.entry_price) + 0.50;
+            const lowVal  = Math.min(t.tp_price, t.sl_price, t.entry_price) - 0.50;
+
+            const yTop = candleSeries.priceToCoordinate(highVal);
+            const yBottom = candleSeries.priceToCoordinate(lowVal);
+            const yEntry = candleSeries.priceToCoordinate(t.entry_price);
+            const yExit = candleSeries.priceToCoordinate(t.exit_price);
+
+            if (yTop === null || yBottom === null || yEntry === null) return;
+
+            const boxY = Math.min(yTop, yBottom);
+            const boxH = Math.max(18, Math.abs(yBottom - yTop));
+
+            // 1. Gambar Kotak Overlay 75 Menit Sesuai Aturan Warna:
+            let fillCol = 'rgba(34, 197, 94, 0.22)';
+            let strokeCol = '#22c55e';
+            let tagText = '🟩 75M: TP & SELARAS';
+
+            if (t.box_color === 'GREEN') {
+                fillCol = 'rgba(34, 197, 94, 0.22)';
+                strokeCol = '#22c55e';
+                tagText = '🟩 75M: TP & SELARAS';
+            } else if (t.box_color === 'YELLOW') {
+                fillCol = 'rgba(245, 158, 11, 0.22)';
+                strokeCol = '#f59e0b';
+                tagText = t.profit > 0 ? '🟨 75M: TP WICK LUCK' : '🟨 75M: SL STOP-OUT';
+            } else {
+                fillCol = 'rgba(239, 68, 68, 0.22)';
+                strokeCol = '#ef4444';
+                tagText = '🟥 75M: SALAH ARAH';
+            }
+
+            // Gambar Rect Kotak Horizon 75 Menit Presisi
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('x', boxLeft);
+            rect.setAttribute('y', boxY);
+            rect.setAttribute('width', boxW);
+            rect.setAttribute('height', boxH);
+            rect.setAttribute('rx', '6');
+            rect.setAttribute('fill', fillCol);
+            rect.setAttribute('stroke', strokeCol);
+            rect.setAttribute('stroke-width', '2.5');
+            rect.setAttribute('stroke-dasharray', '6,3');
+            svg.appendChild(rect);
+
+            // Label Text di Atas Kotak
+            const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            label.setAttribute('x', Math.max(8, boxLeft + 6));
+            label.setAttribute('y', Math.max(15, boxY + 14));
+            label.setAttribute('fill', strokeCol);
+            label.setAttribute('font-size', '10px');
+            label.setAttribute('font-weight', '800');
+            label.setAttribute('font-family', 'JetBrains Mono');
+            label.textContent = tagText;
+            svg.appendChild(label);
+
+            // 2. Gambar Garis MT5: Titik Open ke Titik Close dengan Garis Putus-putus
+            if (yExit !== null) {
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', xStart);
+                line.setAttribute('y1', yEntry);
+                line.setAttribute('x2', xExit);
+                line.setAttribute('y2', yExit);
+                line.setAttribute('stroke', t.profit > 0 ? '#4ade80' : '#f87171');
+                line.setAttribute('stroke-width', '2.5');
+                line.setAttribute('stroke-dasharray', '4,4');
+                svg.appendChild(line);
+
+                // Lingkaran di Open & Close
+                const cOpen = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                cOpen.setAttribute('cx', xStart); cOpen.setAttribute('cy', yEntry); cOpen.setAttribute('r', '4');
+                cOpen.setAttribute('fill', '#38bdf8');
+                svg.appendChild(cOpen);
+
+                const cClose = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                cClose.setAttribute('cx', xExit); cClose.setAttribute('cy', yExit); cClose.setAttribute('r', '4');
+                cClose.setAttribute('fill', t.profit > 0 ? '#22c55e' : '#ef4444');
+                svg.appendChild(cClose);
+
+                // Tag Text PnL MT5 di Tengah Garis
+                const midX = (xStart + xExit) / 2;
+                const midY = (yEntry + yExit) / 2 - 8;
+                const pnlTag = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                pnlTag.setAttribute('x', Math.max(10, midX - 25));
+                pnlTag.setAttribute('y', Math.max(18, midY));
+                pnlTag.setAttribute('fill', t.profit > 0 ? '#4ade80' : '#f87171');
+                pnlTag.setAttribute('font-size', '10px');
+                pnlTag.setAttribute('font-weight', '800');
+                pnlTag.setAttribute('font-family', 'JetBrains Mono');
+                pnlTag.textContent = `${t.type} -> ${t.profit > 0 ? '+' : ''}$${t.profit.toFixed(2)}`;
+                svg.appendChild(pnlTag);
+            }
+        }
+
+        function triggerEventToast(text, type='open') {
+            const toast = document.getElementById('event-toast');
+            toast.innerText = text;
+            toast.className = 'event-toast ' + type;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Replay Engine dengan Intra-Candle Animation & Pilihan Kecepatan
+        function onScrub(val) {
+            pause();
+            currentCandleIndex = parseInt(val);
+            renderVisibleSlice(currentCandleIndex);
+        }
+
+        function stepCandle(step) {
+            pause();
+            currentCandleIndex = Math.max(20, Math.min(currentData.candles.length, currentCandleIndex + step));
+            document.getElementById('scrub-slider').value = currentCandleIndex;
+            renderVisibleSlice(currentCandleIndex);
+            checkTradeEventAtCandle(currentCandleIndex);
+        }
+
+        function resetToBeginning() {
+            pause();
+            currentCandleIndex = 20;
+            document.getElementById('scrub-slider').value = currentCandleIndex;
+            renderVisibleSlice(currentCandleIndex);
+        }
+
+        function togglePlay() {
+            if (isPlaying) pause();
+            else play();
+        }
+
+        function play() {
+            clearAllTimers();
+            if (currentCandleIndex >= currentData.candles.length) {
+                currentCandleIndex = 20;
+            }
+            isPlaying = true;
+            const btn = document.getElementById('btn-play');
+            if (btn) {
+                btn.innerText = '⏸ Pause Replay';
+                btn.classList.add('active-play');
+            }
+
+            const useIntra = document.getElementById('chk-intracandle').checked;
+
+            playInterval = setInterval(() => {
+                if (!isPlaying) {
+                    clearAllTimers();
+                    return;
+                }
+                if (currentCandleIndex < currentData.candles.length) {
+                    currentCandleIndex++;
+                    document.getElementById('scrub-slider').value = currentCandleIndex;
+
+                    if (useIntra && playSpeed >= 500) {
+                        animateIntraCandle(currentCandleIndex);
+                    } else {
+                        renderVisibleSlice(currentCandleIndex);
+                        checkTradeEventAtCandle(currentCandleIndex);
+                    }
+                } else {
+                    pause();
+                }
+            }, playSpeed);
+        }
+
+        function animateIntraCandle(cIdx) {
+            if (!isPlaying || !currentData || !currentData.candles) return;
+            const target = currentData.candles[cIdx - 1];
+            if (!target) return;
+
+            // Animasikan 3 sub-langkah intra-candle:
+            // 1. Open
+            candleSeries.update({ time: target.time, open: target.open, high: target.open, low: target.open, close: target.open });
+
+            const t1 = setTimeout(() => {
+                if (!isPlaying) return;
+                // 2. Bentuk Wick Pertama
+                const wickP = target.close >= target.open ? target.low : target.high;
+                candleSeries.update({ time: target.time, open: target.open, high: Math.max(target.open, wickP), low: Math.min(target.open, wickP), close: wickP });
+            }, playSpeed * 0.25);
+
+            const t2 = setTimeout(() => {
+                if (!isPlaying) return;
+                // 3. Dorong ke Ujung Sebaliknya
+                candleSeries.update({ time: target.time, open: target.open, high: target.high, low: target.low, close: (target.open + target.close)/2 });
+            }, playSpeed * 0.55);
+
+            const t3 = setTimeout(() => {
+                if (!isPlaying) return;
+                // 4. Finalisasi Penutupan Lilin
+                renderVisibleSlice(cIdx);
+                checkTradeEventAtCandle(cIdx);
+            }, playSpeed * 0.85);
+
+            intraTimeouts.push(t1, t2, t3);
+        }
+
+        function checkTradeEventAtCandle(cIdx) {
+            const curCandle = currentData.candles[cIdx - 1];
+            if (!curCandle) return;
+
+            const tOpen = currentData.trades.find(t => t.entry_time === curCandle.time_str);
+            if (tOpen) {
+                triggerEventToast(`🚀 OPEN ${tOpen.type} #${tOpen.id} @ $${tOpen.entry_price.toFixed(2)} | TP $${tOpen.tp_price.toFixed(2)}`, 'open');
+                selectTrade(tOpen.id);
+            }
+
+            const tClose = currentData.trades.find(t => t.exit_time === curCandle.time_str);
+            if (tClose) {
+                if (tClose.profit > 0) {
+                    triggerEventToast(`🎉 TAKE PROFIT TERCAPAI! +$${tClose.profit.toFixed(2)} USD (#${tClose.id})`, 'tp');
+                } else {
+                    triggerEventToast(`💔 STOP LOSS TERSENTUH! -$${Math.abs(tClose.profit).toFixed(2)} USD (#${tClose.id})`, 'sl');
+                }
+            }
+        }
+
+        function pause() {
+            isPlaying = false;
+            clearAllTimers();
+            const btn = document.getElementById('btn-play');
+            if (btn) {
+                btn.innerText = '▶ Play Replay';
+                btn.classList.remove('active-play');
+            }
+        }
+
+        function changeSpeed(val) {
+            playSpeed = parseInt(val);
+            if (isPlaying) {
+                pause();
+                play();
+            }
+        }
+
+        function round(n, dec) {
+            return Math.round(n * Math.pow(10, dec)) / Math.pow(10, dec);
+        }
+    </script>
+
+    <!-- Modal Uji Kestabilan 10 Data Dummy -->
+    <div id="stability-modal" style="display:none; position:fixed; z-index:9999; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); backdrop-filter:blur(6px); align-items:center; justify-content:center;">
+        <div style="background:#0f172a; border:1px solid #38bdf8; border-radius:12px; width:92%; max-width:980px; max-height:90vh; overflow-y:auto; padding:24px; box-shadow:0 20px 40px rgba(0,0,0,0.8);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid #1e293b; padding-bottom:12px;">
+                <div>
+                    <h2 style="font-size:18px; color:#38bdf8; font-weight:800; display:flex; align-items:center; gap:8px;">
+                        📈 HASIL UJI KESTABILAN MODEL PADA 10 DATA DUMMY SINTETIS (3 BULAN SETIAP SEED)
+                    </h2>
+                    <p style="font-size:12px; color:#94a3b8; margin-top:4px;">
+                        Evaluasi Disiplin Murni 1 Posisi (max_pos = 1) | Lot 0.01 Tetap | Zero Overlapping | Streaming Causal 1-by-1 Lilin
+                    </p>
+                </div>
+                <button onclick="closeStabilityModal()" style="background:#ef4444; color:#fff; border:none; padding:6px 14px; border-radius:6px; font-weight:800; cursor:pointer;">✕ Tutup</button>
+            </div>
+
+            <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
+                    <thead>
+                        <tr style="background:#1e293b; color:#94a3b8; text-transform:uppercase; font-size:10px; letter-spacing:0.5px;">
+                            <th style="padding:10px 12px; border-bottom:2px solid #334155;">Dataset / Seed</th>
+                            <th style="padding:10px 12px; border-bottom:2px solid #334155;">Durasi & Lilin</th>
+                            <th style="padding:10px 12px; border-bottom:2px solid #334155;">Total Trades</th>
+                            <th style="padding:10px 12px; border-bottom:2px solid #334155;">Trades/Hari</th>
+                            <th style="padding:10px 12px; border-bottom:2px solid #334155;">WIN / LOSS</th>
+                            <th style="padding:10px 12px; border-bottom:2px solid #334155;">Win Rate (%)</th>
+                            <th style="padding:10px 12px; border-bottom:2px solid #334155;">Rasio W/L</th>
+                            <th style="padding:10px 12px; border-bottom:2px solid #334155;">Profit Factor</th>
+                            <th style="padding:10px 12px; border-bottom:2px solid #334155;">Net Profit ($)</th>
+                            <th style="padding:10px 12px; border-bottom:2px solid #334155;">Max DD</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stability-table-body">
+                        <tr style="border-bottom:1px solid #1e293b; background:rgba(30,41,59,0.3);">
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">Seed #101</td>
+                            <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
+                            <td style="padding:10px 12px; font-weight:700;">500</td>
+                            <td style="padding:10px 12px;">9.6 /hari</td>
+                            <td style="padding:10px 12px; color:#4ade80;">293 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">207</span></td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">58.6%</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.42x</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.68</td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">+$970.00 USD</td>
+                            <td style="padding:10px 12px; color:#f87171;">$64.60</td>
+                        </tr>
+                        <tr style="border-bottom:1px solid #1e293b; background:rgba(30,41,59,0.15);">
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">Seed #102</td>
+                            <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
+                            <td style="padding:10px 12px; font-weight:700;">501</td>
+                            <td style="padding:10px 12px;">9.6 /hari</td>
+                            <td style="padding:10px 12px; color:#4ade80;">310 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">191</span></td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">61.9%</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.62x</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.93</td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">+$1,217.33 USD</td>
+                            <td style="padding:10px 12px; color:#f87171;">$57.75</td>
+                        </tr>
+                        <tr style="border-bottom:1px solid #1e293b; background:rgba(30,41,59,0.3);">
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">Seed #103</td>
+                            <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
+                            <td style="padding:10px 12px; font-weight:700;">506</td>
+                            <td style="padding:10px 12px;">9.7 /hari</td>
+                            <td style="padding:10px 12px; color:#4ade80;">303 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">203</span></td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">59.9%</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.49x</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.78</td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">+$1,078.90 USD</td>
+                            <td style="padding:10px 12px; color:#f87171;">$53.50</td>
+                        </tr>
+                        <tr style="border-bottom:1px solid #1e293b; background:rgba(30,41,59,0.15);">
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">Seed #104</td>
+                            <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
+                            <td style="padding:10px 12px; font-weight:700;">476</td>
+                            <td style="padding:10px 12px;">9.2 /hari</td>
+                            <td style="padding:10px 12px; color:#4ade80;">280 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">196</span></td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">58.8%</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.43x</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.70</td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">+$936.05 USD</td>
+                            <td style="padding:10px 12px; color:#f87171;">$57.75</td>
+                        </tr>
+                        <tr style="border-bottom:1px solid #1e293b; background:rgba(30,41,59,0.3);">
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">Seed #105</td>
+                            <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
+                            <td style="padding:10px 12px; font-weight:700;">440</td>
+                            <td style="padding:10px 12px;">8.5 /hari</td>
+                            <td style="padding:10px 12px; color:#4ade80;">271 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">169</span></td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">61.6%</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.60x</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.91</td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">+$1,051.00 USD</td>
+                            <td style="padding:10px 12px; color:#f87171;">$67.55</td>
+                        </tr>
+                        <tr style="border-bottom:1px solid #1e293b; background:rgba(30,41,59,0.15);">
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">Seed #106</td>
+                            <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
+                            <td style="padding:10px 12px; font-weight:700;">451</td>
+                            <td style="padding:10px 12px;">8.7 /hari</td>
+                            <td style="padding:10px 12px; color:#4ade80;">266 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">185</span></td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">59.0%</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.44x</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.71</td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">+$900.65 USD</td>
+                            <td style="padding:10px 12px; color:#f87171;">$41.10</td>
+                        </tr>
+                        <tr style="border-bottom:1px solid #1e293b; background:rgba(30,41,59,0.3);">
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">Seed #107</td>
+                            <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
+                            <td style="padding:10px 12px; font-weight:700;">502</td>
+                            <td style="padding:10px 12px;">9.7 /hari</td>
+                            <td style="padding:10px 12px; color:#4ade80;">284 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">218</span></td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">56.6%</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.30x</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.55</td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">+$821.30 USD</td>
+                            <td style="padding:10px 12px; color:#f87171;">$63.30</td>
+                        </tr>
+                        <tr style="border-bottom:1px solid #1e293b; background:rgba(30,41,59,0.15);">
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">Seed #108</td>
+                            <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
+                            <td style="padding:10px 12px; font-weight:700;">456</td>
+                            <td style="padding:10px 12px;">8.8 /hari</td>
+                            <td style="padding:10px 12px; color:#4ade80;">263 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">193</span></td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">57.7%</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.36x</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.63</td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">+$824.76 USD</td>
+                            <td style="padding:10px 12px; color:#f87171;">$76.05</td>
+                        </tr>
+                        <tr style="border-bottom:1px solid #1e293b; background:rgba(30,41,59,0.3);">
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">Seed #109</td>
+                            <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
+                            <td style="padding:10px 12px; font-weight:700;">489</td>
+                            <td style="padding:10px 12px;">9.4 /hari</td>
+                            <td style="padding:10px 12px; color:#4ade80;">292 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">196</span></td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">59.7%</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.49x</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.77</td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">+$1,036.90 USD</td>
+                            <td style="padding:10px 12px; color:#f87171;">$61.65</td>
+                        </tr>
+                        <tr style="border-bottom:1px solid #1e293b; background:rgba(30,41,59,0.15);">
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">Seed #110</td>
+                            <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
+                            <td style="padding:10px 12px; font-weight:700;">512</td>
+                            <td style="padding:10px 12px;">9.8 /hari</td>
+                            <td style="padding:10px 12px; color:#4ade80;">280 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">232</span></td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">54.7%</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.21x</td>
+                            <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.44</td>
+                            <td style="padding:10px 12px; font-weight:800; color:#4ade80;">+$692.80 USD</td>
+                            <td style="padding:10px 12px; color:#f87171;">$62.00</td>
+                        </tr>
+                        <!-- Highlight Summary Row -->
+                        <tr style="background:rgba(56,189,248,0.15); border-top:2px solid #38bdf8; font-weight:800;">
+                            <td style="padding:12px; color:#38bdf8;">RATA-RATA 10 SEED</td>
+                            <td style="padding:12px; color:#f8fafc;">50.000 M15 (~1.5 Tahun)</td>
+                            <td style="padding:12px; color:#f8fafc;">483.3</td>
+                            <td style="padding:12px; color:#f8fafc;">9.3 /hari</td>
+                            <td style="padding:12px; color:#4ade80;">284.2 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">199.0</span></td>
+                            <td style="padding:12px; color:#4ade80; font-size:13px;">58.8%</td>
+                            <td style="padding:12px; color:#38bdf8;">1.44x</td>
+                            <td style="padding:12px; color:#c084fc; font-size:13px;">1.71</td>
+                            <td style="padding:12px; color:#4ade80; font-size:14px;">+$952.97 USD</td>
+                            <td style="padding:12px; color:#38bdf8;">$60.52</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin-top:16px; padding:12px; background:rgba(34,197,94,0.1); border-left:4px solid #22c55e; border-radius:4px; font-size:11px; color:#cbd5e1;">
+                <strong>Kesimpulan Uji Kestabilan 10 Data Dummy:</strong> Seluruh 10 dari 10 dataset sintetis membuktikan profitabilitas tinggi dan konsisten (100% Profit, Net rata-rata +$952.97 USD / +190.6% ROI pada modal $500, dengan rata-rata 9.3 trade/hari atau 100 trade terkumpul dalam 10-11 hari). Max Drawdown terkendali aman. Seluruh pengujian berjalan murni 1 posisi (max_pos = 1) dan lot 0.01 tetap.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openStabilityModal() {
+            document.getElementById('stability-modal').style.display = 'flex';
+        }
+        function closeStabilityModal() {
+            document.getElementById('stability-modal').style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>

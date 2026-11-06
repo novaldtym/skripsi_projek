@@ -1,0 +1,268 @@
+{
+  "ts": "2026-09-29 00:15:00",
+  "raw_z": 0.6550588845076252,
+  "prob_buy": 0.6581495635211284,
+  "prob_sell": 0.3418504364788716,
+  "features": {
+    "Body_Ratio": {
+      "no": 1,
+      "val": 0.1811809218033518
+    },
+    "Lower_Wick_Ratio": {
+      "no": 2,
+      "val": 0.8160863946671894
+    },
+    "Upper_Wick_Ratio": {
+      "no": 3,
+      "val": 0.002732564722297136
+    },
+    "FVG_Bull": {
+      "no": 4,
+      "val": 0.0
+    },
+    "FVG_Bear": {
+      "no": 5,
+      "val": 0.0
+    },
+    "Dist_Support": {
+      "no": 6,
+      "val": 0.0024165444118592985
+    },
+    "Dist_Resistance": {
+      "no": 7,
+      "val": 0.00505923797442194
+    },
+    "BOS_Bull": {
+      "no": 8,
+      "val": 0.0
+    },
+    "BOS_Bear": {
+      "no": 9,
+      "val": 0.0
+    },
+    "CHoCH_Bull": {
+      "no": 10,
+      "val": 0.0
+    },
+    "CHoCH_Bear": {
+      "no": 11,
+      "val": 0.0
+    },
+    "Liquidity_Sweep_High": {
+      "no": 12,
+      "val": 0.0
+    },
+    "Liquidity_Sweep_Low": {
+      "no": 13,
+      "val": 0.0
+    },
+    "Order_Block_Bull": {
+      "no": 14,
+      "val": 0.0
+    },
+    "Order_Block_Bear": {
+      "no": 15,
+      "val": 0.0
+    },
+    "Fibo_Pos_100": {
+      "no": 16,
+      "val": 0.0661363445354109
+    },
+    "Fibo_Dist_382": {
+      "no": 17,
+      "val": -0.02117682330763026
+    },
+    "Fibo_Dist_500": {
+      "no": 18,
+      "val": -0.016648775203376518
+    },
+    "Fibo_Dist_618": {
+      "no": 19,
+      "val": -0.012120727099122776
+    },
+    "RSI_14": {
+      "no": 20,
+      "val": 47.45527941702892
+    },
+    "BB_Bandwidth": {
+      "no": 21,
+      "val": 0.006648669110737046
+    },
+    "BB_Pos": {
+      "no": 22,
+      "val": 0.3443127763480193
+    },
+    "XAU_Return_1": {
+      "no": 23,
+      "val": -0.0003444433286421411
+    },
+    "XAU_Return_3": {
+      "no": 24,
+      "val": -0.0012618805679844858
+    },
+    "XAU_Return_5": {
+      "no": 25,
+      "val": -0.0009565782328756489
+    },
+    "DXY_Return_1": {
+      "no": 26,
+      "val": 0.00013828936060944486
+    },
+    "DXY_Return_3": {
+      "no": 27,
+      "val": 0.0007313915217885825
+    },
+    "DXY_Trend": {
+      "no": 28,
+      "val": 1.0
+    },
+    "XAU_DXY_Ratio_Return": {
+      "no": 29,
+      "val": -0.0019918152857457683
+    },
+    "Is_NFP_Week": {
+      "no": 30,
+      "val": 0.0
+    },
+    "Is_CPI_Day": {
+      "no": 31,
+      "val": 0.0
+    },
+    "Is_FOMC_Week": {
+      "no": 32,
+      "val": 0.0
+    },
+    "Trend_H1_Bull": {
+      "no": 33,
+      "val": 0.0
+    },
+    "Trend_H1_Strong": {
+      "no": 34,
+      "val": 0.0
+    },
+    "H1_Dist_EMA50": {
+      "no": 35,
+      "val": -0.019960376805285302
+    },
+    "Trend_H4_Bull": {
+      "no": 36,
+      "val": 0.0
+    },
+    "Trend_H4_Strong": {
+      "no": 37,
+      "val": 0.0
+    },
+    "H4_Dist_EMA50": {
+      "no": 38,
+      "val": -0.03367810333214974
+    },
+    "Consecutive_Bull": {
+      "no": 39,
+      "val": 0.0
+    },
+    "Consecutive_Bear": {
+      "no": 40,
+      "val": 2.0
+    },
+    "ATR_14": {
+      "no": 41,
+      "val": 5.652215285714243
+    },
+    "ADX_14": {
+      "no": 42,
+      "val": 34.02408509792609
+    },
+    "Volume_Ratio": {
+      "no": 43,
+      "val": 2.013360500367099
+    },
+    "Swing_High_20": {
+      "no": 44,
+      "val": 4142.024
+    },
+    "Zone_A_Bounce_Bull": {
+      "no": 45,
+      "val": 0.0
+    },
+    "Zone_A_Bounce_Bear": {
+      "no": 46,
+      "val": 0.0
+    },
+    "Zone_B_Prox_Bull": {
+      "no": 47,
+      "val": 1.0
+    },
+    "Zone_B_Prox_Bear": {
+      "no": 48,
+      "val": 0.0
+    },
+    "Zone_Clearance_Safe_Bull": {
+      "no": 49,
+      "val": 1.0
+    },
+    "Zone_Clearance_Safe_Bear": {
+      "no": 50,
+      "val": 1.0
+    },
+    "EMA_9_Cross_26_Bull": {
+      "no": 51,
+      "val": 0.0
+    },
+    "Dist_EMA9_M15": {
+      "no": 52,
+      "val": -0.0006990589604229038
+    },
+    "Dist_EMA26_M15": {
+      "no": 53,
+      "val": -0.0015291661600390532
+    },
+    "Spread_EMA_9_26": {
+      "no": 54,
+      "val": -0.0008301071996161494
+    },
+    "Pullback_EMA_Bull": {
+      "no": 55,
+      "val": 0.0
+    },
+    "Pullback_EMA_Bear": {
+      "no": 56,
+      "val": 0.0
+    },
+    "DXY_Dist_Resistance": {
+      "no": 57,
+      "val": -8.888801010471334e-05
+    },
+    "DXY_Dist_Support": {
+      "no": 58,
+      "val": 0.0012641850326003208
+    },
+    "DXY_At_Supply_POI": {
+      "no": 59,
+      "val": 1.0
+    },
+    "DXY_At_Demand_POI": {
+      "no": 60,
+      "val": 0.0
+    },
+    "DXY_RSI_14": {
+      "no": 61,
+      "val": 60.330476945940426
+    },
+    "DXY_BOS_Bull": {
+      "no": 62,
+      "val": 1.0
+    },
+    "DXY_BOS_Bear": {
+      "no": 63,
+      "val": 0.0
+    },
+    "SMT_Divergence_Bull": {
+      "no": 64,
+      "val": 0.0
+    },
+    "SMT_Divergence_Bear": {
+      "no": 65,
+      "val": 0.0
+    }
+  }
+}

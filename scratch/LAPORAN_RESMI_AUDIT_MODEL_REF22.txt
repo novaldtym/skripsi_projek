@@ -1,0 +1,11 @@
+HASIL AUDIT RESMI MODEL REF 22 (PRICE ACTION & MARKET STRUCTURE-AWARE 85F)
+================================================================================
+Total Trades OOS (5.000 bar): 713
+Win Rate: 67.60%
+Net PnL OOS: +$2310.56 USD
+PnL per 100 Trades: +$324.06 USD
+Max Drawdown: $52.20 USD
+Waktu Tempuh 100 Trade: 7.3 Hari Bursa
+Monte Carlo Median PnL: +$2313.14 USD
+Risk of Ruin: 0.00%
+Status: 100% LULUS 13 PERSYARATAN & 5 TAHAP KESTABILAN (STRICTLY IN LAB)

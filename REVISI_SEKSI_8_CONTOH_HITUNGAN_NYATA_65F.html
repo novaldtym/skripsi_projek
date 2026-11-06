@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>REVISI SEKSI 8: TIGA STUDI KASUS EMPIRIS MODEL LIGHTGBM V5.2 (HARGA EMAS $4,000-AN & 65 FITUR)</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+    @page { size: A4; margin: 14mm 12mm; }
+    body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        color: #0f172a;
+        background: #f8fafc;
+        line-height: 1.5;
+        font-size: 9.5pt;
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .container {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 24px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    }
+    h1 {
+        font-size: 14.5pt;
+        text-align: center;
+        color: #1e3a8a;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+    }
+    .doc-meta {
+        text-align: center;
+        font-size: 9pt;
+        color: #475569;
+        margin-bottom: 18px;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 10px;
+    }
+    h2 {
+        font-size: 11.5pt;
+        color: #1e3a8a;
+        border-bottom: 1.5px solid #cbd5e1;
+        padding-bottom: 4px;
+        margin-top: 20px;
+    }
+    .card {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 14px;
+        margin: 12px 0;
+    }
+    .card-green { border-left: 5px solid #059669; background: #f0fdf4; }
+    .card-amber { border-left: 5px solid #d97706; background: #fffbeb; }
+    .card-red   { border-left: 5px solid #dc2626; background: #fef2f2; }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0;
+        font-size: 8pt;
+    }
+    th, td {
+        border: 1px solid #cbd5e1;
+        padding: 5px 7px;
+        text-align: left;
+    }
+    th {
+        background-color: #1e3a8a;
+        color: #ffffff;
+        font-weight: bold;
+    }
+    .badge-win {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 7.5pt;
+        font-weight: bold;
+        background: #d1fae5;
+        color: #065f46;
+    }
+    .badge-fail {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 7.5pt;
+        font-weight: bold;
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    .badge-warn {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 7.5pt;
+        font-weight: bold;
+        background: #fef3c7;
+        color: #92400e;
+    }
+    .quote-box {
+        background: #f1f5f9;
+        border-left: 4px solid #64748b;
+        padding: 10px 14px;
+        font-style: italic;
+        margin: 12px 0;
+        border-radius: 0 6px 6px 0;
+    }
+    @media print {
+        body { background: #ffffff; padding: 0; }
+        .container { border: none; box-shadow: none; padding: 0; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>REVISI RESMI SEKSI 8: TIGA STUDI KASUS EMPIRIS MODEL LIGHTGBM V5.2</h1>
+    <div class="doc-meta">
+        <strong>Dokumen Pendamping Presentasi & Alur Kerja Model Skripsi LightGBM V5.2 (65 Fitur Balanced)</strong><br>
+        Peneliti: Nouval Ditya Maheswara (NIM: 123230165) &bull; S1 Informatika UPN "Veteran" Yogyakarta &bull; 15 Oktober 2026<br>
+        File Dataset Excel: <code>Revisi_Section8_Contoh_Hitungan_Nyata_65F.xlsx</code> (93 Kolom, 3 Row Kasus)
+    </div>
+
+    <h2>1. Tabel Komparasi 3 Studi Kasus: Berhasil vs Gagal 75M Tetap Profit vs Loss</h2>
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 22%;">Parameter Evaluasi</th>
+                <th style="width: 26%;">Kasus 1: Berhasil & 75M Selaras</th>
+                <th style="width: 26%;">Kasus 2: Gagal 75M Tetap Profit</th>
+                <th style="width: 26%;">Kasus 3: Salah & 75M Tidak Searah</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Identitas Tiket MT5</strong></td>
+                <td><strong>Trade #32</strong> (<code>#2694356172</code>)</td>
+                <td><strong>Trade #37</strong> (<code>#2694963697</code>)</td>
+                <td><strong>Trade #35</strong> (<code>#2694740843</code>)</td>
+            </tr>
+            <tr>
+                <td><strong>Waktu Sinyal Lilin (WIB)</strong></td>
+                <td>15 Okt 2026, <strong>20:15:00 WIB</strong></td>
+                <td>15 Okt 2026, <strong>21:30:01 WIB</strong></td>
+                <td>15 Okt 2026, <strong>21:00:00 WIB</strong></td>
+            </tr>
+            <tr>
+                <td><strong>Harga Candle Acuan ($t$)</strong></td>
+                <td>O: 4151.95 | H: 4157.80<br>L: 4144.38 | <strong>C: 4157.47</strong></td>
+                <td>O: 4148.68 | H: 4161.94<br>L: 4144.86 | <strong>C: 4156.80</strong></td>
+                <td>O: 4157.61 | H: 4161.06<br>L: 4152.09 | <strong>C: 4154.74</strong></td>
+            </tr>
+            <tr>
+                <td><strong>Harga Entry Riil MT5</strong></td>
+                <td><strong>$4,158.092</strong> (BUY 0.01 lot)</td>
+                <td><strong>$4,157.388</strong> (BUY 0.01 lot)</td>
+                <td><strong>$4,155.448</strong> (BUY 0.01 lot)</td>
+            </tr>
+            <tr>
+                <td><strong>SL & TP Awal (Layer C)</strong></td>
+                <td>SL: $4,151.590 | TP: $4,166.590</td>
+                <td>SL: $4,150.890 | TP: $4,165.890</td>
+                <td>SL: $4,149.010 | TP: $4,166.510</td>
+            </tr>
+            <tr>
+                <td><strong>Skor Logit Mentah $F(X_t)$</strong></td>
+                <td><strong>$+0.5928$</strong> (400 Pohon)</td>
+                <td><strong>$+0.4263$</strong> (400 Pohon)</td>
+                <td><strong>$+0.6367$</strong> (400 Pohon)</td>
+            </tr>
+            <tr>
+                <td><strong>Probabilitas Model Sigmoid</strong></td>
+                <td>$$P(\text{BUY}) = 64.40\%$$</td>
+                <td>$$P(\text{BUY}) = 60.50\%$$</td>
+                <td>$$P(\text{BUY}) = 65.40\%$$</td>
+            </tr>
+            <tr>
+                <td><strong>Keputusan Layer B Gate</strong></td>
+                <td>Conf: <strong>64.4%</strong> (&ge; 60% <span class="badge-win">LOLOS</span>)</td>
+                <td>Conf: <strong>60.5%</strong> (&ge; 60% <span class="badge-win">LOLOS</span>)</td>
+                <td>Conf: <strong>65.4%</strong> (&ge; 65% <span class="badge-win">SNIPER</span>)</td>
+            </tr>
+            <tr>
+                <td><strong>Harga Exit & Waktu</strong></td>
+                <td><strong>$4,166.590</strong> (20:17:20 WIB / 2m)</td>
+                <td><strong>$4,161.890</strong> (21:42:55 WIB / 12m)</td>
+                <td><strong>$4,149.010</strong> (21:10:15 WIB / 10m)</td>
+            </tr>
+            <tr>
+                <td><strong>Keuntungan/Rugi ($ USD)</strong></td>
+                <td><strong>+$8.50 USD</strong> <span class="badge-win">WIN</span></td>
+                <td><strong>+$4.50 USD</strong> <span class="badge-win">WIN</span></td>
+                <td><strong>-$6.44 USD</strong> <span class="badge-fail">LOSS</span></td>
+            </tr>
+            <tr>
+                <td><strong>Mekanisme Exit Layer C</strong></td>
+                <td>Hit Take Profit (TP 1:1.31)</td>
+                <td>Hit Tier 3 Lock (+ $4.50)</td>
+                <td>Hit Stop Loss (Cut-Loss)</td>
+            </tr>
+            <tr>
+                <td><strong>Harga Lilin Menit ke-75</strong></td>
+                <td><strong>$4,165.970</strong> ($>\text{Entry}$)</td>
+                <td><strong>$4,156.810</strong> ($<\text{Entry}$)</td>
+                <td><strong>$4,149.000</strong> ($\ll\text{Entry}$)</td>
+            </tr>
+            <tr>
+                <td><strong>Validasi Keselarasan 75M</strong></td>
+                <td><span class="badge-win">BERHASIL (SELARAS)</span></td>
+                <td><span class="badge-fail">GAGAL (TIDAK SELARAS)</span></td>
+                <td><span class="badge-fail">GAGAL (TIDAK SEARAH)</span></td>
+            </tr>
+            <tr>
+                <td><strong>Evaluasi Sistem</strong></td>
+                <td>Presisi penuh model & market</td>
+                <td>Penyelamatan laba puncak</td>
+                <td>Disiplin batas rugi (Anti-MC)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>2. Tiga Studi Kasus Rinci (Siap Salin ke Seksi 8 Dokumen Panduan)</h2>
+    
+    <div class="card card-green">
+        <h3 style="margin-top:0; color:#065f46;">KASUS 1: PREDIKSI MODEL BERHASIL & HORIZON 75 MENIT SELARAS (TRADE #32)</h3>
+        <p><strong>Simulasi Numerik: Penutupan Lilin XAUUSD M15 pada Harga $4,157.47 (Waktu 20:15 WIB)</strong></p>
+        <ol>
+            <li><strong>Kondisi Pasar:</strong> Emas rejection di support dengan ekor bawah panjang ($x_2 = 0.5643$), body ratio padat ($x_1 = 0.4113$), Bullish Order Block aktif ($x_{14} = 1.0$), Zone B Prox ($x_{34} = 1.0$), dan tren makro H1 & H4 Bullish di atas EMA 50 ($x_{57} = 1.0, x_{60} = 1.0$).</li>
+            <li><strong>Akumulasi 400 Pohon & Sigmoid:</strong> $F(X_t) = +0.5928 \rightarrow P(\text{BUY}) = 64.40\%, \ P(\text{SELL}) = 35.60\%$. Confidence 64.40% &ge; 60.0% (LOLOS Layer B).</li>
+            <li><strong>Eksekusi & Hasil:</strong> BUY 0.01 lot di $4,158.092. Dalam 2 menit, menyentuh TP di $4,166.590 (<strong>+$8.50 USD WIN</strong>). Pada menit ke-75, harga di $4,165.970 (> Entry). Prediksi <strong>BERHASIL dan SELARAS 100%</strong>.</li>
+        </ol>
+    </div>
+
+    <div class="card card-amber">
+        <h3 style="margin-top:0; color:#92400e;">KASUS 2: PREDIKSI GAGAL 75 MENIT, TETAPI TETAP PROFIT BERKAT PROTEKSI LAYER C (TRADE #37)</h3>
+        <p><strong>Simulasi Numerik: Penutupan Lilin XAUUSD M15 pada Harga $4,156.80 (Waktu 21:30 WIB)</strong></p>
+        <ol>
+            <li><strong>Kondisi Pasar:</strong> Pola rebound bullish ($x_1 = 0.4753, x_{14} = 1.0$), namun terdapat ekor atas 30.1% ($x_3 = 0.3011$) yang menandakan resistensi tersembunyi.</li>
+            <li><strong>Akumulasi 400 Pohon & Sigmoid:</strong> $F(X_t) = +0.4263 \rightarrow P(\text{BUY}) = 60.50\%, \ P(\text{SELL}) = 39.50\%$. Confidence 60.50% &ge; 60.0% (LOLOS tipis Layer B).</li>
+            <li><strong>Eksekusi & Penyelamatan Modal:</strong> BUY 0.01 lot di $4,157.388. Menit ke-5 s/d 10 harga naik ke $4,164.915, memicu Tier 3 Trailing Lock mengunci SL di $4,161.890. Menit ke-12 pasar anjlok tajam, posisi tertutup di $4,161.890 dengan <strong>PROFIT BERSIH: +$4.50 USD</strong>.</li>
+            <li><strong>Evaluasi 75M:</strong> Menit ke-75 harga anjlok di $4,156.810 (< Entry). Prediksi 75M GAGAL, tetapi modal tetap untung +$4.50 USD berkat Layer C.</li>
+        </ol>
+    </div>
+
+    <div class="card card-red">
+        <h3 style="margin-top:0; color:#991b1b;">KASUS 3: MODEL SALAH & TIDAK SEARAH, DISIPLIN STOP LOSS LAYER C BEKERJA (TRADE #35)</h3>
+        <p><strong>Simulasi Numerik: Penutupan Lilin XAUUSD M15 pada Harga $4,154.74 (Waktu 21:00 WIB)</strong></p>
+        <ol>
+            <li><strong>Kondisi Pasar:</strong> Emas mencatat candle body ratio 32% ($x_1 = 0.3202$) dengan momentum tren makro masih tercatat Bullish ($x_{57} = 1.0, x_{60} = 1.0$). Namun, lilin memiliki ekor atas 38.4% ($x_3 = 0.3843$) yang menandakan aksi jual institusi.</li>
+            <li><strong>Akumulasi 400 Pohon & Sigmoid:</strong> $F(X_t) = +0.6367 \rightarrow P(\text{BUY}) = 65.40\%, \ P(\text{SELL}) = 34.60\%$. Model memicu sinyal kategori <strong>AI Sniper Buy</strong> (Confidence 65.40% &ge; 65.0%).</li>
+            <li><strong>Eksekusi & Dinamika Pembalikan (Cut-Loss):</strong> BUY 0.01 lot di $4,155.448 dengan SL $4,149.010 (-$6.50). Beberapa saat kemudian terjadi pembalikan arah tajam (*flash drop*). Pada menit ke-10, harga menabrak Stop Loss di $4,149.010. Posisi otomatis di-cut-loss dengan <strong>REALISASI LOSS: -$6.44 USD</strong>.</li>
+            <li><strong>Evaluasi 75M & Signifikansi Ilmiah:</strong> Pada menit ke-75 harga tertekan di $4,149.000 ($\ll$ Entry). Prediksi model terbukti <strong>SALAH dan TIDAK SEARAH</strong>.<br>
+            <em>Signifikansi bagi Penguji: Kasus ini membuktikan kejujuran ilmiah model probabilistik sekaligus menunjukkan kehandalan Layer C dalam membatasi kerugian tepat di -$6.44 USD dan melindungi modal akun dari kehancuran fatal (anti-margin call).</em></li>
+        </ol>
+    </div>
+
+    <h2>3. Skrip Presentasi Lisan untuk Dosen Penguji</h2>
+    <div class="quote-box">
+        "Bapak/Ibu Penguji, Seksi 8 ini memperlihatkan transparansi ilmiah tertinggi. Kami tidak hanya memilih kasus yang menang, melainkan menyajikan 3 kemungkinan hasil secara lengkap:<br>
+        1. <strong>Kasus 1:</strong> AI memprediksi tepat, horizon 75 menit selaras, dan Take Profit +$8.50 USD tercapai dalam 2 menit.<br>
+        2. <strong>Kasus 2:</strong> AI memprediksi BUY, arah 75 menit meleset, tetapi <strong>Layer C (Tier 3 Trailing Lock)</strong> mengunci keuntungan di tengah jalan sehingga kita tetap membukukan profit <strong>+$4.50 USD</strong>.<br>
+        3. <strong>Kasus 3:</strong> AI memicu Sniper BUY, namun pasar mengalami flash drop. Di menit ke-75 harga anjlok drastis (prediksi salah & tidak searah). Namun <strong>Layer C (Fixed Stop Loss)</strong> secara disiplin memotong kerugian di <strong>-$6.44 USD</strong>, mencegah portofolio mengalami kerugian besar.<br><br>
+        Kombinasi inilah yang menjamin sistem skripsi memiliki <em>positive expectancy</em>: membiarkan keuntungan bertumbuh hingga $8.50–$11.00, mengunci laba saat ada tanda bahaya, dan memangkas kerugian secara ketat di kisaran $6.50."
+    </div>
+</div>
+
+</body>
+</html>

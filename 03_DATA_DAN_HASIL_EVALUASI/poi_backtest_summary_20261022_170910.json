@@ -1,0 +1,58 @@
+{
+  "timestamp": "20261022_170910",
+  "oos_candles": 5000,
+  "oos_period": "2026-08-06 23:45:00 to 2026-10-22 10:00:00",
+  "results": {
+    "A": {
+      "label": "A: Baseline 65F (TP/SL $6.50)",
+      "total_trades": 544,
+      "wins": 280,
+      "losses": 264,
+      "beps": 0,
+      "wr_murni": 51.5,
+      "wr_efektif": 51.5,
+      "net_pnl": -85.5,
+      "final_balance": 414.5,
+      "roc_pct": -17.1,
+      "profit_factor": 0.95,
+      "max_dd_usd": 162.88,
+      "avg_win": 5.96,
+      "avg_loss": -6.65,
+      "expectancy": -0.16
+    },
+    "B": {
+      "label": "B: POI Strict + Dynamic TP/SL + Anti-Revenge",
+      "total_trades": 78,
+      "wins": 26,
+      "losses": 52,
+      "beps": 0,
+      "wr_murni": 33.3,
+      "wr_efektif": 33.3,
+      "net_pnl": -111.55,
+      "final_balance": 388.45,
+      "roc_pct": -22.3,
+      "profit_factor": 0.73,
+      "max_dd_usd": 128.82,
+      "avg_win": 11.75,
+      "avg_loss": -8.02,
+      "expectancy": -1.43
+    },
+    "C": {
+      "label": "C: POI Relaxed + Dynamic TP/SL + Anti-Revenge",
+      "total_trades": 188,
+      "wins": 77,
+      "losses": 111,
+      "beps": 0,
+      "wr_murni": 41.0,
+      "wr_efektif": 41.0,
+      "net_pnl": -99.49,
+      "final_balance": 400.51,
+      "roc_pct": -19.9,
+      "profit_factor": 0.89,
+      "max_dd_usd": 204.45,
+      "avg_win": 10.65,
+      "avg_loss": -8.29,
+      "expectancy": -0.53
+    }
+  }
+}

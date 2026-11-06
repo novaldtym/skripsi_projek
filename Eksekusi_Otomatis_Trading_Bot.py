@@ -1,12 +1,12 @@
 """
 =============================================================================
-ROBOT TRADING KANONIKAL M15 — 57 FITUR & AI ADAPTIVE SNIPER (v5.0 UNIFIED)
+ROBOT TRADING KANONIKAL M15 - 65 FITUR & AI ADAPTIVE SNIPER (v5.2 UNIFIED)
 =============================================================================
-Single Model Utama Penelitian Skripsi S1 Informatika UPN "Veteran" Yogyakarta:
+Single Model Utama Penelitian Skripsi S1 Informatika UPN Veteran Yogyakarta:
 - Peneliti: Nouval Ditya Maheswara (NIM: 123230165)
-- Algoritma: LightGBM Tuned (57 Fitur Kausal: Spasial SMC + MTF H1/H4 + DXY + Volatilitas)
+- Algoritma: LightGBM Tuned (65 Fitur Kausal: Spasial SMC + MTF H1/H4 + DXY + Volatilitas)
 - Horizon Prediksi: 75 Menit (5 Candle M15 / T+5)
-- Arsitektur: Full AI End-to-End Decision (Bebas Heuristic Trap "Tertahan Mid-Zone")
+- Arsitektur: Full AI End-to-End Decision
 - Seleksi Sinyal: Selective Prediction (>= 60% Normal Entry, >= 65% Sniper High-Precision)
 - Eksekusi: Lot 0.01 Standard, SL Ketat -$6.50, TP Adaptif +$8.50 s/d +$11.00
 - Manajemen Exit: Multi-Tier Trailing Lock, BEP Impas (+ $0.20), & 75-Min Horizon Close
@@ -25,7 +25,16 @@ import numpy as np
 from datetime import datetime, timedelta
 import MetaTrader5 as mt5
 import warnings
+import traceback
 warnings.filterwarnings('ignore')
+
+# Reconfigure stdout/stderr for Windows CMD safety (CP1252 / CP437)
+if hasattr(sys.stdout, 'reconfigure'):
+    try: sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    except Exception: pass
+if hasattr(sys.stderr, 'reconfigure'):
+    try: sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+    except Exception: pass
 
 # Auto-Logger forward testing Excel
 from Auto_Logger_Forward_Testing import sync_mt5_trades_to_excel
@@ -55,22 +64,15 @@ class _SafeStream:
     def flush(self): pass
 
 if sys.stdout is None: sys.stdout = _SafeStream()
-elif hasattr(sys.stdout, 'reconfigure'):
-    try: sys.stdout.reconfigure(encoding='utf-8', errors='replace')
-    except Exception: pass
-
 if sys.stderr is None: sys.stderr = _SafeStream()
-elif hasattr(sys.stderr, 'reconfigure'):
-    try: sys.stderr.reconfigure(encoding='utf-8', errors='replace')
-    except Exception: pass
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TELEMETRY_M15_PATH = os.path.join(BASE_DIR, "telemetry_m15.json")
 TELEMETRY_PRO_PATH = os.path.join(BASE_DIR, "telemetry_m15_pro.json")
 EXCEL_M15_PATH     = os.path.join(BASE_DIR, "Laporan_Forward_Testing_Model_Terbaru_SMC.xlsx")
 
-MODEL_PATH_PRIMARY  = os.path.join(BASE_DIR, "model_m15_zone_integrated_50.pkl")
-MODEL_PATH_FALLBACK = os.path.join(BASE_DIR, "model_lightgbm_xauusd.pkl")
+MODEL_PATH_PRIMARY  = os.path.join(BASE_DIR, "model_m15_skripsi_65f_real_macro_v19.npz")
+MODEL_PATH_FALLBACK = os.path.join(BASE_DIR, "model_m15_skripsi_65f_real_macro.pkl")
 
 # Terminal MT5 Exness Utama (Akun 463897979 / Exness-MT5Trial17)
 MT5_EXNESS = r"C:\Program Files\MetaTrader 5 EXNESS\terminal64.exe"
@@ -87,10 +89,11 @@ SL_POINTS_FIXED   = 65.0   # Stop Loss Ketat $6.50
 TP_NORMAL_POINTS  = 85.0   # Take Profit Normal $8.50 (RRR 1:1.31)
 TP_SNIPER_POINTS  = 110.0  # Take Profit Sniper $11.00 (RRR 1:1.69)
 
-CONF_ENTRY_MIN    = 60.0   # Threshold Selective Entry (60%)
-CONF_SNIPER_MIN   = 65.0   # Threshold Sniper High-Precision (65%)
+CONF_ENTRY_MIN    = 60.0   # Ambang Selektif Skripsi 60.0%
+CONF_SNIPER_MIN   = 65.0   # Ambang Sniper High-Precision 65.0%
 
 # Parameter Trailing & BEP (Hasil Analisis Kausal Counterfactual)
+ENABLE_STEPPED_LOCK = False # False agar posisi bernapas sampai TP/SL murni
 TIER1_TRIGGER_USD = 2.50   # Floating +$2.50 (+25 pips) -> Kunci BEP +$0.20
 TIER1_LOCK_USD    = 0.20
 TIER2_TRIGGER_USD = 4.50   # Floating +$4.50 (+45 pips) -> Kunci minimal +$2.00
@@ -107,50 +110,163 @@ AI_CUTLOSS_REV_PROB      = 65.0
 
 peak_profits = {}
 
-FEATURES_65 = [
-    # 1-3. Geometri Lilin
-    'Body_Ratio', 'Lower_Wick_Ratio', 'Upper_Wick_Ratio', 
-    # 4-5. SMC Imbalance
-    'FVG_Bull', 'FVG_Bear', 
-    # 6-7. Struktur SNR
-    'Dist_Support', 'Dist_Resistance',
-    # 8-11. Struktur Tren
-    'BOS_Bull', 'BOS_Bear', 'CHoCH_Bull', 'CHoCH_Bear',
-    # 12-13. Likuiditas Sweep
-    'Liquidity_Sweep_High', 'Liquidity_Sweep_Low', 
-    # 14-15. Order Block Kausal t-2
-    'Order_Block_Bull', 'Order_Block_Bear',
-    # 16-19. Fibonacci Retracement
-    'Fibo_Pos_100', 'Fibo_Dist_382', 'Fibo_Dist_500', 'Fibo_Dist_618',
-    # 20-22. Osilator & Volatilitas
-    'RSI_14', 'BB_Bandwidth', 'BB_Pos',
-    # 23-25. Return Historis
-    'XAU_Return_1', 'XAU_Return_3', 'XAU_Return_5',
-    # 26-29. Intermarket DXY Baseline
-    'DXY_Return_1', 'DXY_Return_3', 'DXY_Trend', 'XAU_DXY_Ratio_Return',
-    # 30-32. Kalender Makro
-    'Is_NFP_Week', 'Is_CPI_Day', 'Is_FOMC_Week',
-    # 33-38. MTF H1 & H4
-    'Trend_H1_Bull', 'Trend_H1_Strong', 'H1_Dist_EMA50',
-    'Trend_H4_Bull', 'Trend_H4_Strong', 'H4_Dist_EMA50',
-    # 39-44. Dinamika Lilin & Indikator
-    'Consecutive_Bull', 'Consecutive_Bear',
-    'ATR_14', 'ADX_14', 'Volume_Ratio', 'Swing_High_20',
-    # 45-50. Integrasi Zona Spasial
-    'Zone_A_Bounce_Bull', 'Zone_A_Bounce_Bear',
-    'Zone_B_Prox_Bull', 'Zone_B_Prox_Bear',
-    'Zone_Clearance_Safe_Bull', 'Zone_Clearance_Safe_Bear',
-    # 51-56. EMA 9/26 M15 Ribbon
-    'EMA_9_Cross_26_Bull', 'Dist_EMA9_M15', 'Dist_EMA26_M15', 'Spread_EMA_9_26',
-    'Pullback_EMA_Bull', 'Pullback_EMA_Bear',
-    # 57-65. DXY Price Action & SMT POI
-    'DXY_Dist_Resistance', 'DXY_Dist_Support',
-    'DXY_At_Supply_POI', 'DXY_At_Demand_POI',
-    'DXY_RSI_14', 'DXY_BOS_Bull', 'DXY_BOS_Bear',
-    'SMT_Divergence_Bull', 'SMT_Divergence_Bear'
-]
-FEATURES_50 = FEATURES_65
-FEATURES_57 = FEATURES_65
+class NativeNumpyLGBMModel:
+    """Zero C++ DLL, Zero AVX, Zero Crash on AMD/Old CPUs Pure NumPy Engine"""
+    def __init__(self, npz_path):
+        data = np.load(npz_path)
+        self.split_feat = data['split_feat']
+        self.threshold = data['threshold']
+        self.left = data['left']
+        self.right = data['right']
+        self.leaf = data['leaf']
+        self.tree_starts = data['tree_starts']
+        self.num_trees = len(self.tree_starts) - 1
+        self.num_classes = int(data['num_classes'])
+        self.n_features_in_ = int(data['num_features'])
+
+    def predict_proba(self, X):
+        if hasattr(X, 'values'):
+            X = X.values
+        X = np.asarray(X, dtype=np.float32)
+        if len(X.shape) == 1:
+            X = X.reshape(1, -1)
+        
+        n_samples = X.shape[0]
+        results = np.zeros((n_samples, self.num_classes), dtype=np.float32)
+        
+        split_feat = self.split_feat
+        threshold = self.threshold
+        left = self.left
+        right = self.right
+        leaf = self.leaf
+        tree_starts = self.tree_starts
+        num_classes = self.num_classes
+        num_trees = self.num_trees
+        
+        for s in range(n_samples):
+            row = X[s]
+            raw = np.zeros(num_classes, dtype=np.float32)
+            for t in range(num_trees):
+                c = t % num_classes
+                base = tree_starts[t]
+                curr = 0
+                while split_feat[base + curr] != -1:
+                    val = row[split_feat[base + curr]]
+                    if np.isnan(val) or val <= threshold[base + curr]:
+                        curr = left[base + curr]
+                    else:
+                        curr = right[base + curr]
+                raw[c] += leaf[base + curr]
+            
+            # Softmax
+            raw -= np.max(raw)
+            exp_r = np.exp(raw)
+            results[s] = exp_r / np.sum(exp_r)
+            
+        return results
+
+    def predict(self, X):
+        return self.predict_proba(X)
+
+    def set_params(self, **kwargs):
+        pass
+
+def load_universal_lgbm_model(path):
+    # 1. Paling Prioritas: Pure NumPy .npz (Zero C++ DLL, 100% Anti-Crash di Semua CPU)
+    npz_path = os.path.splitext(path)[0] + ".npz"
+    if os.path.exists(npz_path):
+        try:
+            return NativeNumpyLGBMModel(npz_path), npz_path
+        except Exception:
+            pass
+    if path.endswith(".npz") and os.path.exists(path):
+        try:
+            return NativeNumpyLGBMModel(path), path
+        except Exception:
+            pass
+    # 2. Universal Text .txt
+    txt_path = os.path.splitext(path)[0] + ".txt"
+    if os.path.exists(txt_path):
+        try:
+            import lightgbm as lgb
+            b = lgb.Booster(model_file=txt_path)
+            return b, txt_path
+        except Exception:
+            pass
+    # 3. Fallback Pickle .pkl
+    if os.path.exists(path):
+        try:
+            import joblib
+            m = joblib.load(path)
+            try: m.set_params(n_jobs=1)
+            except Exception: pass
+            return m, path
+        except Exception:
+            pass
+    return None, None
+
+def get_active_skripsi_config():
+    """Membaca konfigurasi model Skripsi aktif secara dinamis dari active_model_state.json (Hot-Reloadable)."""
+    state_file = os.path.join(BASE_DIR, "active_model_state.json")
+    default_cfg = {
+        "model_id": "SKRIPSI-65F-V19",
+        "model_name": "Model Skripsi 65F Boundary-Aware (Ref 19 - Ceiling Exhaustion & Support Reversal)",
+        "model_path": os.path.join(BASE_DIR, "model_m15_skripsi_65f_real_macro_v19.npz"),
+        "excel_path": os.path.join(BASE_DIR, "Laporan_Forward_Testing_Skripsi_65F_V19.xlsx"),
+        "sheet_title": "Trade_History_Skripsi",
+        "summary_sheet_title": "Ringkasan_Statistik_Skripsi",
+        "start_date": datetime(2026, 11, 4, 23, 45, 0),
+        "threshold_entry": 60.0,
+        "is_off": False
+    }
+    if not os.path.exists(state_file):
+        return default_cfg
+    try:
+        with open(state_file, "r", encoding="utf-8") as f:
+            s = json.load(f)
+        active_id = s.get("active_skripsi_model_id", "SKRIPSI-65F-V19")
+        if active_id in ["OFF", "NONE"]:
+            default_cfg["is_off"] = True
+            default_cfg["model_id"] = "OFF"
+            return default_cfg
+        elif active_id == "SKRIPSI-65F-V19":
+            default_cfg["model_id"] = "SKRIPSI-65F-V19"
+            default_cfg["model_name"] = "Model Skripsi 65F Boundary-Aware (Ref 19 - Ceiling Exhaustion & Support Reversal)"
+            default_cfg["model_path"] = os.path.join(BASE_DIR, "model_m15_skripsi_65f_real_macro_v19.npz")
+            default_cfg["excel_path"] = os.path.join(BASE_DIR, "Laporan_Forward_Testing_Skripsi_65F_V19.xlsx")
+            default_cfg["start_date"] = datetime(2026, 11, 4, 23, 45, 0)
+            default_cfg["threshold_entry"] = 60.0
+        elif active_id == "SKRIPSI-65F-REALMACRO":
+            default_cfg["model_id"] = "SKRIPSI-65F-REALMACRO"
+            default_cfg["model_name"] = "Model Skripsi 65F Makro Riil Kausal (Ref 14 - Backbone Resmi S1)"
+            default_cfg["model_path"] = os.path.join(BASE_DIR, "model_m15_skripsi_65f_real_macro.pkl")
+            default_cfg["excel_path"] = os.path.join(BASE_DIR, "Laporan_Forward_Testing_Skripsi_65F_RealMacro.xlsx")
+            default_cfg["start_date"] = datetime(2026, 11, 4, 18, 0, 0)
+        return default_cfg
+    except Exception:
+        return default_cfg
+
+def get_skripsi_sync_params():
+    cfg = get_active_skripsi_config()
+    return {
+        "excel_path": cfg["excel_path"],
+        "model_label": cfg["model_name"],
+        "sheet_title": cfg["sheet_title"],
+        "summary_sheet_title": cfg["summary_sheet_title"],
+        "start_date": cfg["start_date"]
+    }
+
+import real_macro_pipeline as rmp
+from canonical_65_pipeline import CANONICAL_65, extract_canonical_65_features
+
+# 65 FITUR RESMI MODEL BARU IN-MODEL INTELLIGENCE (LENGKAP DENGAN DXY, H1, H4, SESI, & VOLATILITAS)
+FEATURES_65 = CANONICAL_65
+FEATURES_50 = CANONICAL_65
+FEATURES_57 = CANONICAL_65
+
+# Jam Sesi Toksik & Moderat (Berdasarkan Audit Likuiditas Pasar Nyata)
+TOXIC_HOURS = [6, 9, 10, 13, 16, 19, 20, 21, 22]
+MODERATE_HOURS = [8, 14, 17, 18]
 
 def log_m15(msg):
     ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -181,7 +297,7 @@ def connect_mt5():
 
     acc = mt5.account_info()
     if acc:
-        log_m15(f"🟢 TERHUBUNG MT5! Akun: {acc.login} | Server: {acc.server} | Saldo: ${acc.balance:.2f} {acc.currency}")
+        log_m15(f"[BUY] TERHUBUNG MT5! Akun: {acc.login} | Server: {acc.server} | Saldo: ${acc.balance:.2f} {acc.currency}")
     
     ti = mt5.terminal_info()
     if ti and not ti.trade_allowed:
@@ -195,206 +311,31 @@ def connect_mt5():
     mt5.symbol_select(SYMBOL, True)
     return True
 
-def extract_50_features(df_m15, df_h1, df_h4, df_dxy):
-    """Menghitung 50 Fitur Matematika Spasial & Kausal Bebas Leakage + Integrasi Zona"""
-    df = df_m15.copy()
-    range_m15 = (df['high'] - df['low']) + 1e-6
-    df['Body_Ratio']       = (df['close'] - df['open']).abs() / range_m15
-    df['Lower_Wick_Ratio'] = (df[['open', 'close']].min(axis=1) - df['low']) / range_m15
-    df['Upper_Wick_Ratio'] = (df['high'] - df[['open', 'close']].max(axis=1)) / range_m15
+def extract_65_features(df_m15, df_h1=None, df_h4=None, df_dxy=None, df_d1=None):
+    """Menghitung 65 Fitur Resmi In-Model Intelligence (Bebas Leakage & Sinkron Pelatihan)"""
+    return extract_canonical_65_features(df_m15, df_h1, df_h4, df_dxy, df_d1)
 
-    df['FVG_Bull'] = (df['low'] > df['high'].shift(2)).astype(int)
-    df['FVG_Bear'] = (df['high'] < df['low'].shift(2)).astype(int)
+extract_50_features = extract_65_features
+extract_57_features = extract_65_features
 
-    df['Swing_High_20'] = df['high'].shift(1).rolling(20).max()
-    df['Swing_Low_20']  = df['low'].shift(1).rolling(20).min()
-    df['Dist_Support']    = (df['close'] - df['Swing_Low_20']) / df['close']
-    df['Dist_Resistance'] = (df['Swing_High_20'] - df['close']) / df['close']
-
-    df['BOS_Bull']  = (df['close'] > df['Swing_High_20']).astype(int)
-    df['BOS_Bear']  = (df['close'] < df['Swing_Low_20']).astype(int)
-
-    trend_slow = df['close'].pct_change(20)
-    df['CHoCH_Bull'] = ((df['close'] > df['Swing_High_20']) & (trend_slow < 0)).astype(int)
-    df['CHoCH_Bear'] = ((df['close'] < df['Swing_Low_20']) & (trend_slow > 0)).astype(int)
-
-    df['Liquidity_Sweep_High'] = ((df['high'] > df['Swing_High_20']) & (df['close'] < df['Swing_High_20'])).astype(int)
-    df['Liquidity_Sweep_Low']  = ((df['low'] < df['Swing_Low_20']) & (df['close'] > df['Swing_Low_20'])).astype(int)
-
-    # BEBAS LEAKAGE: Order block lookback historis shift(2)
-    is_bear_c = df['close'] < df['open']
-    is_bull_c = df['close'] > df['open']
-    body_sz = (df['close'] - df['open']).abs()
-    avg_body = body_sz.rolling(20).mean()
-    imp_up = (df['close'] > df['open']) & (body_sz > 1.5 * avg_body)
-    imp_dn = (df['close'] < df['open']) & (body_sz > 1.5 * avg_body)
-    df['Order_Block_Bull'] = (is_bear_c.shift(2).fillna(False) & imp_up.fillna(False)).astype(int)
-    df['Order_Block_Bear'] = (is_bull_c.shift(2).fillna(False) & imp_dn.fillna(False)).astype(int)
-
-    lookback_fibo = 100
-    roll_high = df['high'].rolling(lookback_fibo).max()
-    roll_low  = df['low'].rolling(lookback_fibo).min()
-    roll_range = (roll_high - roll_low) + 1e-6
-    df['Fibo_Pos_100'] = (df['close'] - roll_low) / roll_range
-    fibo_382 = roll_high - (roll_range * 0.382)
-    fibo_500 = roll_high - (roll_range * 0.500)
-    fibo_618 = roll_high - (roll_range * 0.618)
-    df['Fibo_Dist_382'] = (df['close'] - fibo_382) / df['close']
-    df['Fibo_Dist_500'] = (df['close'] - fibo_500) / df['close']
-    df['Fibo_Dist_618'] = (df['close'] - fibo_618) / df['close']
-
-    delta15 = df['close'].diff()
-    gain15 = (delta15.where(delta15 > 0, 0)).rolling(14).mean()
-    loss15 = (-delta15.where(delta15 < 0, 0)).rolling(14).mean()
-    df['RSI_14'] = 100 - (100 / (1 + (gain15 / (loss15 + 1e-6))))
-
-    sma20 = df['close'].rolling(20).mean()
-    std20 = df['close'].rolling(20).std()
-    df['BB_Bandwidth'] = (4 * std20) / (sma20 + 1e-9)
-    df['BB_Pos'] = (df['close'] - (sma20 - 2*std20)) / (4*std20 + 1e-6)
-
-    df['XAU_Return_1'] = df['close'].pct_change(1)
-    df['XAU_Return_3'] = df['close'].pct_change(3)
-    df['XAU_Return_5'] = df['close'].pct_change(5)
-
-    if df_dxy is not None and len(df_dxy) > 0:
-        dxy_close = df_dxy['close'].reindex(df.index, method='ffill').bfill()
-    else:
-        dxy_close = df['close'] * 0 + 104.0
-
-    df['DXY_Return_1'] = dxy_close.pct_change(1).fillna(0)
-    df['DXY_Return_3'] = dxy_close.pct_change(3).fillna(0)
-    df['DXY_Trend'] = (dxy_close > dxy_close.rolling(20).mean()).astype(int)
-    df['XAU_DXY_Ratio'] = df['close'] / (dxy_close + 1e-6)
-    df['XAU_DXY_Ratio_Return'] = df['XAU_DXY_Ratio'].pct_change(3).fillna(0)
-
-    day_of_month = df.index.day
-    weekday = df.index.weekday
-    df['Is_NFP_Week']  = ((day_of_month <= 7) & (weekday == 4)).astype(int)
-    df['Is_CPI_Day']   = ((day_of_month >= 10) & (day_of_month <= 15)).astype(int)
-    df['Is_FOMC_Week'] = ((day_of_month >= 15) & (day_of_month <= 22) & (weekday == 2)).astype(int)
-
-    # MTF H1 BASELINE STABIL (50, 200) - TERBUKTI CUAN +$340 DI OOS
-    if df_h1 is not None and len(df_h1) > 0:
-        ema50_h1 = df_h1['close'].ewm(span=50, adjust=False).mean()
-        ema200_h1 = df_h1['close'].ewm(span=200, adjust=False).mean()
-        h1_bull = (df_h1['close'] > ema50_h1).astype(int)
-        h1_strong = (ema50_h1 > ema200_h1).astype(int)
-        h1_dist = (df_h1['close'] - ema50_h1) / (df_h1['close'] + 1e-9)
-        df['Trend_H1_Bull']   = h1_bull.reindex(df.index, method='ffill').fillna(0)
-        df['Trend_H1_Strong'] = h1_strong.reindex(df.index, method='ffill').fillna(0)
-        df['H1_Dist_EMA50']   = h1_dist.reindex(df.index, method='ffill').fillna(0)
-    else:
-        df['Trend_H1_Bull'] = 1; df['Trend_H1_Strong'] = 1; df['H1_Dist_EMA50'] = 0.0
-
-    # MTF H4 BASELINE STABIL (50, 200)
-    if df_h4 is not None and len(df_h4) > 0:
-        ema50_h4 = df_h4['close'].ewm(span=50, adjust=False).mean()
-        ema200_h4 = df_h4['close'].ewm(span=200, adjust=False).mean()
-        h4_bull = (df_h4['close'] > ema50_h4).astype(int)
-        h4_strong = (ema50_h4 > ema200_h4).astype(int)
-        h4_dist = (df_h4['close'] - ema50_h4) / (df_h4['close'] + 1e-9)
-        df['Trend_H4_Bull']   = h4_bull.reindex(df.index, method='ffill').fillna(0)
-        df['Trend_H4_Strong'] = h4_strong.reindex(df.index, method='ffill').fillna(0)
-        df['H4_Dist_EMA50']   = h4_dist.reindex(df.index, method='ffill').fillna(0)
-    else:
-        df['Trend_H4_Bull'] = 1; df['Trend_H4_Strong'] = 1; df['H4_Dist_EMA50'] = 0.0
-
-    is_bull = (df['close'] > df['open']).astype(int)
-    is_bear = (df['close'] < df['open']).astype(int)
-    df['Consecutive_Bull'] = is_bull.groupby((is_bull != is_bull.shift()).cumsum()).cumsum()
-    df['Consecutive_Bear'] = is_bear.groupby((is_bear != is_bear.shift()).cumsum()).cumsum()
-
-    # ATR & ADX BASELINE STABIL 14
-    high_diff = df['high'].diff()
-    low_diff  = -df['low'].diff()
-    plus_dm  = np.where((high_diff > low_diff) & (high_diff > 0), high_diff, 0.0)
-    minus_dm = np.where((low_diff > high_diff) & (low_diff > 0), low_diff, 0.0)
-    tr = pd.concat([
-        df['high'] - df['low'],
-        (df['high'] - df['close'].shift()).abs(),
-        (df['low']  - df['close'].shift()).abs()
-    ], axis=1).max(axis=1)
-
-    atr14 = tr.rolling(14).mean() + 1e-6
-    df['ATR_14'] = atr14
-    plus_di  = 100 * (pd.Series(plus_dm, index=df.index).rolling(14).mean() / atr14)
-    minus_di = 100 * (pd.Series(minus_dm, index=df.index).rolling(14).mean() / atr14)
-    dx = 100 * ((plus_di - minus_di).abs() / (plus_di + minus_di + 1e-6))
-    df['ADX_14'] = dx.rolling(14).mean()
-
-    vol_col = 'tick_volume' if 'tick_volume' in df.columns else 'volume'
-    df['Volume_Ratio'] = df[vol_col] / (df[vol_col].rolling(20).mean() + 1e-6)
-
-    # 6 FITUR INTEGRASI ZONA KE DALAM AI (MENGHILANGKAN FILTER KAKU LUAR)
-    df['Zone_A_Bounce_Bull'] = ((df['Dist_Support'] <= 0.0015) & (df['Lower_Wick_Ratio'] >= 0.20)).astype(int)
-    df['Zone_A_Bounce_Bear'] = ((df['Dist_Resistance'] <= 0.0015) & (df['Upper_Wick_Ratio'] >= 0.20)).astype(int)
-    df['Zone_B_Prox_Bull']   = ((df['Dist_Support'] <= 0.0040) & (df['Lower_Wick_Ratio'] >= 0.18)).astype(int)
-    df['Zone_B_Prox_Bear']   = ((df['Dist_Resistance'] <= 0.0040) & (df['Upper_Wick_Ratio'] >= 0.18)).astype(int)
-    df['Zone_Clearance_Safe_Bull'] = (df['Dist_Resistance'] >= 0.0018).astype(int)
-    df['Zone_Clearance_Safe_Bear'] = (df['Dist_Support'] >= 0.0018).astype(int)
-
-    # 6 FITUR EMA 9/26 M15 RIBBON (v5.2)
-    ema9_m15  = df['close'].ewm(span=9, adjust=False).mean()
-    ema26_m15 = df['close'].ewm(span=26, adjust=False).mean()
-    df['EMA_9_Cross_26_Bull'] = (ema9_m15 > ema26_m15).astype(int)
-    df['Dist_EMA9_M15']  = (df['close'] - ema9_m15) / df['close']
-    df['Dist_EMA26_M15'] = (df['close'] - ema26_m15) / df['close']
-    df['Spread_EMA_9_26'] = (ema9_m15 - ema26_m15) / df['close']
-    df['Pullback_EMA_Bull'] = ((df['EMA_9_Cross_26_Bull'] == 1) & (df['low'] <= ema9_m15) & (df['close'] > ema9_m15) & (df['Lower_Wick_Ratio'] >= 0.20)).astype(int)
-    df['Pullback_EMA_Bear'] = ((df['EMA_9_Cross_26_Bull'] == 0) & (df['high'] >= ema9_m15) & (df['close'] < ema9_m15) & (df['Upper_Wick_Ratio'] >= 0.20)).astype(int)
-
-    # 9 FITUR STRUKTUR DXY PRICE ACTION & SMT POI (v5.2)
-    if df_dxy is not None and len(df_dxy) > 0:
-        dxy_sync = df_dxy.reindex(df.index, method='ffill').bfill()
-        dxy_c = dxy_sync['close']
-        dxy_h = dxy_sync['high']
-        dxy_l = dxy_sync['low']
-    else:
-        dxy_c = pd.Series(104.0, index=df.index)
-        dxy_h = pd.Series(104.0, index=df.index)
-        dxy_l = pd.Series(104.0, index=df.index)
-
-    dxy_swing_high = dxy_h.shift(1).rolling(20).max().bfill()
-    dxy_swing_low  = dxy_l.shift(1).rolling(20).min().bfill()
-    df['DXY_Dist_Resistance'] = (dxy_swing_high - dxy_c) / (dxy_c + 1e-6)
-    df['DXY_Dist_Support']    = (dxy_c - dxy_swing_low) / (dxy_c + 1e-6)
-    df['DXY_At_Supply_POI']   = (df['DXY_Dist_Resistance'] <= 0.0010).astype(int)
-    df['DXY_At_Demand_POI']   = (df['DXY_Dist_Support'] <= 0.0010).astype(int)
-
-    dxy_delta = dxy_c.diff()
-    dxy_gain  = (dxy_delta.where(dxy_delta > 0, 0)).rolling(14).mean()
-    dxy_loss  = (-dxy_delta.where(dxy_delta < 0, 0)).rolling(14).mean()
-    df['DXY_RSI_14'] = 100 - (100 / (1 + (dxy_gain / (dxy_loss + 1e-6))))
-
-    df['DXY_BOS_Bull'] = (dxy_c > dxy_swing_high).astype(int)
-    df['DXY_BOS_Bear'] = (dxy_c < dxy_swing_low).astype(int)
-
-    xau_ll = df['low'] < df['low'].shift(1).rolling(10).min()
-    dxy_fail_hh = dxy_h <= dxy_h.shift(1).rolling(10).max()
-    df['SMT_Divergence_Bull'] = (xau_ll & dxy_fail_hh).astype(int)
-
-    xau_hh = df['high'] > df['high'].shift(1).rolling(10).max()
-    dxy_fail_ll = dxy_l >= dxy_l.shift(1).rolling(10).min()
-    df['SMT_Divergence_Bear'] = (xau_hh & dxy_fail_ll).astype(int)
-
-    return df
-
-extract_57_features = extract_50_features  # Alias backward compatibility
-extract_65_features = extract_50_features
+MODEL_PATH_PRIMARY  = os.path.join(BASE_DIR, "model_m15_skripsi_65f_real_macro_v19.npz")
+MODEL_PATH_FALLBACK = os.path.join(BASE_DIR, "model_m15_skripsi_65f_real_macro_v19.pkl")
 
 def load_canonical_model():
+    cfg = get_active_skripsi_config()
+    m_path = cfg["model_path"]
+    m, loaded_path = load_universal_lgbm_model(m_path)
+    if m is not None:
+        n_f = getattr(m, 'n_features_in_', 0)
+        log_m15(f"[OK] Model Skripsi Aktif [{cfg['model_id']}] ({n_f} Fitur) Berhasil Dimuat dari: {loaded_path}")
+        return m
     for p in [MODEL_PATH_PRIMARY, MODEL_PATH_FALLBACK]:
-        if os.path.exists(p):
-            try:
-                m = joblib.load(p)
-                n_f = getattr(m, 'n_features_in_', 0)
-                if n_f in [65, 50]:
-                    log_m15(f"✅ Model Kanonikal {n_f} Fitur (v5.2 SMT POI) Berhasil Dimuat dari: {p}")
-                    return m
-            except Exception as e:
-                log_m15(f"Gagal memuat {p}: {e}")
-    log_m15("❌ ERROR: Model kanonikal (65/50 fitur) tidak ditemukan!")
+        m, loaded_path = load_universal_lgbm_model(p)
+        if m is not None:
+            n_f = getattr(m, 'n_features_in_', 0)
+            log_m15(f"[OK] Model Kanonikal {n_f} Fitur Berhasil Dimuat dari: {loaded_path}")
+            return m
+    log_m15("[ERROR] ERROR: Model kanonikal tidak ditemukan!")
     sys.exit(1)
 
 def get_best_filling_mode():
@@ -454,12 +395,14 @@ def manage_open_positions(prob_up, prob_down):
     if (len(my_positions) < _last_active_pos_count) or (now_ts - _last_auto_sync_ts >= 25):
         _last_auto_sync_ts = now_ts
         try:
+            sp = get_skripsi_sync_params()
             sync_mt5_trades_to_excel(
-                excel_path=EXCEL_M15_PATH,
+                excel_path=sp["excel_path"],
                 magic_number=MAGIC_M15,
-                model_label="LightGBM v5.2 SMC/DXY M15 (65 Fitur)",
-                sheet_title="Trade Log Pure 100 (v4.2)",
-                summary_sheet_title="Ringkasan Statistik (v4.2)",
+                model_label=sp["model_label"],
+                sheet_title=sp["sheet_title"],
+                summary_sheet_title=sp["summary_sheet_title"],
+                start_date=sp.get("start_date"),
                 silent=True
             )
         except Exception:
@@ -496,7 +439,28 @@ def manage_open_positions(prob_up, prob_down):
         cur_peak = peak_profits[pos.ticket]
         age_min = (now_ts - pos.time) / 60.0
 
-        # 1. Multi-Tier Dynamic Trailing & BEP Lock
+        # 1. Stepped Profit Lock (Opsional, Default False agar posisi bebas bernapas)
+        if ENABLE_STEPPED_LOCK and cur_peak >= 6.50:
+            target_sl = (entry_p + 2.50) if is_buy else (entry_p - 2.50)
+            should_update = False
+            if is_buy and (sl < target_sl):
+                should_update = True
+            elif not is_buy and (sl == 0 or sl > target_sl):
+                should_update = True
+            
+            if should_update:
+                req_sl = {
+                    "action": mt5.TRADE_ACTION_SLTP,
+                    "position": pos.ticket,
+                    "symbol": SYMBOL,
+                    "sl": round(target_sl, 2),
+                    "tp": pos.tp
+                }
+                res_sl = mt5.order_send(req_sl)
+                if res_sl and res_sl.retcode == mt5.TRADE_RETCODE_DONE:
+                    log_m15(f"[GUARD] [STEPPED-LOCK] Posisi #{pos.ticket} dikunci profit +$2.50 @ ${target_sl:.2f} (Peak: +${cur_peak:.2f})")
+
+        # Multi-Tier Dynamic Trailing & BEP Lock (Opsional, Default OFF)
         if ENABLE_HYBRID_SMART_EXIT:
             target_sl = None
             tier_label = ""
@@ -535,7 +499,7 @@ def manage_open_positions(prob_up, prob_down):
                     }
                     res_sl = mt5.order_send(req_sl)
                     if res_sl and res_sl.retcode == mt5.TRADE_RETCODE_DONE:
-                        log_m15(f"🛡️ [SL-LOCK] Posisi #{pos.ticket} diperbarui: {tier_label} | Floating: +${profit_usd:.2f}")
+                        log_m15(f"[GUARD] [SL-LOCK] Posisi #{pos.ticket} diperbarui: {tier_label} | Floating: +${profit_usd:.2f}")
 
         # 2. Thesis Horizon 75-Minute Auto-Close (5 Candle M15)
         if ENABLE_75M_HORIZON_CLOSE and age_min >= 74.0 and profit_usd > 0.50:
@@ -566,6 +530,28 @@ def execute_market_order(signal_type, tp_points, sl_points, reason_desc):
     price = tick.ask if is_buy else tick.bid
     order_type = mt5.ORDER_TYPE_BUY if is_buy else mt5.ORDER_TYPE_SELL
 
+    # Cek Konfigurasi Custom Trade Skripsi (Auto vs Manual Target)
+    volume_to_use = LOT_SIZE
+    cfg_file = os.path.join(BASE_DIR, "custom_trade_config.json")
+    if os.path.exists(cfg_file):
+        try:
+            with open(cfg_file, 'r', encoding='utf-8') as f:
+                c_data = json.load(f)
+            m15_cfg = c_data.get('m15', {})
+            if m15_cfg.get('enabled', False):
+                volume_to_use = float(m15_cfg.get('volume', LOT_SIZE))
+                mode = m15_cfg.get('mode', 'auto')
+                if mode == 'custom':
+                    tp_points = int(float(m15_cfg.get('tp_usd', 8.5)) * 10)
+                    sl_points = int(float(m15_cfg.get('sl_usd', 6.5)) * 10)
+                    log_m15(f"⚙️ [CUSTOM TRADE M15 AKTIF] Vol: {volume_to_use} Lot | TP: +${tp_points/10:.2f} | SL: -${sl_points/10:.2f}")
+                else:
+                    tp_points = 85
+                    sl_points = 65
+                    log_m15(f"⚡ [CUSTOM TRADE M15 AUTO] Vol: {volume_to_use} Lot | TP: +$8.50 | SL: -$6.50")
+        except Exception as e:
+            log_m15(f"⚠️ Gagal membaca custom_trade_config.json: {e}")
+
     point = 0.1  # 1 pt = $0.10
     sl_price = round(price - (sl_points * point) if is_buy else price + (sl_points * point), 2)
     tp_price = round(price + (tp_points * point) if is_buy else price - (tp_points * point), 2)
@@ -573,7 +559,7 @@ def execute_market_order(signal_type, tp_points, sl_points, reason_desc):
     request = {
         "action": mt5.TRADE_ACTION_DEAL,
         "symbol": SYMBOL,
-        "volume": LOT_SIZE,
+        "volume": volume_to_use,
         "type": order_type,
         "price": price,
         "sl": sl_price,
@@ -588,25 +574,28 @@ def execute_market_order(signal_type, tp_points, sl_points, reason_desc):
     log_m15(f"🚀 MENGIRIM ORDER {signal_type} @ ${price:.2f} | SL: ${sl_price:.2f} (-${sl_points/10:.2f}) | TP: ${tp_price:.2f} (+${tp_points/10:.2f}) | {reason_desc}")
     result = mt5.order_send(request)
     if result and result.retcode == mt5.TRADE_RETCODE_DONE:
-        log_m15(f"✅ ORDER {signal_type} BERHASIL DIEKSEKUSI! Ticket: #{result.order}")
+        log_m15(f"[OK] ORDER {signal_type} BERHASIL DIEKSEKUSI! Ticket: #{result.order}")
         # Sinkronkan rekap excel tanpa menghapus hasil sebelumnya
         try:
+            sp = get_skripsi_sync_params()
             sync_mt5_trades_to_excel(
-                excel_path=EXCEL_M15_PATH,
+                excel_path=sp["excel_path"],
                 magic_number=MAGIC_M15,
-                model_label="LightGBM v5.2 SMC/DXY M15 (65 Fitur)",
-                sheet_title="Trade Log Pure 100 (v4.2)",
-                summary_sheet_title="Ringkasan Statistik (v4.2)"
+                model_label=sp["model_label"],
+                sheet_title=sp["sheet_title"],
+                summary_sheet_title=sp["summary_sheet_title"],
+                start_date=sp.get("start_date")
             )
         except Exception as sync_e:
             log_m15(f"Gagal sinkronisasi Excel: {sync_e}")
         return True
     else:
         err = result.comment if result else mt5.last_error()
-        log_m15(f"❌ ORDER GAGAL: {err}")
+        log_m15(f"[ERROR] ORDER GAGAL: {err}")
         if (result and getattr(result, 'retcode', 0) == 10027) or ("AutoTrading disabled" in str(err)):
             log_m15("⚠️ PENYEBAB: Tombol 'Algo Trading' di toolbar MetaTrader 5 sedang NONAKTIF (merah)! Tekan 'Algo Trading' (Ctrl+E) di MT5 agar diizinkan open posisi.")
         return False
+
 
 def run_unified_loop():
     if not acquire_single_instance_lock():
@@ -625,9 +614,42 @@ def run_unified_loop():
 
     model = load_canonical_model()
     last_eval_time = None
+    _last_hot_check_ts = 0
+    current_skripsi_id = get_active_skripsi_config()["model_id"]
 
     while True:
         try:
+            # Hot-Reload Checker untuk Skripsi Engine
+            now_check_ts = time.time()
+            if now_check_ts - _last_hot_check_ts >= 2:
+                _last_hot_check_ts = now_check_ts
+                state_file = os.path.join(BASE_DIR, "active_model_state.json")
+                if os.path.exists(state_file):
+                    try:
+                        with open(state_file, "r", encoding="utf-8") as f:
+                            s = json.load(f)
+                        new_cfg = get_active_skripsi_config()
+                        new_sk_id = new_cfg["model_id"]
+                        if new_sk_id != current_skripsi_id:
+                            log_m15(f"🔄 [SKRIPSI HOT-RELOAD] Beralih dari {current_skripsi_id} ke {new_sk_id} ({new_cfg['model_name']})!")
+                            current_skripsi_id = new_sk_id
+                            if new_cfg.get("is_off", False):
+                                log_m15("⏸️ [MESIN SKRIPSI DINONAKTIFKAN (OFF)] Bot dalam kondisi standby & tidak mengeksekusi order.")
+                            else:
+                                if os.path.exists(new_cfg["model_path"]):
+                                    try:
+                                        new_m, _ = load_universal_lgbm_model(new_cfg["model_path"])
+                                        if new_m is not None: model = new_m
+                                        log_m15(f"[OK] [SKRIPSI MODEL RELOADED] Berhasil memuat bobot model baru: {new_cfg['model_path']}")
+                                    except Exception as reload_e:
+                                        log_m15(f"⚠️ Gagal hot-reload bobot model: {reload_e}")
+                    except Exception:
+                        pass
+
+            if current_skripsi_id in ["OFF", "NONE"]:
+                time.sleep(2)
+                continue
+
             if mt5.terminal_info() is None:
                 log_m15("Koneksi MT5 terputus, mencoba menyambungkan kembali...")
                 connect_mt5()
@@ -643,16 +665,24 @@ def run_unified_loop():
             current_bar_time = last_bar['time']
             cur_price = last_bar['close']
 
+            # STARTUP GUARD: Pastikan bot tidak langsung mengeksekusi order di tengah lilin yang sedang berjalan saat baru dinyalakan
+            if last_eval_time is None:
+                last_eval_time = current_bar_time
+                log_m15(f"[GUARD] [STARTUP GUARD] Sinkronisasi bar M15 ({datetime.fromtimestamp(current_bar_time).strftime('%H:%M:%S')}). Bot standby menunggu lilin M15 berikutnya tertutup sempurna...")
+                time.sleep(2)
+                continue
+
             now_ts = int(time.time())
             seconds_in_bar = now_ts % 900
             seconds_left = 900 - seconds_in_bar
             mins_left = seconds_left // 60
             secs_left = seconds_left % 60
 
-            # Ekstrak 65 Fitur (Termasuk M15 EMA Ribbon & DXY PA + SMT POI)
-            rates_h1 = mt5.copy_rates_from_pos(SYMBOL, mt5.TIMEFRAME_H1, 0, 100)
-            rates_h4 = mt5.copy_rates_from_pos(SYMBOL, mt5.TIMEFRAME_H4, 0, 50)
-            try: rates_dxy = mt5.copy_rates_from_pos('DXY', mt5.TIMEFRAME_M15, 0, 200)
+            # Ekstrak 65 Fitur (Termasuk M15 EMA Ribbon, DXY SMT, & Top-Down Macro D1/H4)
+            rates_h1 = mt5.copy_rates_from_pos(SYMBOL, mt5.TIMEFRAME_H1, 0, 600)
+            rates_h4 = mt5.copy_rates_from_pos(SYMBOL, mt5.TIMEFRAME_H4, 0, 600)
+            rates_d1 = mt5.copy_rates_from_pos(SYMBOL, mt5.TIMEFRAME_D1, 0, 100)
+            try: rates_dxy = mt5.copy_rates_from_pos('DXY', mt5.TIMEFRAME_M15, 0, 600)
             except Exception: rates_dxy = None
 
             df_m = pd.DataFrame(rates_m15); df_m['time'] = pd.to_datetime(df_m['time'], unit='s'); df_m.set_index('time', inplace=True)
@@ -660,55 +690,118 @@ def run_unified_loop():
             if df_1 is not None: df_1['time'] = pd.to_datetime(df_1['time'], unit='s'); df_1.set_index('time', inplace=True)
             df_4 = pd.DataFrame(rates_h4) if rates_h4 is not None else None
             if df_4 is not None: df_4['time'] = pd.to_datetime(df_4['time'], unit='s'); df_4.set_index('time', inplace=True)
+            df_d = pd.DataFrame(rates_d1) if rates_d1 is not None else None
+            if df_d is not None: df_d['time'] = pd.to_datetime(df_d['time'], unit='s'); df_d.set_index('time', inplace=True)
             df_x = pd.DataFrame(rates_dxy) if rates_dxy is not None else None
             if df_x is not None: df_x['time'] = pd.to_datetime(df_x['time'], unit='s'); df_x.set_index('time', inplace=True)
 
-            df_feats = extract_65_features(df_m, df_1, df_4, df_x)
-            latest_vector = df_feats[FEATURES_65].iloc[-1:]
+            if current_skripsi_id in ["SKRIPSI-65F-V19", "SKRIPSI-65F-REALMACRO"] or "V17" in current_skripsi_id or "REALMACRO" in current_skripsi_id:
+                df_feats = rmp.extract_real_macro_features(df_m, df_1, df_4, df_x, df_d)
+                feats_to_use = rmp.FEATS_SKRIPSI_65
+            else:
+                df_feats = extract_65_features(df_m, df_1, df_4, df_x, df_d)
+                feats_to_use = FEATURES_65
+            vector_closed = df_feats[feats_to_use].iloc[-2:-1].copy()
+            vector_live   = df_feats[feats_to_use].iloc[-1:].copy()
 
-            # Prediksi Probabilitas Pure AI 65 Fitur
-            probs = model.predict_proba(latest_vector)[0]
-            prob_up = round(float(probs[1]) * 100, 1)
-            prob_down = round(float(probs[0]) * 100, 1)
+            # Prediksi Probabilitas Pure AI 65 Fitur Triple-Barrier 3-Class
+            # Output model: [0: NOISE/STANDBY, 1: BUY_ALPHA, 2: SELL_ALPHA]
+            probs_closed = model.predict_proba(vector_closed)[0]
+            if len(probs_closed) == 3:
+                p_noise_closed   = round(float(probs_closed[0]) * 100, 1)
+                prob_up_closed   = round(float(probs_closed[1]) * 100, 1)
+                prob_down_closed = round(float(probs_closed[2]) * 100, 1)
+            else:
+                p_noise_closed   = 0.0
+                prob_up_closed   = round(float(probs_closed[1]) * 100, 1)
+                prob_down_closed = round(float(probs_closed[0]) * 100, 1)
+
+            # Prediksi live untuk telemetri real-time
+            probs_live = model.predict_proba(vector_live)[0]
+            if len(probs_live) == 3:
+                p_noise_live   = round(float(probs_live[0]) * 100, 1)
+                prob_up_live   = round(float(probs_live[1]) * 100, 1)
+                prob_down_live = round(float(probs_live[2]) * 100, 1)
+            else:
+                p_noise_live   = 0.0
+                prob_up_live   = round(float(probs_live[1]) * 100, 1)
+                prob_down_live = round(float(probs_live[0]) * 100, 1)
 
             # Kelola Posisi Aktif (Trailing Lock, BEP, Horizon Exit)
-            holding_trades, floating_pnl = manage_open_positions(prob_up, prob_down)
+            holding_trades, floating_pnl = manage_open_positions(prob_up_live, prob_down_live)
 
-            # Logika AI Adaptive Selective Prediction
+            # Logika AI Adaptive Selective Prediction Berdasarkan Triple-Barrier 3-Class & Geometri Struktural
             signal_candidate = "STANDBY"
-            status_str = f"STANDBY (AI {max(prob_up, prob_down):.1f}% < 60%)"
+            status_str = f"STANDBY (Noise: {p_noise_closed:.1f}% | Buy: {prob_up_closed:.1f}% | Sell: {prob_down_closed:.1f}%)"
             tp_pts = TP_NORMAL_POINTS
             sl_pts = SL_POINTS_FIXED
 
-            if prob_up >= CONF_ENTRY_MIN and prob_up > prob_down:
+            m15_sup = round(float(df_feats['Swing_Low_20'].iloc[-2]), 2)
+            m15_res = round(float(df_feats['Swing_High_20'].iloc[-2]), 2)
+            h1_trend_str = "BULLISH" if df_feats['Trend_H1_Bull'].iloc[-2] == 1 else "BEARISH"
+            closed_bar_close = round(float(df_feats['close'].iloc[-2]), 2)
+
+            # Session Rollover Protection (Hanya jam 00:00 MT5 / 04:00-05:00 WIB saat spread Exness melebar)
+            cur_dt = df_feats.index[-2]
+            cur_hr = cur_dt.hour
+            pen_extra = 5.0 if cur_hr in [21, 22] else 0.0  # Jam 21-22 UTC (rollover 04-05 WIB)
+            eff_th = CONF_ENTRY_MIN + pen_extra
+
+            target_tp = 8.50
+            target_sl = 6.50
+            rrr = target_tp / target_sl
+
+            if prob_up_closed >= eff_th and prob_up_closed > prob_down_closed and prob_up_closed > p_noise_closed:
                 signal_candidate = "BUY"
-                if prob_up >= CONF_SNIPER_MIN:
-                    tp_pts = TP_SNIPER_POINTS
-                    status_str = f"🟢 AI SNIPER BUY: Prob {prob_up:.1f}% >= 65% | Target TP +$11.00 | SL -$6.50"
-                else:
-                    tp_pts = TP_NORMAL_POINTS
-                    status_str = f"🟢 AI NORMAL BUY: Prob {prob_up:.1f}% >= 60% | Target TP +$8.50 | SL -$6.50"
+                tp_pts = 85
+                sl_pts = 65
+                status_str = f"[BUY] AI CHAMPION BUY: Prob {prob_up_closed:.1f}% (Th: {eff_th:.1f}%) | TP +$8.50 | SL -$6.50 (RRR 1:1.31)"
 
-            elif prob_down >= CONF_ENTRY_MIN and prob_down > prob_up:
+            elif prob_down_closed >= eff_th and prob_down_closed > prob_up_closed and prob_down_closed > p_noise_closed:
                 signal_candidate = "SELL"
-                if prob_down >= CONF_SNIPER_MIN:
-                    tp_pts = TP_SNIPER_POINTS
-                    status_str = f"🔴 AI SNIPER SELL: Prob {prob_down:.1f}% >= 65% | Target TP +$11.00 | SL -$6.50"
-                else:
-                    tp_pts = TP_NORMAL_POINTS
-                    status_str = f"🔴 AI NORMAL SELL: Prob {prob_down:.1f}% >= 60% | Target TP +$8.50 | SL -$6.50"
+                tp_pts = 85
+                sl_pts = 65
+                status_str = f"[SELL] AI CHAMPION SELL: Prob {prob_down_closed:.1f}% (Th: {eff_th:.1f}%) | TP +$8.50 | SL -$6.50 (RRR 1:1.31)"
 
-            m15_sup = round(float(df_feats['Swing_Low_20'].iloc[-1]), 2)
-            m15_res = round(float(df_feats['Swing_High_20'].iloc[-1]), 2)
-            h1_trend_str = "BULLISH" if df_feats['Trend_H1_Bull'].iloc[-1] == 1 else "BEARISH"
-
-            # Eksekusi jika candle baru terkonfirmasi atau pada 5 detik sebelum pergantian candle
+            # Eksekusi jika candle baru terkonfirmasi
             if last_eval_time != current_bar_time:
                 last_eval_time = current_bar_time
-                log_m15(f"Lilin M15 Baru: Close ${cur_price:.2f} | AI Buy: {prob_up:.1f}%, Sell: {prob_down:.1f}% | {status_str}")
-                
+                closed_bar_close = df_feats['close'].iloc[-2]
+                log_m15(f"Lilin M15 Tertutup: Close ${closed_bar_close:.2f} | AI 3-Class -> Buy: {prob_up_closed:.1f}%, Sell: {prob_down_closed:.1f}%, Noise: {p_noise_closed:.1f}% | {status_str}")
+
                 if signal_candidate in ["BUY", "SELL"]:
-                    if holding_trades == 0:
+                    # PRICE ACTION & CANDLE PATTERN GUARD (Anti-Suicide Entry)
+                    c_open = float(df_feats['open'].iloc[-2])
+                    c_close = float(df_feats['close'].iloc[-2])
+                    c_high = float(df_feats['high'].iloc[-2])
+                    c_low = float(df_feats['low'].iloc[-2])
+                    c_range = max(c_high - c_low, 0.01)
+                    c_body = abs(c_close - c_open)
+                    
+                    pa_blocked = False
+                    pa_reason = ""
+                    
+                    # 1. Anti-Marubozu Rocket Sell: Dilarang SELL jika candle M15 roket hijau marubozu tanpa sumbu atas
+                    if signal_candidate == "SELL":
+                        if (c_close > c_open) and (c_body >= 0.70 * c_range) and ((c_high - c_close) <= 0.15 * c_range) and (c_range >= 2.5):
+                            pa_blocked = True
+                            pa_reason = f"Lilin M15 terakhir adalah Bullish Rocket (+${c_range:.2f}). Hindari counter-trend sell pucuk tanpa konfirmasi rejection wick!"
+                        elif abs(c_close - m15_sup) < 0.8 and (c_close > c_open):
+                            pa_blocked = True
+                            pa_reason = f"Harga baru saja memantul di Support M15 (${m15_sup:.2f}). Hindari sell di lantai support!"
+
+                    # 2. Anti-Marubozu Waterfall Buy: Dilarang BUY jika candle M15 dump merah marubozu tanpa sumbu bawah
+                    elif signal_candidate == "BUY":
+                        if (c_close < c_open) and (c_body >= 0.70 * c_range) and ((c_close - c_low) <= 0.15 * c_range) and (c_range >= 2.5):
+                            pa_blocked = True
+                            pa_reason = f"Lilin M15 terakhir adalah Bearish Dump (-${c_range:.2f}). Hindari buy pisau jatuh tanpa konfirmasi rejection wick!"
+                        elif abs(c_close - m15_res) < 0.8 and (c_close < c_open):
+                            pa_blocked = True
+                            pa_reason = f"Harga baru saja tertolak di Resisten M15 (${m15_res:.2f}). Hindari buy di atap resisten!"
+
+                    if pa_blocked:
+                        log_m15(f"[GUARD] [PRICE ACTION GUARD] Signal {signal_candidate} DIBATALKAN: {pa_reason}")
+                    elif holding_trades == 0:
                         execute_market_order(signal_candidate, tp_pts, sl_pts, status_str)
                     else:
                         log_m15(f"Posisi {signal_candidate} ditahan karena ada {holding_trades} trade M15 yang sedang berjalan.")
@@ -716,8 +809,12 @@ def run_unified_loop():
             # Tulis Telemetri Real-Time ke Kedua File Dashboard
             telemetry_payload = {
                 "timeframe": "M15",
-                "prob_buy": prob_up,
-                "prob_sell": prob_down,
+                "prob_buy": prob_up_closed,
+                "prob_sell": prob_down_closed,
+                "prob_noise": p_noise_closed,
+                "prob_buy_live": prob_up_live,
+                "prob_sell_live": prob_down_live,
+                "prob_noise_live": p_noise_live,
                 "h1_trend": h1_trend_str,
                 "mins_left": mins_left,
                 "secs_left": secs_left,
@@ -738,7 +835,7 @@ def run_unified_loop():
             time.sleep(1)
 
         except Exception as e:
-            log_m15(f"Error loop M15 Kanonikal: {e}")
+            log_m15(f"Error loop M15 Kanonikal: {e}\n{traceback.format_exc()}")
             time.sleep(2)
 
 if __name__ == "__main__":

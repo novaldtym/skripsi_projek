@@ -1,0 +1,17 @@
+{
+  "m15": {
+    "enabled": false,
+    "mode": "auto",
+    "volume": 0.01,
+    "tp_usd": 9.5,
+    "sl_usd": 5.5
+  },
+  "pro": {
+    "enabled": false,
+    "mode": "auto",
+    "volume": 0.01,
+    "tp_usd": 9.5,
+    "sl_usd": 5.5
+  },
+  "updated_at": "2026-11-01 00:32:00"
+}

@@ -1,0 +1,7 @@
+name,net_profit,roc_pct,total_trades,wins,beps,losses,wr_murni,profit_factor,max_dd_usd,buy_count,sell_count,buy_ratio,sell_ratio
+1. Skripsi 65F Berjalan (Status Quo),278.1,55.62,1968,925,1,1042,47.03,1.06,340.56,1968,0,100.0,0.0
+2. Skripsi 69F Enhanced (H1 Causal Balanced),180.43,36.09,870,411,1,458,47.3,1.09,110.39,390,480,44.8,55.2
+3. PRO 77F Berjalan (Status Quo),105.77,21.15,1013,362,282,369,49.52,1.05,166.51,94,919,9.3,90.7
+4. PRO 81F Enhanced (H1 Causal Balanced),261.75,52.35,1017,371,254,392,48.62,1.13,187.4,426,591,41.9,58.1
+5. Dual-Engine V6.0 Berjalan (Status Quo),545.56,109.11,1530,695,121,714,49.33,1.16,246.39,1166,364,76.2,23.8
+6. Dual-Engine V6.0 Enhanced (H1 Causal Balanced),243.19,48.64,863,367,107,389,48.54,1.13,114.2,371,492,43.0,57.0

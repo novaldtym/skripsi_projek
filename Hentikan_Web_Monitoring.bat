@@ -9,7 +9,8 @@ echo            MENGHENTIKAN SERVER WEB MONITORING & CLOUDFLARE TUNNEL
 echo ===============================================================================
 echo.
 
-echo [1/2] Menutup proses Cloudflare Tunnel...
+echo [1/2] Menutup proses Ngrok & Cloudflare Tunnel...
+taskkill /F /IM ngrok.exe 2>nul
 taskkill /F /IM cloudflared.exe 2>nul
 
 echo [2/2] Menutup proses Web Dashboard Server (Port 5000)...

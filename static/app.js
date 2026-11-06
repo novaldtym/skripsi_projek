@@ -1,3 +1,11 @@
+// Enable F5 and Ctrl+R reload inside PyWebView Desktop App
+window.addEventListener('keydown', function(e) {
+    if (e.key === 'F5' || (e.ctrlKey && (e.key === 'r' || e.key === 'R'))) {
+        e.preventDefault();
+        window.location.reload();
+    }
+});
+
 /**
  * QuantLGB — AI Trading Bot Dashboard Logic (v4.3)
  * Pure Poppins Typography, Stepped Area Equity Curve with Custom Glass Tooltip,
@@ -10,7 +18,7 @@
 let currentTab = 'dashboard';
 let chartInstance = null;
 let chartActiveSeries = 'all'; // 'all', 'gain', 'drawdown'
-let currentCurveDateFilter = '1 Sept – 30 Sept';
+let currentCurveDateFilter = 'Forward Testing Aktif';
 let currentCurveIntervalFilter = 'Daily';
 let portfolioDataCache = null;
 let summaryDataCache = null;
@@ -24,7 +32,7 @@ let m15FilterAction = 'ALL';
 let recapFilters = {
     search: '',
     status: 'ALL',
-    model: 'ALL',
+    model: 'M15',
     type: 'ALL'
 };
 
@@ -55,13 +63,17 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchLiveData();
     fetchPortfolioJourney();
     fetchProPortfolioJourney();
+    fetchRecapTrades();
     fetchDiagnosticsData();
     fetchNotifications();
+    loadCustomTradeConfig();
+    fetchHeadToHeadData();
 
     // 3. Setup Recurring Polling
     setInterval(fetchLiveData, 2500);
     setInterval(fetchPortfolioJourney, 10000);
     setInterval(fetchProPortfolioJourney, 10000);
+    setInterval(fetchRecapTrades, 8000);
     setInterval(fetchDiagnosticsData, 8000);
     setInterval(updateClocksAndTimers, 1000);
 
@@ -131,6 +143,9 @@ function toggleTheme() {
     if (currentTab === 'proprietary') {
         renderProEquityCurveChart();
     }
+    if (currentTab === 'simulator' && typeof updateSimulatorTheme === 'function') {
+        updateSimulatorTheme();
+    }
 }
 
 // ======== 2. TAB NAVIGATION ========
@@ -171,6 +186,9 @@ function switchTab(tabId) {
     if (tabId === 'dashboard') {
         setTimeout(renderEquityCurveChart, 50);
     }
+    if (tabId === 'rekap') {
+        fetchRecapTrades();
+    }
     if (tabId === 'proprietary') {
         fetchProPortfolioJourney();
         setTimeout(renderProEquityCurveChart, 100);
@@ -179,6 +197,14 @@ function switchTab(tabId) {
     }
     if (tabId === 'eval') {
         fetchDiagnosticsData();
+    }
+    if (tabId === 'models') {
+        fetchModelRegistryData();
+    }
+    if (tabId === 'simulator') {
+        if (typeof initIntegratedSimulator === 'function') {
+            setTimeout(initIntegratedSimulator, 50);
+        }
     }
 }
 
@@ -218,9 +244,25 @@ function applyIntervalFilter(label) {
 }
 
 let isBackendConnected = true;
+let consecutiveConnectionFailures = 0;
+const CONNECTION_FAILURE_THRESHOLD = 3;
 
 function setBackendConnected(connected) {
-    isBackendConnected = connected;
+    if (connected) {
+        consecutiveConnectionFailures = 0;
+        isBackendConnected = true;
+        const banner = document.getElementById('backend-offline-banner');
+        if (banner) banner.style.display = 'none';
+        return;
+    }
+
+    consecutiveConnectionFailures++;
+    // Toleransi jeda sementara (hanya tampilkan jika gagal berturut-turut >= 3x)
+    if (consecutiveConnectionFailures < CONNECTION_FAILURE_THRESHOLD) {
+        return;
+    }
+
+    isBackendConnected = false;
     let banner = document.getElementById('backend-offline-banner');
     if (!banner) {
         banner = document.createElement('div');
@@ -233,19 +275,17 @@ function setBackendConnected(connected) {
         `;
         document.body.prepend(banner);
     }
-    banner.style.display = connected ? 'none' : 'flex';
+    banner.style.display = 'flex';
 
-    if (!connected) {
-        const m15PodStatus = document.getElementById('dash-m15-pod-status');
-        if (m15PodStatus) {
-            m15PodStatus.innerText = 'OFFLINE';
-            m15PodStatus.className = 'text-[11px] font-semibold text-red-500';
-        }
-        const m15HeroDot = document.getElementById('m15-hero-dot');
-        if (m15HeroDot) m15HeroDot.className = 'pulse-dot pulse-dot-red';
-        const m15HeroSub = document.getElementById('m15-hero-status-sub');
-        if (m15HeroSub) m15HeroSub.innerText = '(Server Offline)';
+    const m15PodStatus = document.getElementById('dash-m15-pod-status');
+    if (m15PodStatus) {
+        m15PodStatus.innerText = 'OFFLINE';
+        m15PodStatus.className = 'text-[11px] font-semibold text-red-500';
     }
+    const m15HeroDot = document.getElementById('m15-hero-dot');
+    if (m15HeroDot) m15HeroDot.className = 'pulse-dot pulse-dot-red';
+    const m15HeroSub = document.getElementById('m15-hero-status-sub');
+    if (m15HeroSub) m15HeroSub.innerText = '(Server Offline)';
 }
 
 // ======== 4. LIVE TELEMETRY & STATUS POLLING ========
@@ -355,6 +395,11 @@ function updateDashboardMetrics(s) {
     }
 
     // 7. Proprietary PRO Metrics (Alokasi Terpisah $500.00 Mandiri)
+    updateProDashboardCards(s);
+}
+
+function updateProDashboardCards(sum) {
+    if (!sum) return;
     const elProBal = document.getElementById('pro-dash-balance');
     const elProGrowth = document.getElementById('pro-dash-growth');
     const elProPnl = document.getElementById('pro-dash-pnl');
@@ -363,30 +408,62 @@ function updateDashboardMetrics(s) {
     const elProBepCount = document.getElementById('pro-dash-bep-count');
     const elProLossCount = document.getElementById('pro-dash-loss-count');
     const elProTrades = document.getElementById('pro-dash-trades');
+    const elProPf = document.getElementById('pro-dash-pf');
+    const elProMaxDd = document.getElementById('pro-dash-max-dd');
+    const elProMaxDdPct = document.getElementById('pro-dash-max-dd-pct');
+    const elProHeaderBadge = document.getElementById('pro-header-badge');
 
-    const proBal = s.pro_current_balance !== undefined ? s.pro_current_balance : 500.00;
-    const proPnl = s.pro_net_profit !== undefined ? s.pro_net_profit : 0.0;
-    const proGrowthPct = ((proBal - 500.00) / 500.00) * 100.0;
-    const proTrades = s.pro_trades || 0;
-    const proWr = s.pro_win_rate || 0;
-    const proWins = s.pro_wins || 0;
-    const proBeps = s.pro_beps || 0;
-    const proLosses = s.pro_losses || 0;
+    const bal = sum.pro_current_balance !== undefined ? sum.pro_current_balance : (sum.balance !== undefined ? sum.balance : 500.00);
+    const pnl = sum.pro_net_profit !== undefined ? sum.pro_net_profit : (sum.total_pnl !== undefined ? sum.total_pnl : 0.0);
+    const growth = sum.growth_pct !== undefined ? sum.growth_pct : (((bal - 500.00) / 500.00) * 100.0);
+    const trades = sum.pro_trades !== undefined ? sum.pro_trades : (sum.total_trades || 0);
+    const wr = sum.pro_win_rate !== undefined ? sum.pro_win_rate : (sum.win_rate || 0.0);
+    const wins = sum.pro_wins !== undefined ? sum.pro_wins : (sum.win_trades || 0);
+    const beps = sum.pro_beps !== undefined ? sum.pro_beps : (sum.bep_trades || 0);
+    const losses = sum.pro_losses !== undefined ? sum.pro_losses : (sum.loss_trades || 0);
+    const pf = sum.pro_profit_factor !== undefined ? sum.pro_profit_factor : (sum.profit_factor || 0.0);
+    const maxDd = sum.pro_max_dd !== undefined ? sum.pro_max_dd : (sum.max_drawdown_usd !== undefined ? sum.max_drawdown_usd : 0.0);
+    const maxDdPct = sum.max_drawdown_pct !== undefined ? sum.max_drawdown_pct : (trades > 0 ? ((maxDd / 500.0) * 100.0) : 0.0);
 
-    if (elProBal) elProBal.innerText = `$${proBal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    if (elProBal) elProBal.innerText = `$${bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     if (elProGrowth) {
-        elProGrowth.innerText = `${proGrowthPct >= 0 ? '▲' : '▼'} ${Math.abs(proGrowthPct).toFixed(1)}%`;
-        elProGrowth.className = `badge-pill ${proGrowthPct >= 0 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-red-900/60 text-white'} text-xs font-bold`;
+        elProGrowth.innerText = `${growth >= 0 ? '▲' : '▼'} ${Math.abs(growth).toFixed(1)}%`;
+        elProGrowth.className = `badge-pill ${growth >= 0 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-red-900/60 text-white'} text-xs font-bold`;
     }
     if (elProPnl) {
-        elProPnl.innerText = `${proPnl >= 0 ? '+$' : '-$'}${Math.abs(proPnl).toFixed(2)}`;
-        elProPnl.className = `text-3xl md:text-4xl font-black tracking-tight ${proPnl >= 0 ? 'text-[#007a4d]' : 'text-[#b91c1c]'}`;
+        elProPnl.innerText = `${pnl >= 0 ? '+$' : '-$'}${Math.abs(pnl).toFixed(2)}`;
+        elProPnl.className = `text-3xl md:text-4xl font-black tracking-tight ${pnl >= 0 ? 'text-[#007a4d]' : 'text-[#b91c1c]'}`;
     }
-    if (elProWr) elProWr.innerText = `${Math.round(proWr)}%`;
-    if (elProWinCount) elProWinCount.innerText = `${proWins}W`;
-    if (elProBepCount) elProBepCount.innerText = `${proBeps} BEP`;
-    if (elProLossCount) elProLossCount.innerText = `${proLosses}L`;
-    if (elProTrades) elProTrades.innerText = `${proTrades} Trades`;
+    if (elProWr) elProWr.innerText = `${Math.round(wr)}%`;
+    if (elProWinCount) elProWinCount.innerText = `${wins}W`;
+    if (elProBepCount) elProBepCount.innerText = `${beps} BEP`;
+    if (elProLossCount) elProLossCount.innerText = `${losses}L`;
+    if (elProTrades) elProTrades.innerText = `${trades} Trades`;
+    if (elProPf) elProPf.innerText = trades > 0 ? `PF ${Number(pf).toFixed(2)}` : 'PF 0.00';
+    if (elProMaxDd) elProMaxDd.innerText = trades > 0 ? `$${Number(maxDd).toFixed(2)}` : '$0.00';
+    if (elProMaxDdPct) elProMaxDdPct.innerText = `(${Number(maxDdPct).toFixed(1)}%)`;
+
+    const proId = sum.active_pro_model_id || (window._modelRegistryData ? window._modelRegistryData.active_pro_model_id : null) || _activeProModelId || 'PRO-73F-V20';
+    const proName = sum.active_pro_model_name || '';
+
+    if (elProHeaderBadge) {
+        if (proId.includes('V20') || proId.includes('73F')) {
+            elProHeaderBadge.innerText = '🏆 PRO 73F INSTITUTIONAL (REF 20)';
+        } else if (proId.includes('V21') || proId.includes('79F')) {
+            elProHeaderBadge.innerText = '🏆 PRO 79F INSTITUTIONAL (REF 21)';
+        } else if (proName) {
+            elProHeaderBadge.innerText = `🏆 ${proName.toUpperCase()}`;
+        }
+    }
+
+    const elProHeaderSub = document.getElementById('pro-header-sub');
+    if (elProHeaderSub) {
+        if (proId.includes('V20') || proId.includes('73F')) {
+            elProHeaderSub.innerText = 'Boundary-Aware Multi-Zone Precision • 73 Fitur Institusional • Zero Outer Heuristics • Akun Exness #463897979 • Magic: 155701';
+        } else if (proId.includes('V21') || proId.includes('79F')) {
+            elProHeaderSub.innerText = 'In-Model Slanted Ray Channels & Breaker Retest • 79 Fitur Institusional • Zero Outer Heuristics • Akun Exness #463897979 • Magic: 155701';
+        }
+    }
 }
 
 function updateBotStatusUI(st) {
@@ -472,7 +549,7 @@ function updateBotStatusUI(st) {
     if (m5HeroSub) m5HeroSub.innerText = m5Running ? '(Actived)' : '(Non-Actived)';
 
     // PRO Bot Status
-    const proRunning = Boolean((st.pro && st.pro.running) || (st.bots && (st.bots.pro_running || st.bots.m15_running)));
+    const proRunning = Boolean((st.pro && st.pro.running) || (st.bots && st.bots.pro_running));
     isProActive = proRunning;
     const proToggle = document.getElementById('pro-bot-toggle');
     const proHeroSub = document.getElementById('pro-hero-status-sub');
@@ -501,41 +578,110 @@ function updateBotStatusUI(st) {
     if (st.pro && st.pro.decision_history) {
         proDecisionLogs = st.pro.decision_history;
         renderDecisionTable('pro', proDecisionLogs);
+        renderDecisionTable('m15pro', proDecisionLogs);
     }
 }
 
 function updateBotTelemetry(botKey, t) {
     if (!t) return;
-    const pb = Number(t.prob_buy || 50.0);
-    const ps = Number(t.prob_sell || 50.0);
-    const dominantPct = pb >= ps ? pb : ps;
+    // Gunakan nullish check agar angka 0.0% tidak salah terkonversi menjadi 50.0% oleh falsy logic (||)
+    const pb = (t.prob_buy !== undefined && t.prob_buy !== null) ? Number(t.prob_buy) : 50.0;
+    const ps = (t.prob_sell !== undefined && t.prob_sell !== null) ? Number(t.prob_sell) : 50.0;
+    const pn = (t.prob_noise !== undefined && t.prob_noise !== null) ? Number(t.prob_noise) : Math.max(0, 100 - (pb + ps));
 
-    let biasLabel = "Netral";
-    if (pb >= 70.0) biasLabel = "Sniper Buy";
-    else if (ps >= 70.0) biasLabel = "Sniper Sell";
-    else if (pb > ps) biasLabel = "Buy Bias";
-    else if (ps > pb) biasLabel = "Sell Bias";
+    let biasLabel = "STANDBY";
+    let dominantPct = pn;
+    let biasColorClass = "text-amber-400";
 
-    // Update Percentage & Bias Labels
-    const elGaugePct = document.getElementById(`${botKey}-gauge-pct`);
-    const elGaugeBias = document.getElementById(`${botKey}-gauge-bias`);
-    const elBuyPct = document.getElementById(`${botKey}-buy-pct`);
-    const elSellPct = document.getElementById(`${botKey}-sell-pct`);
-    const elBuyBar = document.getElementById(`${botKey}-buy-bar`);
-    const elSellBar = document.getElementById(`${botKey}-sell-bar`);
-
-    if (elGaugePct) elGaugePct.innerText = `${dominantPct.toFixed(0)}%`;
-    if (elGaugeBias) {
-        elGaugeBias.innerText = biasLabel;
-        elGaugeBias.className = `text-sm font-semibold ${pb >= 70 || pb > ps ? 'text-[#007a4d]' : (ps >= 70 || ps > pb ? 'text-[#b91c1c]' : 'text-[var(--text-muted)]')}`;
+    if (pb >= 70.0) {
+        biasLabel = "Sniper Buy";
+        dominantPct = pb;
+        biasColorClass = "text-[#007a4d]";
+    } else if (ps >= 70.0) {
+        biasLabel = "Sniper Sell";
+        dominantPct = ps;
+        biasColorClass = "text-[#b91c1c]";
+    } else if (pb >= 50.0 && pb > ps) {
+        biasLabel = "Buy Bias";
+        dominantPct = pb;
+        biasColorClass = "text-[#007a4d]";
+    } else if (ps >= 50.0 && ps > pb) {
+        biasLabel = "Sell Bias";
+        dominantPct = ps;
+        biasColorClass = "text-[#b91c1c]";
+    } else {
+        // Jika probabilitas Buy dan Sell di bawah 50%, kondisi model murni STANDBY (Noise Dominan)
+        biasLabel = "STANDBY";
+        dominantPct = pn >= 50.0 ? pn : Math.max(pb, ps);
+        biasColorClass = "text-amber-400";
     }
 
-    if (elBuyPct) elBuyPct.innerText = `${pb.toFixed(0)}%`;
-    if (elSellPct) elSellPct.innerText = `${ps.toFixed(0)}%`;
-    if (elBuyBar) elBuyBar.style.width = `${pb}%`;
-    if (elSellBar) elSellBar.style.width = `${ps}%`;
+    const targetKeys = [botKey];
+    if (botKey === 'pro') targetKeys.push('m15pro');
 
-    // Khusus PRO V6 Dual-Engine: Update Radar Head 1, Head 2, Regime & Sensors
+    targetKeys.forEach(k => {
+        // Update Percentage & Bias Labels
+        const elGaugePct = document.getElementById(`${k}-gauge-pct`);
+        const elGaugeBias = document.getElementById(`${k}-gauge-bias`);
+        const elBuyPct = document.getElementById(`${k}-buy-pct`);
+        const elSellPct = document.getElementById(`${k}-sell-pct`);
+        const elBuyBar = document.getElementById(`${k}-buy-bar`);
+        const elSellBar = document.getElementById(`${k}-sell-bar`);
+        const elNoisePct = document.getElementById(`${k}-noise-pct`);
+        const elNoiseBar = document.getElementById(`${k}-noise-bar`);
+
+        if (elGaugePct) elGaugePct.innerText = `${dominantPct.toFixed(0)}%`;
+        if (elGaugeBias) {
+            elGaugeBias.innerText = biasLabel;
+            elGaugeBias.className = `text-sm font-semibold ${biasColorClass}`;
+        }
+
+        if (elBuyPct) elBuyPct.innerText = `${pb.toFixed(0)}%`;
+        if (elSellPct) elSellPct.innerText = `${ps.toFixed(0)}%`;
+        if (elBuyBar) elBuyBar.style.width = `${Math.min(100, Math.max(0, pb))}%`;
+        if (elSellBar) elSellBar.style.width = `${Math.min(100, Math.max(0, ps))}%`;
+
+        if (elNoisePct) elNoisePct.innerText = `${pn.toFixed(0)}%`;
+        if (elNoiseBar) elNoiseBar.style.width = `${Math.min(100, Math.max(0, pn))}%`;
+
+        // SVG Donut Circle Slide Animation (Circumference = 301.59)
+        const elDonutBuy = document.getElementById(`${k}-donut-buy`);
+        if (elDonutBuy) {
+            const circumference = 301.59;
+            let ringPct = dominantPct;
+            if (biasLabel.includes("Sell")) {
+                elDonutBuy.classList.remove('donut-circle-buy');
+                elDonutBuy.classList.add('donut-circle-sell');
+                elDonutBuy.style.stroke = 'var(--accent-red)';
+                ringPct = ps;
+            } else if (biasLabel.includes("Buy")) {
+                elDonutBuy.classList.remove('donut-circle-sell');
+                elDonutBuy.classList.add('donut-circle-buy');
+                elDonutBuy.style.stroke = 'var(--accent-green)';
+                ringPct = pb;
+            } else {
+                elDonutBuy.classList.remove('donut-circle-buy', 'donut-circle-sell');
+                elDonutBuy.style.stroke = '#f59e0b';
+                ringPct = pn >= 50.0 ? pn : dominantPct;
+            }
+            const offset = circumference - (circumference * (Math.min(100, Math.max(0, ringPct)) / 100.0));
+            elDonutBuy.style.strokeDashoffset = offset;
+        }
+
+        // Candle countdown if provided
+        if (t.mins_left !== undefined && t.secs_left !== undefined) {
+            const cd = `${String(t.mins_left).padStart(2, '0')}m ${String(t.secs_left).padStart(2, '0')}s`;
+            const elCd = document.getElementById(`${k}-candle-countdown`);
+            if (elCd) elCd.innerText = cd;
+        }
+
+        const elLastDec = document.getElementById(`${k}-last-decision-text`);
+        if (elLastDec && t.status_str) {
+            elLastDec.innerText = t.status_str;
+        }
+    });
+
+    // Khusus PRO: Update Single Master AI Directional Bias & Dynamic Config
     if (botKey === 'pro') {
         const elRegime = document.getElementById('pro-active-regime-text');
         if (elRegime && t.regime_name) elRegime.innerText = t.regime_name;
@@ -543,13 +689,7 @@ function updateBotTelemetry(botKey, t) {
         const elHead = document.getElementById('pro-active-head-badge');
         if (elHead && t.active_head) {
             elHead.innerText = t.active_head;
-            if (t.active_head.includes('HEAD 1')) {
-                elHead.className = 'badge-pill bg-blue-500/20 text-blue-400 border border-blue-500/30 text-xs font-bold';
-            } else if (t.active_head.includes('HEAD 2')) {
-                elHead.className = 'badge-pill bg-purple-500/20 text-purple-400 border border-purple-500/30 text-xs font-bold';
-            } else {
-                elHead.className = 'badge-pill bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-bold';
-            }
+            elHead.className = 'badge-pill bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold';
         }
 
         const elAdx = document.getElementById('pro-adx-val');
@@ -564,9 +704,15 @@ function updateBotTelemetry(botKey, t) {
             elH1.className = `text-xs font-bold ${t.h1_trend === 'BULLISH' ? 'text-emerald-400' : 'text-rose-400'}`;
         }
 
-        // Head 1 (Trend Expansion 65F)
-        const h1b = t.head1_buy !== undefined ? Number(t.head1_buy) : pb;
-        const h1s = t.head1_sell !== undefined ? Number(t.head1_sell) : ps;
+        // Telemetry Config Card
+        const elCfgModel = document.getElementById('pro-cfg-model-name');
+        const elCfgFeat = document.getElementById('pro-cfg-features');
+        if (elCfgModel) elCfgModel.innerText = t.engine_version || t.model_name || "Model PRO 79F In-Model Slanted Ray & Breaker Retest (Ref 21)";
+        if (elCfgFeat) elCfgFeat.innerText = `${t.features_count || 79} Fitur (Kausal M15/H1/H4/DXY/Institusional)`;
+
+        // Compatibility fallback for hidden elements
+        const h1b = pb;
+        const h1s = ps;
         const elH1bPct = document.getElementById('pro-head1-buy-pct');
         const elH1sPct = document.getElementById('pro-head1-sell-pct');
         const elH1bBar = document.getElementById('pro-head1-buy-bar');
@@ -576,25 +722,14 @@ function updateBotTelemetry(botKey, t) {
         if (elH1bBar) elH1bBar.style.width = `${h1b}%`;
         if (elH1sBar) elH1sBar.style.width = `${h1s}%`;
 
-        // Head 2 (Mean Reversion 77F)
-        const h2b = t.head2_buy !== undefined ? Number(t.head2_buy) : pb;
-        const h2s = t.head2_sell !== undefined ? Number(t.head2_sell) : ps;
         const elH2bPct = document.getElementById('pro-head2-buy-pct');
         const elH2sPct = document.getElementById('pro-head2-sell-pct');
         const elH2bBar = document.getElementById('pro-head2-buy-bar');
         const elH2sBar = document.getElementById('pro-head2-sell-bar');
-        if (elH2bPct) elH2bPct.innerText = `${h2b.toFixed(0)}%`;
-        if (elH2sPct) elH2sPct.innerText = `${h2s.toFixed(0)}%`;
-        if (elH2bBar) elH2bBar.style.width = `${h2b}%`;
-        if (elH2sBar) elH2sBar.style.width = `${h2s}%`;
-    }
-
-    // SVG Donut Circle Slide Animation (Circumference = 301.59)
-    const elDonutBuy = document.getElementById(`${botKey}-donut-buy`);
-    if (elDonutBuy) {
-        const circumference = 301.59;
-        const offset = circumference - (circumference * (pb / 100.0));
-        elDonutBuy.style.strokeDashoffset = offset;
+        if (elH2bPct) elH2bPct.innerText = `${h1b.toFixed(0)}%`;
+        if (elH2sPct) elH2sPct.innerText = `${h1s.toFixed(0)}%`;
+        if (elH2bBar) elH2bBar.style.width = `${h1b}%`;
+        if (elH2sBar) elH2sBar.style.width = `${h1s}%`;
     }
 
     // Candle countdown if provided
@@ -739,7 +874,7 @@ function fetchTradesHistory() {
 
 async function fetchPortfolioJourney() {
     try {
-        const res = await fetch('/api/portfolio/journey');
+        const res = await fetch('/api/portfolio/journey?_t=' + Date.now());
         if (!res.ok) return;
         const data = await res.json();
         portfolioDataCache = data;
@@ -818,9 +953,7 @@ function filterCurveData(rawCurve) {
         filtered = filtered.slice(-3);
     } else if (currentCurveDateFilter === 'Minggu Ini') {
         filtered = filtered.slice(-8);
-    } else if (currentCurveDateFilter === 'Bulan Ini' || currentCurveDateFilter === '1 Sept – 30 Sept') {
-        filtered = [...rawCurve];
-    } else if (currentCurveDateFilter === 'Sepanjang Waktu') {
+    } else {
         filtered = [...rawCurve];
     }
 
@@ -866,8 +999,16 @@ function renderEquityCurveChart() {
     if (rawCurve.length === 0) return;
 
     // Terapkan filter tanggal dan interval aktif
-    const curve = filterCurveData(rawCurve);
+    let curve = filterCurveData(rawCurve);
     if (curve.length === 0) return;
+
+    // Jika hanya 1 titik (awal deposit $500), buat 2 titik baseline agar garis horizontal terlukis sempurna
+    if (curve.length === 1) {
+        curve = [
+            curve[0],
+            { ...curve[0], label: 'Saat Ini', displayLabel: 'Saat Ini' }
+        ];
+    }
 
     const isDark = document.body.classList.contains('dark-mode');
 
@@ -1017,12 +1158,84 @@ function customGlassTooltipHandler(context, curveData) {
 }
 
 // ======== 8. 16-COLUMN RECAP TRANSAKSI TABLE ========
+async function fetchRecapTrades() {
+    try {
+        const res = await fetch(`/api/trades?bot_filter=all_unified&_t=${Date.now()}`);
+        if (!res.ok) return;
+        const trades = await res.json();
+        if (!Array.isArray(trades)) return;
+
+        // Urutkan kronologis ascending untuk kalkulasi nomor urut & saldo
+        const sorted = [...trades].sort((a, b) => {
+            const ta = a.time_open || a.time_in || '';
+            const tb = b.time_open || b.time_in || '';
+            return ta.localeCompare(tb);
+        });
+
+        // Hitung nomor urut dan saldo terisolasi per model (Skripsi & PRO)
+        const modelCounts = { 'M15': 0, 'PRO': 0 };
+        const modelBalances = { 'M15': 500.0, 'PRO': 500.0 };
+        let globalBal = 500.0;
+
+        const enriched = sorted.map((t, idx) => {
+            const isPro = (t.model || '').toUpperCase().includes('PRO') || (t.model || '').toUpperCase().includes('73F') || (t.model || '').toUpperCase().includes('77F');
+            const mKey = isPro ? 'PRO' : 'M15';
+            modelCounts[mKey] += 1;
+
+            const profit = Number(t.profit !== undefined ? t.profit : (t.pnl || 0.0));
+            globalBal += profit;
+            modelBalances[mKey] += profit;
+
+            const bal = t.balance !== undefined ? Number(t.balance) : modelBalances[mKey];
+
+            const rawRes = (t.result || t.status || '').toUpperCase();
+            let finalRes = rawRes;
+            if (!finalRes || finalRes === 'UNDEFINED') {
+                if (profit > 0.25) finalRes = 'WIN';
+                else if (profit >= 0.0) finalRes = 'BEP';
+                else finalRes = 'LOSS';
+            }
+
+            return {
+                index: idx + 1,
+                model_trade_no: modelCounts[mKey],
+                model_key: mKey,
+                ticket: t.ticket || '—',
+                time_open: t.time_open || t.time_in || '—',
+                time_close: t.time_close || t.time_out || '—',
+                duration: t.duration || '—',
+                type: (t.type || 'BUY').toUpperCase(),
+                lot: Number(t.lot || 0.01),
+                open_price: Number(t.open_price || t.entry || 0.0),
+                close_price: Number(t.close_price || t.exit_price || 0.0),
+                sl: Number(t.sl || t.stop_loss || 0.0),
+                tp: Number(t.tp || t.take_profit || 0.0),
+                pips: Number(t.pips || 0.0),
+                profit: profit,
+                balance: bal,
+                result: finalRes,
+                model: t.model || (isPro ? 'PRO 73F Geometric Master' : 'M15 Skripsi (65F Balanced)'),
+                alasan: t.alasan || t.reason || t.scenario || '—',
+                scenario: t.scenario || t.alasan || '—',
+                validasi_75m: t.validasi_75m || t.validation_75m || 'MENUNGGU',
+                close_75m: t.close_75m || null
+            };
+        });
+
+        // Tampilkan urutan terbaru di paling atas tabel
+        allTradesJournal = enriched.reverse();
+        filterRecapTable();
+    } catch (err) {
+        console.error('[fetchRecapTrades Error]:', err);
+    }
+}
+
 function renderRecapTable() {
     const tbody = document.getElementById('rekap-trades-tbody');
     if (!tbody) return;
 
     if (!filteredJournal || filteredJournal.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="16" class="text-center py-6 text-[var(--text-muted)] font-medium">Tidak ada transaksi yang cocok dengan kriteria pencarian / filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="17" class="text-center py-6 text-[var(--text-muted)] font-medium">Tidak ada transaksi yang cocok dengan kriteria pencarian / filter.</td></tr>`;
         return;
     }
 
@@ -1065,9 +1278,11 @@ function renderRecapTable() {
             text75m = '⏳ MENUNGGU 75M';
         }
 
+        const displayNo = (recapFilters.model === 'M15' || recapFilters.model === 'PRO') ? j.model_trade_no : j.index;
+
         html += `
             <tr class="trade-log-row hover:bg-[var(--table-row-hover)] transition-colors" data-model="${j.model || ''}">
-                <td class="font-semibold text-center">#${j.index}</td>
+                <td class="font-semibold text-center">#${displayNo}</td>
                 <td class="font-medium text-[var(--text-primary)]">#${j.ticket}</td>
                 <td class="whitespace-nowrap text-[var(--text-secondary)]">${j.time_open || '—'}</td>
                 <td class="whitespace-nowrap text-[var(--text-secondary)]">${j.time_close || '—'}</td>
@@ -1096,8 +1311,10 @@ function filterRecapTable() {
     const isPresMode = localStorage.getItem('presentationMode') === 'true';
 
     filteredJournal = allTradesJournal.filter(j => {
+        const m = (j.model || '').toUpperCase();
+
         // Presentation mode: hide M5 bot and PRO trades
-        if (isPresMode && ((j.model || '').includes('M5') || (j.model || '').includes('PRO') || (j.model || '').includes('Proprietary'))) {
+        if (isPresMode && (m.includes('M5') || m.includes('PRO') || m.includes('PROPRIETARY'))) {
             return false;
         }
 
@@ -1112,10 +1329,11 @@ function filterRecapTable() {
 
         // Model filter
         if (recapFilters.model === 'M15') {
-            if (!(j.model || '').includes('M15') || (j.model || '').includes('PRO')) return false;
+            if (m.includes('PRO') || m.includes('PROPRIETARY') || m.includes('73F') || m.includes('77F')) return false;
+            if (!m.includes('M15') && !m.includes('SKRIPSI') && !m.includes('KANONIKAL') && !m.includes('65F')) return false;
         } else if (recapFilters.model === 'PRO') {
-            if (!(j.model || '').includes('PRO')) return false;
-        } else if (recapFilters.model === 'M5' && !(j.model || '').includes('M5')) {
+            if (!m.includes('PRO') && !m.includes('PROPRIETARY') && !m.includes('73F') && !m.includes('77F')) return false;
+        } else if (recapFilters.model === 'M5' && !m.includes('M5')) {
             return false;
         }
 
@@ -1127,7 +1345,7 @@ function filterRecapTable() {
         // Search text filter
         if (recapFilters.search) {
             const query = recapFilters.search;
-            const fullStr = `${j.index} ${j.ticket} ${j.type} ${j.result} ${j.time_open} ${j.time_close} ${j.scenario} ${j.alasan}`.toLowerCase();
+            const fullStr = `${j.index} ${j.ticket} ${j.type} ${j.result} ${j.time_open} ${j.time_close} ${j.scenario} ${j.alasan} ${j.model}`.toLowerCase();
             if (!fullStr.includes(query)) return false;
         }
 
@@ -1160,9 +1378,20 @@ function applyRecapFilter(filterType, value) {
         const el = document.getElementById('label-filter-model');
         let txt = 'Semua Bot';
         if (value === 'M15') txt = 'M15 Bot (Skripsi)';
-        else if (value === 'PRO') txt = '⭐ M15 PRO (57 Fitur)';
+        else if (value === 'PRO') txt = '⭐ M15 PRO';
         else if (value === 'M5') txt = 'M5 Bot (Scalper)';
         if (el) el.innerText = txt;
+
+        // Sync segmented pill visual state
+        ['m15', 'pro', 'all'].forEach(k => {
+            const btn = document.getElementById(`rekap-seg-${k}`);
+            if (!btn) return;
+            if (k === value.toLowerCase()) {
+                btn.className = 'px-4 py-1.5 rounded-xl text-xs font-bold transition-all bg-[var(--card-bg)] text-[var(--text-primary)] shadow-sm';
+            } else {
+                btn.className = 'px-4 py-1.5 rounded-xl text-xs font-bold transition-all text-[var(--text-muted)] hover:text-[var(--text-primary)]';
+            }
+        });
     } else if (filterType === 'type') {
         recapFilters.type = value;
         const el = document.getElementById('label-filter-type');
@@ -1250,37 +1479,290 @@ function setEvalSegment(seg) {
     }
 }
 
+let h2hModelsListCache = null;
+
 async function fetchHeadToHeadData() {
     try {
-        const res = await fetch('/api/head-to-head');
+        const selLeft = document.getElementById('h2h-select-left');
+        const selRight = document.getElementById('h2h-select-right');
+
+        // Populate dropdowns if empty
+        if ((!selLeft || selLeft.options.length === 0) || !h2hModelsListCache) {
+            try {
+                const regRes = await fetch('/api/models/registry');
+                if (regRes.ok) {
+                    const regData = await regRes.json();
+                    h2hModelsListCache = regData.models || [];
+                    const activeSkripsiId = regData.active_skripsi_model_id || 'SKRIPSI-65F-OCT23';
+                    const activeProId = regData.active_pro_model_id || 'CANDIDATE-65F-PROVEN';
+
+                    if (selLeft && selLeft.options.length === 0) {
+                        selLeft.innerHTML = '';
+                        h2hModelsListCache.forEach(m => {
+                            const opt = document.createElement('option');
+                            opt.value = m.id;
+                            opt.innerText = `${m.short_name || m.name} (${m.features_count || 65}F)`;
+                            if (m.id === activeSkripsiId) opt.selected = true;
+                            selLeft.appendChild(opt);
+                        });
+                    }
+                    if (selRight && selRight.options.length === 0) {
+                        selRight.innerHTML = '';
+                        h2hModelsListCache.forEach(m => {
+                            const opt = document.createElement('option');
+                            opt.value = m.id;
+                            opt.innerText = `${m.short_name || m.name} (${m.features_count || 65}F)`;
+                            if (m.id === activeProId) opt.selected = true;
+                            selRight.appendChild(opt);
+                        });
+                    }
+                }
+            } catch (e) {
+                console.warn('[H2H Registry Load Error]:', e);
+            }
+        }
+
+        const leftId = selLeft?.value || '';
+        const rightId = selRight?.value || '';
+        const query = (leftId && rightId) ? `?left=${encodeURIComponent(leftId)}&right=${encodeURIComponent(rightId)}` : '';
+
+        const res = await fetch(`/api/head-to-head${query}`);
         if (!res.ok) return;
         const d = await res.json();
 
-        // Populate Standard metrics
-        const sWr = document.getElementById('h2h-std-wr');
-        const sTrades = document.getElementById('h2h-std-trades');
-        const sPnl = document.getElementById('h2h-std-pnl');
-        if (sWr) sWr.innerText = `${(d.standard?.win_rate || 0).toFixed(1)}%`;
-        if (sTrades) sTrades.innerText = `${d.standard?.trades || 0} Posisi`;
-        if (sPnl) {
-            const p = d.standard?.net_profit || 0;
-            sPnl.innerText = `${p >= 0 ? '+$' : '-$'}${Math.abs(p).toFixed(2)}`;
-            sPnl.className = `text-xl font-black mt-1 ${p >= 0 ? 'text-[#007a4d]' : 'text-[#b91c1c]'}`;
-        }
+        // 1. Render Left Card
+        const mLeft = d.left || {};
+        const lTitle = document.getElementById('h2h-left-title');
+        const lBadge = document.getElementById('h2h-left-badge');
+        const lArch = document.getElementById('h2h-left-arch-badge');
+        const lDesc = document.getElementById('h2h-left-desc');
+        const lWr = document.getElementById('h2h-left-wr');
+        const lTrades = document.getElementById('h2h-left-trades');
+        const lPnl = document.getElementById('h2h-left-pnl');
+        const lRr = document.getElementById('h2h-left-rr');
+        const lStatus = document.getElementById('h2h-left-status');
 
-        // Populate PRO metrics
-        const pWr = document.getElementById('h2h-pro-wr');
-        const pTrades = document.getElementById('h2h-pro-trades');
-        const pPnl = document.getElementById('h2h-pro-pnl');
-        if (pWr) pWr.innerText = `${(d.pro?.win_rate || 0).toFixed(1)}%`;
-        if (pTrades) pTrades.innerText = `${d.pro?.trades || 0} Posisi`;
-        if (pPnl) {
-            const p = d.pro?.net_profit || 0;
-            pPnl.innerText = `${p >= 0 ? '+$' : '-$'}${Math.abs(p).toFixed(2)}`;
-            pPnl.className = `text-xl font-black mt-1 ${p >= 0 ? 'text-amber-400' : 'text-[#b91c1c]'}`;
+        if (lTitle) lTitle.innerText = `${mLeft.short_name || mLeft.name} (${mLeft.features_count || 65} Fitur)`;
+        if (lBadge) lBadge.innerText = mLeft.role || 'MODEL KIRI';
+        if (lArch) lArch.innerText = `${mLeft.features_count || 65}F ${mLeft.generation || 'Pure AI'}`;
+        if (lDesc) lDesc.innerText = `${mLeft.account || 'Akun Exness #463897979'} • 100% Causal Zero-Leakage`;
+        if (lWr) lWr.innerText = `${(mLeft.win_rate || 0).toFixed(1)}%`;
+        if (lTrades) lTrades.innerText = `${mLeft.total_trades || 0} Posisi`;
+        if (lPnl) {
+            const p = mLeft.net_profit || 0;
+            lPnl.innerText = `${p >= 0 ? '+$' : '-$'}${Math.abs(p).toFixed(2)}`;
+            lPnl.className = `text-xl font-black mt-1 ${p >= 0 ? 'text-[#007a4d]' : 'text-[#b91c1c]'}`;
+        }
+        if (lRr) lRr.innerText = `TP +$${(mLeft.tp_dollars || 8.5).toFixed(2)} / SL -$${(mLeft.sl_dollars || 6.5).toFixed(2)}`;
+        if (lStatus) lStatus.innerText = mLeft.is_active ? 'Aktif Berjalan (Watchdog 24 Jam)' : 'Model Standby (Dapat Diaktifkan)';
+
+        // 2. Render Right Card
+        const mRight = d.right || {};
+        const rTitle = document.getElementById('h2h-right-title');
+        const rBadge = document.getElementById('h2h-right-badge');
+        const rArch = document.getElementById('h2h-right-arch-badge');
+        const rDesc = document.getElementById('h2h-right-desc');
+        const rWr = document.getElementById('h2h-right-wr');
+        const rTrades = document.getElementById('h2h-right-trades');
+        const rPnl = document.getElementById('h2h-right-pnl');
+        const rRr = document.getElementById('h2h-right-rr');
+        const rStatus = document.getElementById('h2h-right-status');
+
+        if (rTitle) rTitle.innerHTML = `<span>⭐ ${mRight.short_name || mRight.name} (${mRight.features_count || 65} Fitur)</span>`;
+        if (rBadge) rBadge.innerText = mRight.role || 'MODEL KANAN';
+        if (rArch) rArch.innerText = `${mRight.features_count || 65}F ${mRight.generation || 'Pure AI'}`;
+        if (rDesc) rDesc.innerText = `${mRight.account || 'Akun Exness #463897979'} • Magic Separated`;
+        if (rWr) rWr.innerText = `${(mRight.win_rate || 0).toFixed(1)}%`;
+        if (rTrades) rTrades.innerText = `${mRight.total_trades || 0} Posisi`;
+        if (rPnl) {
+            const p = mRight.net_profit || 0;
+            rPnl.innerText = `${p >= 0 ? '+$' : '-$'}${Math.abs(p).toFixed(2)}`;
+            rPnl.className = `text-xl font-black mt-1 ${p >= 0 ? 'text-amber-400' : 'text-[#b91c1c]'}`;
+        }
+        if (rRr) rRr.innerText = `TP +$${(mRight.tp_dollars || 8.5).toFixed(2)} / SL -$${(mRight.sl_dollars || 6.5).toFixed(2)}`;
+        if (rStatus) rStatus.innerText = mRight.is_active ? 'Aktif Berjalan (Watchdog 24 Jam)' : 'Model Standby (Dapat Diaktifkan)';
+
+        // 3. Render Table Headers & Dynamic Matrix
+        const thLeft = document.getElementById('h2h-th-left');
+        const thRight = document.getElementById('h2h-th-right');
+        if (thLeft) thLeft.innerText = mLeft.short_name || mLeft.name || 'Model Kiri';
+        if (thRight) thRight.innerText = `⭐ ${mRight.short_name || mRight.name || 'Model Kanan'}`;
+
+        const tbody = document.getElementById('h2h-matrix-tbody');
+        if (tbody && Array.isArray(d.matrix)) {
+            tbody.innerHTML = d.matrix.map(row => `
+                <tr>
+                    <td class="py-3 font-semibold text-[var(--text-primary)]">${row.dimension}</td>
+                    <td class="font-mono text-[var(--text-secondary)]">${row.left}</td>
+                    <td class="font-mono font-bold text-amber-400">${row.right}</td>
+                    <td class="text-emerald-400">${row.significance}</td>
+                </tr>
+            `).join('');
         }
     } catch (err) {
         console.error('[H2H Error]:', err);
+    }
+}
+
+function onH2HModelChange() {
+    fetchHeadToHeadData();
+}
+
+// ======== CUSTOM TRADE LOGIC (AUTO VS MANUAL TARGET) ========
+let customTradeConfigCache = null;
+
+async function loadCustomTradeConfig() {
+    try {
+        const res = await fetch('/api/custom_trade');
+        if (!res.ok) return;
+        const cfg = await res.json();
+        customTradeConfigCache = cfg;
+        renderCustomTradeUI('m15', cfg.m15);
+        renderCustomTradeUI('pro', cfg.pro);
+    } catch (e) {
+        console.warn('[Custom Trade Load Error]:', e);
+    }
+}
+
+function renderCustomTradeUI(botKey, bCfg) {
+    if (!bCfg) return;
+    const toggle = document.getElementById(`${botKey}-custom-trade-toggle`);
+    const inputsWrap = document.getElementById(`${botKey}-custom-trade-inputs`);
+    const statusLabel = document.getElementById(`${botKey}-custom-status-label`);
+    const btnAuto = document.getElementById(`${botKey}-mode-auto`);
+    const btnCustom = document.getElementById(`${botKey}-mode-custom`);
+    const inVol = document.getElementById(`${botKey}-input-volume`);
+    const inTp = document.getElementById(`${botKey}-input-tp`);
+    const inSl = document.getElementById(`${botKey}-input-sl`);
+
+    const isEnabled = Boolean(bCfg.enabled);
+    const mode = bCfg.mode || 'auto';
+
+    if (toggle) {
+        if (isEnabled) {
+            toggle.classList.add('active');
+        } else {
+            toggle.classList.remove('active');
+        }
+    }
+
+    if (statusLabel) {
+        statusLabel.innerText = isEnabled
+            ? `Custom Aktif: ${mode === 'auto' ? 'Auto ($8.50/$6.50)' : 'Manual Target'} (${bCfg.volume || 0.01} Lot)`
+            : 'Standar Model AI (Default 0.01 Lot)';
+        statusLabel.className = isEnabled ? 'text-[10px] text-amber-400 font-bold' : 'text-[10px] text-[var(--text-muted)]';
+    }
+
+    if (inVol) inVol.value = bCfg.volume || 0.01;
+    if (inTp) inTp.value = (bCfg.tp_usd || 8.50).toFixed(2);
+    if (inSl) inSl.value = (bCfg.sl_usd || 6.50).toFixed(2);
+
+    if (btnAuto && btnCustom) {
+        if (mode === 'auto') {
+            btnAuto.className = 'flex-1 py-1 rounded-lg text-[11px] font-bold transition-all bg-[var(--card-bg)] text-[var(--text-primary)] shadow-sm';
+            btnCustom.className = 'flex-1 py-1 rounded-lg text-[11px] font-bold transition-all text-[var(--text-muted)] hover:text-amber-400';
+        } else {
+            btnCustom.className = 'flex-1 py-1 rounded-lg text-[11px] font-bold transition-all bg-[var(--card-bg)] text-amber-400 shadow-sm';
+            btnAuto.className = 'flex-1 py-1 rounded-lg text-[11px] font-bold transition-all text-[var(--text-muted)] hover:text-[var(--text-primary)]';
+        }
+    }
+
+    if (inputsWrap) {
+        if (isEnabled) {
+            inputsWrap.classList.remove('disabled-inputs');
+            if (inVol) inVol.disabled = false;
+            if (mode === 'auto') {
+                if (inTp) inTp.disabled = true;
+                if (inSl) inSl.disabled = true;
+            } else {
+                if (inTp) inTp.disabled = false;
+                if (inSl) inSl.disabled = false;
+            }
+        } else {
+            inputsWrap.classList.add('disabled-inputs');
+            if (inVol) inVol.disabled = true;
+            if (inTp) inTp.disabled = true;
+            if (inSl) inSl.disabled = true;
+        }
+    }
+}
+
+async function toggleCustomTrade(botKey) {
+    if (!customTradeConfigCache || !customTradeConfigCache[botKey]) {
+        await loadCustomTradeConfig();
+    }
+    const currentEnabled = customTradeConfigCache ? customTradeConfigCache[botKey]?.enabled : false;
+    const newEnabled = !currentEnabled;
+
+    try {
+        const res = await fetch('/api/custom_trade', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                bot: botKey,
+                enabled: newEnabled
+            })
+        });
+        if (res.ok) {
+            const data = await res.json();
+            customTradeConfigCache = data.config;
+            renderCustomTradeUI(botKey, data.config[botKey]);
+            showNotification(`Custom Trade ${botKey.toUpperCase()}: ${newEnabled ? 'DIAKTIFKAN' : 'DINONAKTIFKAN (Standar)'}`, newEnabled ? 'success' : 'info');
+        }
+    } catch (e) {
+        showNotification(`Gagal mengubah Custom Trade ${botKey}: ${e.message}`, 'error');
+    }
+}
+
+async function setCustomTradeMode(botKey, mode) {
+    try {
+        const res = await fetch('/api/custom_trade', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                bot: botKey,
+                mode: mode
+            })
+        });
+        if (res.ok) {
+            const data = await res.json();
+            customTradeConfigCache = data.config;
+            renderCustomTradeUI(botKey, data.config[botKey]);
+            showNotification(`Mode Target ${botKey.toUpperCase()}: ${mode === 'auto' ? '⚡ Auto Standar ($8.50 TP / $6.50 SL)' : '⚙️ Manual Target'}`, 'info');
+        }
+    } catch (e) {
+        showNotification(`Gagal mengatur mode: ${e.message}`, 'error');
+    }
+}
+
+async function saveCustomTradeConfig(botKey) {
+    const inVol = document.getElementById(`${botKey}-input-volume`);
+    const inTp = document.getElementById(`${botKey}-input-tp`);
+    const inSl = document.getElementById(`${botKey}-input-sl`);
+
+    const vol = parseFloat(inVol?.value || '0.01');
+    const tp = parseFloat(inTp?.value || '8.50');
+    const sl = parseFloat(inSl?.value || '6.50');
+
+    try {
+        const res = await fetch('/api/custom_trade', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                bot: botKey,
+                volume: vol,
+                tp_usd: tp,
+                sl_usd: sl
+            })
+        });
+        if (res.ok) {
+            const data = await res.json();
+            customTradeConfigCache = data.config;
+            renderCustomTradeUI(botKey, data.config[botKey]);
+            showNotification(`Parameter Custom Trade ${botKey.toUpperCase()} disimpan: Lot ${vol}, TP $${tp}, SL $${sl}`, 'success');
+        }
+    } catch (e) {
+        showNotification(`Gagal menyimpan parameter: ${e.message}`, 'error');
     }
 }
 
@@ -1377,7 +1859,22 @@ function updateEvalSummaryCards(trades) {
     const isPresMode = localStorage.getItem('presentationMode') === 'true';
     const list = trades.filter(t => !isPresMode || (!((t.model || '').includes('M5') || (t.model || '').includes('PRO') || (t.model || '').includes('Proprietary'))));
     const total = list.length;
-    if (total === 0) return;
+    const winEl = document.getElementById('eval-win-total');
+    const winDesc = document.getElementById('eval-win-desc');
+    const lossEl = document.getElementById('eval-loss-total');
+    const lossDesc = document.getElementById('eval-loss-desc');
+    const bepEl = document.getElementById('eval-bep-total');
+    const bepDesc = document.getElementById('eval-bep-desc');
+    const el75m = document.getElementById('eval-75m-total');
+    const desc75m = document.getElementById('eval-75m-desc');
+
+    if (total === 0) {
+        if (winEl) winEl.textContent = '0 Menang (0.0%)';
+        if (lossEl) lossEl.textContent = '0 Kalah (0.0%)';
+        if (bepEl) bepEl.textContent = '0 Auto BEP (0.0%)';
+        if (el75m) el75m.textContent = '0.0% (0/0)';
+        return;
+    }
 
     const wins = list.filter(t => t.result === 'WIN' || (t.profit && t.profit > 0.50 && !String(t.result).includes('BEP')));
     const losses = list.filter(t => t.result === 'LOSS' || (t.profit && t.profit < -0.50));
@@ -1389,13 +1886,6 @@ function updateEvalSummaryCards(trades) {
     const lossPct = ((losses.length / total) * 100).toFixed(1);
     const bepPct = ((totalBeps / total) * 100).toFixed(1);
     const dirAcc = (((wins.length + bepRebounds.length) / total) * 100).toFixed(1);
-
-    const winEl = document.getElementById('eval-win-total');
-    const winDesc = document.getElementById('eval-win-desc');
-    const lossEl = document.getElementById('eval-loss-total');
-    const lossDesc = document.getElementById('eval-loss-desc');
-    const bepEl = document.getElementById('eval-bep-total');
-    const bepDesc = document.getElementById('eval-bep-desc');
 
     if (winEl) winEl.textContent = `${wins.length} Menang (${winPct}%)`;
     if (winDesc) {
@@ -1418,8 +1908,6 @@ function updateEvalSummaryCards(trades) {
     });
     const pct75m = total > 0 ? ((selaras75m.length / total) * 100).toFixed(1) : '0.0';
 
-    const el75m = document.getElementById('eval-75m-total');
-    const desc75m = document.getElementById('eval-75m-desc');
     if (el75m) el75m.textContent = `${pct75m}% (${selaras75m.length}/${total})`;
     if (desc75m) {
         desc75m.textContent = `Arah prediksi model pada candle ke-5 (75m horizon): ${selaras75m.length} dari ${total} transaksi terbukti selaras searah entry.`;
@@ -1828,6 +2316,7 @@ async function fetchTunnelInfo() {
 }
 
 let qrPollingTimer = null;
+let lastRenderedQrKey = '';
 
 async function openQrBarcodeModal() {
     const modal = document.getElementById('qr-barcode-modal');
@@ -1835,18 +2324,24 @@ async function openQrBarcodeModal() {
     modal.classList.remove('hidden');
     modal.classList.add('flex');
 
+    const info = await fetchTunnelInfo();
+    // Jika tunnel publik belum siap, gunakan Wi-Fi Lokal sementara
+    if (!info || (!info.tunnel_online && !info.public_url)) {
+        currentQrMode = 'local';
+    }
+
     await updateQrDisplay();
 
-    // Polling otomatis tiap 2 detik jika Cloudflare masih menghubungkan
+    // Polling tiap 4 detik jika tunnel masih dalam proses start
     if (qrPollingTimer) clearInterval(qrPollingTimer);
     qrPollingTimer = setInterval(async () => {
-        const info = await fetchTunnelInfo();
-        if (info && info.public_url) {
+        const freshInfo = await fetchTunnelInfo();
+        if (freshInfo && (freshInfo.tunnel_online || freshInfo.public_url)) {
             await updateQrDisplay();
             clearInterval(qrPollingTimer);
             qrPollingTimer = null;
         }
-    }, 2000);
+    }, 4000);
 }
 
 function closeQrBarcodeModal() {
@@ -1862,6 +2357,7 @@ function closeQrBarcodeModal() {
 
 async function switchQrMode(mode) {
     currentQrMode = mode;
+    lastRenderedQrKey = '';
     await updateQrDisplay();
 }
 
@@ -1876,17 +2372,24 @@ async function updateQrDisplay() {
 
     if (!tabPublic || !tabLocal || !statusPill || !qrImg || !urlText) return;
 
-    const pubUrl = info?.public_url || '';
+    const pubUrl = info?.public_url || 'https://refinish-deduce-feline.ngrok-free.dev';
+    const isPubOnline = Boolean(info?.tunnel_online || info?.public_url);
     const locUrl = info?.mobile_url || ('http://' + window.location.hostname + ':5000');
 
     if (currentQrMode === 'public') {
         tabPublic.className = "flex-1 py-2 text-xs font-bold rounded-xl transition-all bg-emerald-500 text-white shadow-sm cursor-pointer";
         tabLocal.className = "flex-1 py-2 text-xs font-bold rounded-xl transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer";
 
-        if (pubUrl) {
-            statusPill.innerText = "🟢 CLOUDFLARE HTTPS AKTIF (AKSES BEBAS DI LUAR RUMAH / KUOTA)";
+        if (isPubOnline) {
+            statusPill.innerText = "🟢 NGROK HTTPS AKTIF (DOMAIN STATIS PERMANEN - BEBAS KUOTA/HP)";
             statusPill.className = "text-[11px] font-bold text-emerald-400 tracking-wide uppercase";
-            qrImg.src = `/api/qrcode?mode=public&t=${Date.now()}`;
+            
+            const qrKey = `public:${pubUrl}`;
+            if (lastRenderedQrKey !== qrKey) {
+                lastRenderedQrKey = qrKey;
+                qrImg.onerror = function() { this.onerror = null; this.src = "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=" + encodeURIComponent(pubUrl); };
+                qrImg.src = `/api/qrcode?mode=public&url=${encodeURIComponent(pubUrl)}`;
+            }
             urlText.innerText = pubUrl;
             urlText.href = pubUrl;
             if (openBtn) {
@@ -1894,19 +2397,32 @@ async function updateQrDisplay() {
                 openBtn.style.display = 'inline-flex';
             }
         } else {
-            statusPill.innerText = "⏳ CLOUDFLARE TUNNEL SEDANG DIHUBUNGKAN... (3-5 DETIK)";
+            statusPill.innerText = "⏳ MENYAMBUNGKAN TUNNEL STATIS... (ATAU GUNAKAN TAB WI-FI LOKAL)";
             statusPill.className = "text-[11px] font-bold text-amber-400 tracking-wide uppercase";
-            urlText.innerText = "Menunggu URL publik HTTPS siap...";
-            urlText.removeAttribute('href');
-            if (openBtn) openBtn.style.display = 'none';
+            urlText.innerText = "Sedang menghubungkan ke " + pubUrl;
+            urlText.href = pubUrl;
+            if (openBtn) openBtn.style.display = 'inline-flex';
+
+            const qrKey = `public:fallback:${pubUrl}`;
+            if (lastRenderedQrKey !== qrKey) {
+                lastRenderedQrKey = qrKey;
+                qrImg.onerror = function() { this.onerror = null; this.src = "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=" + encodeURIComponent(pubUrl); };
+                qrImg.src = `/api/qrcode?mode=public&url=${encodeURIComponent(pubUrl)}`;
+            }
         }
     } else {
         tabPublic.className = "flex-1 py-2 text-xs font-bold rounded-xl transition-all text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer";
         tabLocal.className = "flex-1 py-2 text-xs font-bold rounded-xl transition-all bg-sky-500 text-white shadow-sm cursor-pointer";
 
-        statusPill.innerText = "📶 WI-FI LOKAL AKTIF (SATU JARINGAN)";
+        statusPill.innerText = "📶 WI-FI LOKAL AKTIF (SATU JARINGAN DENGAN LAPTOP)";
         statusPill.className = "text-[11px] font-bold text-sky-400 tracking-wide uppercase";
-        qrImg.src = `/api/qrcode?mode=local&t=${Date.now()}`;
+        
+        const qrKey = `local:${locUrl}`;
+        if (lastRenderedQrKey !== qrKey) {
+            lastRenderedQrKey = qrKey;
+            qrImg.onerror = function() { this.onerror = null; this.src = "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=" + encodeURIComponent(locUrl); };
+            qrImg.src = `/api/qrcode?mode=local&url=${encodeURIComponent(locUrl)}`;
+        }
         urlText.innerText = locUrl;
         urlText.href = locUrl;
         if (openBtn) {
@@ -1963,10 +2479,13 @@ let proPortfolioDataCache = null;
 
 async function fetchProPortfolioJourney() {
     try {
-        const res = await fetch('/api/portfolio/journey?bot=pro');
+        const res = await fetch('/api/portfolio/journey?bot=pro&_t=' + Date.now());
         if (!res.ok) return;
         proPortfolioDataCache = await res.json();
         renderProEquityCurveChart();
+        if (proPortfolioDataCache && proPortfolioDataCache.summary) {
+            updateProDashboardCards(proPortfolioDataCache.summary);
+        }
     } catch (err) {
         console.error('[PRO Portfolio Journey Error]:', err);
     }
@@ -1993,8 +2512,18 @@ function renderProEquityCurveChart() {
     const canvas = document.getElementById('proEquityChartCanvas');
     if (!canvas) return;
 
-    const rawCurve = proPortfolioDataCache.curve || [];
-    if (rawCurve.length === 0) return;
+    let rawCurve = proPortfolioDataCache.curve || [];
+    if (rawCurve.length === 0) {
+        rawCurve = [
+            { index: 0, label: 'Mulai', balance: 500.0, drawdown_pct: 0.0 },
+            { index: 0, label: 'Saat Ini', balance: 500.0, drawdown_pct: 0.0 }
+        ];
+    } else if (rawCurve.length === 1) {
+        rawCurve = [
+            rawCurve[0],
+            { ...rawCurve[0], label: 'Saat Ini', index: 0 }
+        ];
+    }
 
     const isDark = document.body.classList.contains('dark-mode');
     const labels = rawCurve.map(c => c.index === 0 ? 'Mulai' : `T#${c.index}`);
@@ -2226,7 +2755,7 @@ async function fetchProTradesHistory() {
         const tbody = document.getElementById('pro-rekap-trades-tbody');
         if (!tbody) return;
         if (!trades || trades.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="15" class="text-center py-6 text-[var(--text-muted)]">Belum ada riwayat transaksi Proprietary PRO V6. Engine siap mengeksekusi sinyal...</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="15" class="text-center py-8 text-[var(--text-muted)] font-medium">Belum ada riwayat transaksi pada model PRO ini. Saldo Akun Mandiri: $500.00 USD (0 Trade). Engine siap mengeksekusi sinyal baru...</td></tr>`;
             return;
         }
         let runningBal = 500.00;
@@ -2259,52 +2788,82 @@ async function fetchProTradesHistory() {
     }
 }
 
+function filterProRecapTable() {
+    const q = (document.getElementById('pro-rekap-search-input')?.value || '').toLowerCase().trim();
+    const rows = document.querySelectorAll('#pro-rekap-trades-tbody tr');
+    rows.forEach(r => {
+        if (!q) {
+            r.style.display = '';
+            return;
+        }
+        const text = r.innerText.toLowerCase();
+        r.style.display = text.includes(q) ? '' : 'none';
+    });
+}
+
 async function fetchProDiagnosticsData() {
     try {
         const res = await fetch('/api/diagnostics?bot_filter=pro_only');
         if (!res.ok) return;
         const diag = await res.json();
         const tbody = document.getElementById('pro-eval-diagnostics-tbody');
-        if (!tbody) return;
+        const elWin = document.getElementById('pro-eval-win-total');
+        const elLoss = document.getElementById('pro-eval-loss-total');
+        const elBep = document.getElementById('pro-eval-bep-total');
+        const elMicro = document.getElementById('pro-eval-micro-total');
+
         if (!diag || diag.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-[var(--text-muted)]">Belum ada data evaluasi Proprietary PRO V6...</td></tr>`;
+            if (elWin) elWin.innerText = '0 Trade';
+            if (elLoss) elLoss.innerText = '0 Trade';
+            if (elBep) elBep.innerText = '0 Trade';
+            if (elMicro) elMicro.innerText = '0% (0 Trade)';
+            if (tbody) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-[var(--text-muted)] font-medium">Belum ada data evaluasi transaksi untuk model PRO aktif ini (Saldo Awal: $500.00 USD). Menunggu eksekusi sinyal live...</td></tr>`;
+            }
             return;
         }
 
         let wins = 0, losses = 0, beps = 0;
+        let selarasCount = 0, totalValidCount = 0;
         diag.forEach(d => {
             const r = (d.result || '').toUpperCase();
             const p = Number(d.profit || 0);
             if (r === 'WIN' || p > 0.30) wins++;
             else if (r === 'BEP' || (p >= 0 && p <= 0.30)) beps++;
             else if (r === 'LOSS' || p < 0) losses++;
-        });
 
-        const elWin = document.getElementById('pro-eval-win-total');
-        const elLoss = document.getElementById('pro-eval-loss-total');
-        const elBep = document.getElementById('pro-eval-bep-total');
-        const elMicro = document.getElementById('pro-eval-micro-total');
+            const val75 = (d.validation_75m || d.validasi_75m || '').toUpperCase();
+            if (val75.includes('SELARAS') || val75.includes('BERHASIL')) {
+                selarasCount++;
+                totalValidCount++;
+            } else if (val75.includes('TIDAK') || val75.includes('GAGAL')) {
+                totalValidCount++;
+            }
+        });
 
         if (elWin) elWin.innerText = `${wins} Trade`;
         if (elLoss) elLoss.innerText = `${losses} Trade`;
         if (elBep) elBep.innerText = `${beps} Trade`;
-        if (elMicro) elMicro.innerText = `100% Selaras`;
+        const selarasPct = totalValidCount > 0 ? ((selarasCount / totalValidCount) * 100).toFixed(1) : (wins + losses > 0 ? ((wins / (wins + losses)) * 100).toFixed(1) : '100.0');
+        if (elMicro) elMicro.innerText = `${selarasPct}% (${selarasCount}/${totalValidCount > 0 ? totalValidCount : diag.length})`;
 
-        tbody.innerHTML = diag.map(d => {
-            const pnl = Number(d.profit || 0);
-            const resClass = d.result === 'WIN' ? 'badge-win' : (d.result === 'LOSS' ? 'badge-loss' : 'badge-bep');
-            return `
-            <tr>
-                <td class="font-mono">${d.ticket}</td>
-                <td>${d.time_close || d.time_open}</td>
-                <td><span class="badge-pill ${d.type === 'BUY' ? 'bg-blue-500/10 text-blue-400' : 'bg-red-500/10 text-red-400'} font-bold">${d.type}</span></td>
-                <td class="font-mono">$${(d.entry_price || 0).toFixed(2)}</td>
-                <td class="font-mono">$${(d.exit_price || 0).toFixed(2)}</td>
-                <td class="font-bold ${pnl >= 0 ? 'text-[#007a4d]' : 'text-[#b91c1c]'}">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</td>
-                <td><span class="badge-pill ${resClass}">${d.result}</span></td>
-                <td class="text-xs text-[var(--text-secondary)]">${d.diagnostic_text || d.lesson_learned || 'Evaluasi Sinyal PRO V6 Dual-Engine'}</td>
-            </tr>`;
-        }).join('');
+        if (tbody) {
+            tbody.innerHTML = diag.map(d => {
+                const pnl = Number(d.profit || 0);
+                const resClass = d.result === 'WIN' ? 'badge-win' : (d.result === 'LOSS' ? 'badge-loss' : 'badge-bep');
+                return `
+                <tr>
+                    <td class="font-mono">${d.ticket}</td>
+                    <td>${d.time_close || d.time_open}</td>
+                    <td><span class="badge-pill ${d.type === 'BUY' ? 'bg-blue-500/10 text-blue-400' : 'bg-red-500/10 text-red-400'} font-bold">${d.type}</span></td>
+                    <td class="font-mono">$${(d.entry_price || 0).toFixed(2)}</td>
+                    <td class="font-mono">$${(d.exit_price || 0).toFixed(2)}</td>
+                    <td class="font-bold ${pnl >= 0 ? 'text-[#007a4d]' : 'text-[#b91c1c]'}">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</td>
+                    <td><span class="badge-pill ${resClass}">${d.result}</span></td>
+                    <td class="text-xs text-[var(--text-secondary)]">${d.diagnostic_text || d.lesson_learned || d.reason || 'Evaluasi Sinyal PRO Model Execution'}</td>
+                </tr>`;
+            }).join('');
+        }
     } catch (e) {
         console.error('Error fetchProDiagnosticsData:', e);
     }
@@ -2320,5 +2879,602 @@ window.fetchProPortfolioJourney = fetchProPortfolioJourney;
 window.switchProSubTab = switchProSubTab;
 window.fetchProTradesHistory = fetchProTradesHistory;
 window.fetchProDiagnosticsData = fetchProDiagnosticsData;
+
+// ============================================================
+// MODEL REGISTRY & MULTI-MODEL PROFILE SYSTEM
+// ============================================================
+let _modelRegistryData = null;
+let _activeSkripsiModelId = 'SKRIPSI-65F-V19';
+let _activeProModelId = 'PRO-73F-V20';
+let _selectedModelId = 'SKRIPSI-65F-V19';
+let _currentModelSubTab = 'history';
+let _currentMatrixFilter = 'all';
+let _currentModelTrades = [];
+
+async function fetchModelRegistryData() {
+    try {
+        const resp = await fetch('/api/models/registry');
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        _modelRegistryData = await resp.json();
+        if (_modelRegistryData.active_skripsi_model_id) {
+            _activeSkripsiModelId = _modelRegistryData.active_skripsi_model_id;
+        }
+        if (_modelRegistryData.active_pro_model_id) {
+            _activeProModelId = _modelRegistryData.active_pro_model_id;
+        }
+        if (!_selectedModelId || _selectedModelId === 'SKRIPSI-65F-OCT23') {
+            _selectedModelId = _activeSkripsiModelId || 'SKRIPSI-65F-V19';
+        }
+        updateEngineHeaderBadges();
+        renderModelSelectorButtons();
+        renderModelRegistryUI();
+        await loadModelTrades(_selectedModelId);
+        renderComparativeMatrix();
+    } catch (err) {
+        console.error('Error fetchModelRegistryData:', err);
+    }
+}
+
+function renderModelSelectorButtons() {
+    const container = document.getElementById('model-selector-container');
+    if (!container || !_modelRegistryData || !_modelRegistryData.models) return;
+    
+    let html = '';
+    _modelRegistryData.models.forEach(m => {
+        const isSelected = (m.id === _selectedModelId);
+        const isActiveSk = (m.id === _activeSkripsiModelId && _activeSkripsiModelId !== 'OFF');
+        const isActivePro = ((m.id === _activeProModelId || (m.id === "PRO-65F-OCT23" && ["PRO-65F-OCT23", "PRO-77F-OCT23"].includes(_activeProModelId))) && _activeProModelId !== 'OFF');
+        
+        let icon = '📊';
+        if (m.id.includes('SKRIPSI')) icon = '🎓';
+        else if (m.id.includes('PRO-73F') || m.id.includes('CHAMP')) icon = '🏆';
+        else if (m.id.includes('MASTER')) icon = '👑';
+        else if (m.id.includes('PRO-65F')) icon = '⚡';
+        else if (m.id.includes('CAUSAL')) icon = '🛡️';
+        else if (m.id.includes('ARSIP') || m.id.includes('OCT') || m.id.includes('PURE')) icon = '📜';
+        else if (m.id.includes('ARGON')) icon = '🔬';
+
+        let badgeBorder = 'border-blue-500/30 bg-blue-500/20 text-blue-400';
+        if (m.badge_color === 'emerald') badgeBorder = 'border-emerald-500/30 bg-emerald-500/20 text-emerald-400';
+        else if (m.badge_color === 'amber') badgeBorder = 'border-amber-500/30 bg-amber-500/20 text-amber-400';
+        else if (m.badge_color === 'purple') badgeBorder = 'border-purple-500/30 bg-purple-500/20 text-purple-400';
+        else if (m.badge_color === 'rose') badgeBorder = 'border-rose-500/30 bg-rose-500/20 text-rose-400';
+
+        let ringStyle = '';
+        if (isActiveSk && isActivePro) ringStyle = 'box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.9);';
+        else if (isActiveSk) ringStyle = 'box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.9);';
+        else if (isActivePro) ringStyle = 'box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.9);';
+
+        const activeClass = isSelected ? 'active-model-btn' : '';
+        const titleColor = m.badge_color === 'emerald' ? 'text-emerald-400' : (m.badge_color === 'amber' ? 'text-amber-400' : 'text-blue-400');
+
+        html += `
+            <button onclick="selectModelProfile('${m.id}')" id="btn-model-${m.id}" style="${ringStyle}" class="model-select-btn ${activeClass} flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer">
+                <span class="text-base">${icon}</span>
+                <div class="flex flex-col text-left">
+                    <span class="font-bold ${titleColor}">${m.short_name || m.name}</span>
+                    <span class="text-[9px] opacity-80" id="pill-sub-${m.id}">${m.total_trades || 0} Trade • Saldo $${Number(m.current_balance || 500).toFixed(2)}</span>
+                </div>
+                <span class="ml-1 text-[9px] px-1.5 py-0.5 rounded border ${badgeBorder}">${m.badge || 'PROFIL'}</span>
+            </button>
+        `;
+    });
+    container.innerHTML = html;
+}
+
+function updateEngineHeaderBadges() {
+    const elSkripsi = document.getElementById('header-skripsi-engine-name');
+    const elPro = document.getElementById('header-pro-engine-name');
+    const badgeSkripsi = document.getElementById('header-skripsi-engine-badge');
+    const badgePro = document.getElementById('header-pro-engine-badge');
+
+    if (_activeSkripsiModelId === 'OFF') {
+        if (elSkripsi) elSkripsi.innerText = 'NONAKTIF (OFF)';
+        if (badgeSkripsi) {
+            badgeSkripsi.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 text-zinc-400 border border-zinc-700 text-xs font-bold';
+            const dot = badgeSkripsi.querySelector('.w-2');
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-zinc-500';
+        }
+    } else if (_modelRegistryData && _modelRegistryData.models) {
+        const mSkripsi = _modelRegistryData.models.find(m => m.id === _activeSkripsiModelId);
+        if (elSkripsi && mSkripsi) elSkripsi.innerText = mSkripsi.name;
+        if (badgeSkripsi) {
+            badgeSkripsi.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 text-blue-500 border border-blue-500/20 text-xs font-bold';
+            const dot = badgeSkripsi.querySelector('.w-2');
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-blue-500';
+        }
+    }
+
+    if (_activeProModelId === 'OFF') {
+        if (elPro) elPro.innerText = 'NONAKTIF (OFF)';
+        if (badgePro) {
+            badgePro.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 text-zinc-400 border border-zinc-700 text-xs font-bold';
+            const dot = badgePro.querySelector('.w-2');
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-zinc-500';
+        }
+    } else if (_modelRegistryData && _modelRegistryData.models) {
+        const mPro = _modelRegistryData.models.find(m => m.id === _activeProModelId || (m.id === "PRO-65F-OCT23" && ["PRO-65F-OCT23", "PRO-77F-OCT23"].includes(_activeProModelId)));
+        if (elPro && mPro) elPro.innerText = mPro.name;
+        if (badgePro) {
+            badgePro.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20 text-xs font-bold';
+            const dot = badgePro.querySelector('.w-2');
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+        }
+    }
+}
+
+function selectModelProfile(modelId) {
+    _selectedModelId = modelId;
+    
+    renderModelSelectorButtons();
+    renderModelRegistryUI();
+    loadModelTrades(modelId);
+}
+
+async function activateModelForEngine(targetEngine) {
+    if (!_selectedModelId) return;
+    const btn = document.getElementById(`btn-activate-${targetEngine}`);
+    const btnText = document.getElementById(`btn-activate-${targetEngine}-text`);
+    const engineLabel = targetEngine === 'pro' ? 'Mesin PRO (Magic 155701)' : 'Mesin Skripsi (Magic 123242)';
+
+    if (btnText) btnText.innerText = 'Memasang...';
+    if (btn) btn.disabled = true;
+
+    try {
+        const resp = await fetch('/api/models/activate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model_id: _selectedModelId, target_engine: targetEngine })
+        });
+        const res = await resp.json();
+        if (res.status === 'success' || res.status === 'ok') {
+            if (targetEngine === 'pro') {
+                _activeProModelId = _selectedModelId;
+            } else {
+                _activeSkripsiModelId = _selectedModelId;
+            }
+            if (_modelRegistryData && _modelRegistryData.models) {
+                _modelRegistryData.active_skripsi_model_id = _activeSkripsiModelId;
+                _modelRegistryData.active_pro_model_id = _activeProModelId;
+                _modelRegistryData.models.forEach(m => {
+                    m.is_active_skripsi = (m.id === _activeSkripsiModelId && _activeSkripsiModelId !== 'OFF');
+                    m.is_active_pro = ((m.id === _activeProModelId || (m.id === "PRO-65F-OCT23" && ["PRO-65F-OCT23", "PRO-77F-OCT23"].includes(_activeProModelId))) && _activeProModelId !== 'OFF');
+                    m.is_active = m.is_active_skripsi || m.is_active_pro;
+                });
+            }
+
+            updateEngineHeaderBadges();
+
+            // Auto-Reset Cache: Hapus data lama agar dashboard langsung reset bersih ke data model baru!
+            proPortfolioDataCache = null;
+            portfolioDataCache = null;
+
+            renderModelSelectorButtons();
+            renderModelRegistryUI();
+
+            // Refresh otomatis instan seluruh endpoint
+            fetchLiveData();
+            fetchPortfolioJourney();
+            if (typeof fetchProPortfolioJourney === 'function') fetchProPortfolioJourney();
+            if (typeof fetchProTradesHistory === 'function') fetchProTradesHistory();
+            if (typeof fetchProDiagnosticsData === 'function') fetchProDiagnosticsData();
+
+            showNotification(`✅ Model '${res.model_name || _selectedModelId}' aktif di ${engineLabel}. Data portofolio auto-reset independen!`, 'success');
+        } else {
+            alert('Gagal memasang model: ' + (res.message || 'Error'));
+        }
+    } catch (err) {
+        console.error('Error activateModelForEngine:', err);
+        alert('Gagal memasang model: ' + err.message);
+    } finally {
+        if (btn) btn.disabled = false;
+        if (btnText) btnText.innerText = targetEngine === 'pro' ? 'Pasang di Mesin PRO' : 'Pasang di Mesin Skripsi';
+    }
+}
+
+async function deactivateEngine(targetEngine) {
+    const engineLabel = targetEngine === 'pro' ? 'Mesin PRO (Magic 155701)' : 'Mesin Skripsi (Magic 123242)';
+    if (!confirm(`Apakah Anda yakin ingin MEMATIKAN ${engineLabel} (Mode OFF)?\n\nBot tidak akan mengeksekusi sinyal apapun sampai Anda mengaktifkan model kembali.`)) {
+        return;
+    }
+
+    try {
+        const resp = await fetch('/api/models/activate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model_id: 'OFF', target_engine: targetEngine })
+        });
+        const res = await resp.json();
+        if (res.status === 'success' || res.status === 'ok') {
+            if (targetEngine === 'pro') {
+                _activeProModelId = 'OFF';
+            } else {
+                _activeSkripsiModelId = 'OFF';
+            }
+            if (_modelRegistryData && _modelRegistryData.models) {
+                _modelRegistryData.active_skripsi_model_id = _activeSkripsiModelId;
+                _modelRegistryData.active_pro_model_id = _activeProModelId;
+                _modelRegistryData.models.forEach(m => {
+                    m.is_active_skripsi = (m.id === _activeSkripsiModelId && _activeSkripsiModelId !== 'OFF');
+                    m.is_active_pro = (m.id === _activeProModelId && _activeProModelId !== 'OFF');
+                    m.is_active = m.is_active_skripsi || m.is_active_pro;
+                });
+            }
+
+            updateEngineHeaderBadges();
+
+            // Auto-Reset Cache
+            proPortfolioDataCache = null;
+            portfolioDataCache = null;
+
+            renderModelSelectorButtons();
+            renderModelRegistryUI();
+
+            fetchLiveData();
+            fetchPortfolioJourney();
+            if (typeof fetchProPortfolioJourney === 'function') fetchProPortfolioJourney();
+            if (typeof fetchProTradesHistory === 'function') fetchProTradesHistory();
+            if (typeof fetchProDiagnosticsData === 'function') fetchProDiagnosticsData();
+
+            showNotification(`${engineLabel} berhasil DINONAKTIFKAN (OFF).`, 'info');
+        } else {
+            alert('Gagal mematikan mesin: ' + (res.message || 'Error'));
+        }
+    } catch (err) {
+        console.error('Error deactivateEngine:', err);
+        alert('Gagal mematikan mesin: ' + err.message);
+    }
+}
+
+function renderModelRegistryUI() {
+    if (!_modelRegistryData || !_modelRegistryData.models) return;
+    const model = _modelRegistryData.models.find(m => m.id === _selectedModelId) || _modelRegistryData.models[0];
+    if (!model) return;
+
+    const isActiveSkripsi = (_selectedModelId === _activeSkripsiModelId);
+    const isActivePro = (_selectedModelId === _activeProModelId || (_selectedModelId === 'PRO-65F-OCT23' && ['PRO-65F-OCT23', 'PRO-77F-OCT23'].includes(_activeProModelId)));
+
+    // Update selector pills highlight & active indicator
+    _modelRegistryData.models.forEach(m => {
+        const btn = document.getElementById(`btn-model-${m.id}`);
+        if (btn) {
+            if (m.id === _selectedModelId) {
+                btn.classList.add('active-model-btn');
+            } else {
+                btn.classList.remove('active-model-btn');
+            }
+            if (m.id === _activeSkripsiModelId) {
+                btn.style.boxShadow = '0 0 0 2px rgba(59, 130, 246, 0.8)';
+            } else if (m.id === _activeProModelId || (m.id === 'PRO-65F-OCT23' && ['PRO-65F-OCT23', 'PRO-77F-OCT23'].includes(_activeProModelId))) {
+                btn.style.boxShadow = '0 0 0 2px rgba(245, 158, 11, 0.8)';
+            } else {
+                btn.style.boxShadow = '';
+            }
+        }
+        // Update live pill subtitle
+        const pillSub = document.getElementById(`pill-sub-${m.id}`);
+        if (pillSub) {
+            pillSub.innerText = `${m.total_trades} Trade • Saldo $${Number(m.current_balance).toFixed(2)}`;
+        }
+    });
+
+    // Badges & Headers
+    const elBadge = document.getElementById('model-profile-badge');
+    const elId = document.getElementById('model-profile-id');
+    const elGen = document.getElementById('model-profile-gen');
+    const elTitle = document.getElementById('model-profile-title');
+    const elDesc = document.getElementById('model-profile-desc');
+    const elTpsl = document.getElementById('model-profile-tpsl');
+    const elParams = document.getElementById('model-profile-params');
+
+    if (elBadge) {
+        if (isActiveSkripsi && isActivePro) {
+            elBadge.innerText = '⚡ AKTIF DI SKRIPSI & PRO';
+            elBadge.className = 'px-2.5 py-0.5 rounded text-[10px] font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 animate-pulse';
+        } else if (isActiveSkripsi) {
+            elBadge.innerText = '🎓 SEDANG AKTIF DI SKRIPSI';
+            elBadge.className = 'px-2.5 py-0.5 rounded text-[10px] font-extrabold bg-blue-500/20 text-blue-400 border border-blue-500/30';
+        } else if (isActivePro) {
+            elBadge.innerText = '🏆 SEDANG AKTIF DI PRO';
+            elBadge.className = 'px-2.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-500/20 text-amber-400 border border-amber-500/30';
+        } else {
+            elBadge.innerText = model.badge || 'PROFIL TERSEDIA';
+            elBadge.className = `px-2.5 py-0.5 rounded text-[10px] font-extrabold ${model.badge_color === 'emerald' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : (model.badge_color === 'blue' ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : (model.badge_color === 'amber' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-purple-500/20 text-purple-400 border border-purple-500/30'))}`;
+        }
+    }
+    if (elId) elId.innerText = model.id;
+    if (elGen) elGen.innerText = `• ${model.generation} (${model.role})`;
+    if (elTitle) elTitle.innerText = model.name;
+    if (elDesc) elDesc.innerText = model.description;
+    if (elTpsl) elTpsl.innerText = `TP: $${Number(model.tp_dollars || 8.5).toFixed(2)} • SL: $${Number(model.sl_dollars || 6.5).toFixed(2)}`;
+    if (elParams) elParams.innerText = `${model.features_count || 65} Fitur • ${model.horizon_bars || 5} Bar H`;
+
+    // Dual-Engine Activation Buttons & Active Indicators
+    const wrapperSkripsi = document.getElementById('wrapper-active-skripsi');
+    const wrapperPro = document.getElementById('wrapper-active-pro');
+    const badgeSkripsi = document.getElementById('badge-active-skripsi');
+    const badgePro = document.getElementById('badge-active-pro');
+    const btnSkripsi = document.getElementById('btn-activate-skripsi');
+    const btnPro = document.getElementById('btn-activate-pro');
+
+    if (wrapperSkripsi) {
+        wrapperSkripsi.style.display = isActiveSkripsi ? 'inline-flex' : 'none';
+    }
+    if (badgeSkripsi) {
+        badgeSkripsi.style.display = isActiveSkripsi ? 'inline-flex' : 'none';
+    }
+    if (btnSkripsi) {
+        btnSkripsi.style.display = isActiveSkripsi ? 'none' : 'inline-flex';
+    }
+
+    if (wrapperPro) {
+        wrapperPro.style.display = isActivePro ? 'inline-flex' : 'none';
+    }
+    if (badgePro) {
+        badgePro.style.display = isActivePro ? 'inline-flex' : 'none';
+    }
+    if (btnPro) {
+        btnPro.style.display = isActivePro ? 'none' : 'inline-flex';
+    }
+
+    // 6 Financial Metrics
+    const elBal = document.getElementById('model-stat-balance');
+    const elIdr = document.getElementById('model-stat-idr');
+    const elPnl = document.getElementById('model-stat-pnl');
+    const elRoi = document.getElementById('model-stat-roi');
+    const elWr = document.getElementById('model-stat-wr');
+    const elWl = document.getElementById('model-stat-wl-count');
+    const elRatio = document.getElementById('model-stat-ratio');
+    const elOosPnl = document.getElementById('model-stat-oos-pnl');
+    const elOosDet = document.getElementById('model-stat-oos-detail');
+    const elWhipTitle = document.getElementById('model-stat-whipsaw-title');
+
+    const curBal = Number(model.current_balance !== undefined ? model.current_balance : 500.0);
+    const initBal = Number(model.starting_balance !== undefined ? model.starting_balance : 500.0);
+    const pnl = Number(model.net_pnl_usd !== undefined ? model.net_pnl_usd : 0.0);
+    const wr = Number(model.win_rate !== undefined ? model.win_rate : 0.0);
+    const wins = Number(model.wins !== undefined ? model.wins : 0);
+    const losses = Number(model.losses !== undefined ? model.losses : 0);
+    const beps = Number(model.beps !== undefined ? model.beps : 0);
+
+    if (elBal) elBal.innerText = `$${curBal.toFixed(2)}`;
+    if (elIdr) elIdr.innerText = `Rp ${Number(model.net_pnl_idr || (pnl * 16200)).toLocaleString('id-ID')}`;
+    if (elPnl) {
+        elPnl.innerText = `${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}`;
+        elPnl.className = `text-lg font-bold font-mono ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-500'} mt-0.5 block`;
+    }
+    if (elRoi) {
+        const roi = initBal > 0 ? ((pnl / initBal) * 100).toFixed(2) : '0.00';
+        elRoi.innerText = `${roi >= 0 ? '+' : ''}${roi}% ROI`;
+        elRoi.className = `text-[10px] ${roi >= 0 ? 'text-emerald-500 font-bold' : 'text-rose-500 font-bold'}`;
+    }
+    if (elWr) elWr.innerText = `${wr.toFixed(1)}%`;
+    if (elWl) {
+        if (beps > 0) {
+            elWl.innerText = `${wins}W / ${beps}B / ${losses}L`;
+        } else {
+            elWl.innerText = `${wins} Win / ${losses} Loss`;
+        }
+    }
+    if (elRatio) {
+        const ratio = Number(model.loss_win_ratio !== undefined ? model.loss_win_ratio : (wins > 0 ? (losses / wins) : 0.0));
+        elRatio.innerText = `${ratio.toFixed(2)}x`;
+        elRatio.className = `text-lg font-bold font-mono ${ratio <= 0.50 ? 'text-emerald-400' : 'text-rose-400'} mt-0.5 block`;
+    }
+    if (elOosPnl) {
+        const oosPnl = Number(model.oos_pnl_usd || 0.0);
+        elOosPnl.innerText = `${oosPnl >= 0 ? '+' : ''}$${oosPnl.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+    }
+    if (elOosDet) elOosDet.innerText = `${model.oos_5k_trades || 0} Trade • ${model.oos_win_rate || 0}% WR`;
+    if (elWhipTitle) elWhipTitle.innerText = (model.whipsaw_status || 'Stabil').split('(')[0].trim();
+}
+
+async function loadModelTrades(modelId) {
+    try {
+        const resp = await fetch(`/api/models/trades/${modelId}`);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        _currentModelTrades = await resp.json();
+        
+        // Update subtab count badge
+        const countBadge = document.getElementById('subtab-count-history');
+        if (countBadge) countBadge.innerText = _currentModelTrades.length;
+
+        renderModelTradesTable();
+    } catch (e) {
+        console.error('Error loadModelTrades:', e);
+    }
+}
+
+function switchModelSubTab(subTabId) {
+    _currentModelSubTab = subTabId;
+    
+    // Toggle active buttons
+    const btnHist = document.getElementById('btn-subtab-history');
+    const btnMat = document.getElementById('btn-subtab-matrix');
+    const contentHist = document.getElementById('model-subtab-content-history');
+    const contentMat = document.getElementById('model-subtab-content-matrix');
+
+    if (subTabId === 'history') {
+        if (btnHist) btnHist.classList.add('active');
+        if (btnMat) btnMat.classList.remove('active');
+        if (contentHist) contentHist.classList.remove('hidden');
+        if (contentMat) contentMat.classList.add('hidden');
+    } else {
+        if (btnHist) btnHist.classList.remove('active');
+        if (btnMat) btnMat.classList.add('active');
+        if (contentHist) contentHist.classList.add('hidden');
+        if (contentMat) contentMat.classList.remove('hidden');
+        renderComparativeMatrix();
+    }
+}
+
+function renderModelTradesTable() {
+    const tbody = document.getElementById('model-trades-tbody');
+    if (!tbody) return;
+
+    if (_currentModelTrades.length === 0) {
+        tbody.innerHTML = `
+        <tr>
+            <td colspan="11" class="text-center py-12 px-4">
+                <div class="flex flex-col items-center justify-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center text-2xl font-bold">👑</div>
+                    <div class="font-bold text-sm text-[var(--text-primary)]">Model Baru Bersih — Belum Memiliki Histori Transaksi Riil Live</div>
+                    <p class="text-xs text-[var(--text-secondary)] max-w-lg leading-relaxed text-center">
+                        Saldo Akun: <span class="font-mono font-bold text-emerald-400">$500.00 USD</span> (Modal Bersih Awal, 0 WIN / 0 LOSS). Transaksi live akan otomatis tercatat di sini begitu model diaktifkan dan bot MT5 mengeksekusi sinyal di market.
+                    </p>
+                    <span class="badge-pill bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold px-3 py-1 mt-1">
+                        Audit OOS 5.000 Candle: 891 Trade • 69.2% Win Rate • +$3,151.65 USD
+                    </span>
+                </div>
+            </td>
+        </tr>`;
+        return;
+    }
+
+    const query = (document.getElementById('model-trade-search')?.value || '').toLowerCase();
+    const statusFilter = document.getElementById('model-trade-status-filter')?.value || 'ALL';
+
+    const filtered = _currentModelTrades.filter(t => {
+        const matchQuery = !query || 
+            String(t.ticket || '').toLowerCase().includes(query) ||
+            String(t.time || t.time_close || '').toLowerCase().includes(query) ||
+            String(t.type || '').toLowerCase().includes(query) ||
+            String(t.result || '').toLowerCase().includes(query);
+        
+        const res = (t.result || '').toUpperCase();
+        const matchStatus = statusFilter === 'ALL' || res === statusFilter;
+        return matchQuery && matchStatus;
+    });
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" class="text-center py-6 text-xs text-[var(--text-muted)]">Tidak ada data transaksi yang cocok dengan filter pencarian.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = filtered.map(t => {
+        const pnl = Number(t.profit !== undefined ? t.profit : (t.pnl !== undefined ? t.pnl : 0));
+        const res = (t.result || (pnl > 0 ? 'WIN' : (pnl < 0 ? 'LOSS' : 'BEP'))).toUpperCase();
+        const resClass = res === 'WIN' ? 'badge-win' : (res === 'LOSS' ? 'badge-loss' : 'badge-bep');
+        const typeClass = (t.type || '').toUpperCase() === 'BUY' ? 'bg-blue-500/10 text-blue-400' : 'bg-red-500/10 text-red-400';
+        const entry = Number(t.entry || t.open_price || t.entry_price || 0);
+        const sl = Number(t.sl || t.stop_loss || 0);
+        const tp = Number(t.tp || t.take_profit || 0);
+        const bal = Number(t.balance || 0);
+
+        return `
+        <tr class="hover:bg-[var(--card-subtle-bg)] transition-colors">
+            <td class="p-3 font-mono text-[11px] text-[var(--text-primary)] font-bold">#${t.ticket || t.trade_no || '-'}</td>
+            <td class="p-3 text-[11px] text-[var(--text-secondary)] whitespace-nowrap">${t.time || t.time_close || t.time_open || '-'}</td>
+            <td class="p-3"><span class="badge-pill ${typeClass} font-bold text-[10px] px-2 py-0.5">${t.type || 'BUY'}</span></td>
+            <td class="p-3 font-mono text-[11px]">${(Number(t.lot || 0.01)).toFixed(2)}</td>
+            <td class="p-3 font-mono text-[11px]">$${entry > 0 ? entry.toFixed(2) : '-'}</td>
+            <td class="p-3 font-mono text-[11px] text-rose-400">$${sl > 0 ? sl.toFixed(2) : '-'}</td>
+            <td class="p-3 font-mono text-[11px] text-emerald-400">$${tp > 0 ? tp.toFixed(2) : '-'}</td>
+            <td class="p-3 font-mono font-bold text-[11px] ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-500'}">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</td>
+            <td class="p-3 font-mono font-bold text-[11px] text-[var(--text-primary)]">$${bal > 0 ? bal.toFixed(2) : '-'}</td>
+            <td class="p-3"><span class="badge-pill ${resClass} font-bold text-[10px] px-2 py-0.5">${res}</span></td>
+            <td class="p-3">
+                <span class="inline-flex items-center gap-1 text-[10px] font-semibold ${res === 'WIN' ? 'text-emerald-400' : 'text-rose-400'}">
+                    ${res === 'WIN' ? '🎯 Selaras (Akurat)' : '⚠️ Whipsaw / Anomali'}
+                </span>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+function filterModelTradesTable() {
+    renderModelTradesTable();
+}
+
+function renderComparativeMatrix() {
+    const tbody = document.getElementById('model-matrix-tbody');
+    if (!tbody || !_modelRegistryData || !_modelRegistryData.comparative_matrix) return;
+
+    let items = _modelRegistryData.comparative_matrix;
+
+    if (_currentMatrixFilter === 'saved') {
+        items = items.filter(r => r.is_saved);
+    } else if (_currentMatrixFilter === 'different') {
+        items = items.filter(r => r.is_different);
+    } else if (_currentMatrixFilter === 'loss_v4') {
+        items = items.filter(r => r.orig_res === 'LOSS');
+    }
+
+    tbody.innerHTML = items.map(r => {
+        const v4ResClass = r.orig_res === 'WIN' ? 'badge-win' : 'badge-loss';
+        const isV7Win = r.v7_res === 'WIN';
+        const isV7Standby = r.v7_sig === 'STANDBY';
+        
+        let impactBadge = '';
+        if (r.is_saved && isV7Win) {
+            impactBadge = `<span class="badge-pill bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold text-[10px] px-2 py-0.5">🎯 FLIP LOSS ➔ WIN (+$8.15)</span>`;
+        } else if (r.is_saved && isV7Standby) {
+            impactBadge = `<span class="badge-pill bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold text-[10px] px-2 py-0.5">🛡️ HINDARI LOSS (Hemat $6.50)</span>`;
+        } else if (isV7Win) {
+            impactBadge = `<span class="badge-pill bg-emerald-500/10 text-emerald-400 font-semibold text-[10px] px-2 py-0.5">✅ Selaras Menang (+$8.15)</span>`;
+        } else {
+            impactBadge = `<span class="badge-pill bg-rose-500/10 text-rose-400 font-semibold text-[10px] px-2 py-0.5">⚠️ Terkena SL (-$6.50)</span>`;
+        }
+
+        const v5Class = r.v5_decision.includes('WIN') ? 'text-emerald-400' : (r.v5_decision.includes('LOSS') ? 'text-rose-400' : 'text-[var(--text-muted)]');
+        const v6Class = r.v6_decision.includes('WIN') ? 'text-emerald-400' : (r.v6_decision.includes('LOSS') ? 'text-rose-400' : 'text-[var(--text-muted)]');
+        const v7Class = isV7Win ? 'text-emerald-400 font-extrabold' : (isV7Standby ? 'text-amber-400 font-bold' : 'text-rose-400 font-bold');
+
+        return `
+        <tr class="hover:bg-[var(--card-subtle-bg)] transition-colors ${r.is_saved ? 'bg-emerald-500/[0.03]' : ''}">
+            <td class="p-3 font-mono font-bold text-[11px] text-[var(--text-primary)]">#${r.trade_no}</td>
+            <td class="p-3 text-[11px] text-[var(--text-secondary)] whitespace-nowrap">${r.time}</td>
+            <td class="p-3">
+                <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-[11px]">${r.orig_type}</span>
+                    <span class="badge-pill ${v4ResClass} text-[9px] px-1.5 py-0.2">${r.orig_res}</span>
+                </div>
+            </td>
+            <td class="p-3 font-mono text-[11px] ${v5Class}">${r.v5_decision}</td>
+            <td class="p-3 font-mono text-[11px] ${v6Class}">${r.v6_decision}</td>
+            <td class="p-3 font-mono text-[11px] ${v7Class}">
+                <div class="flex items-center gap-1">
+                    <span>${r.v7_decision}</span>
+                    ${isV7Win ? '⭐' : ''}
+                </div>
+            </td>
+            <td class="p-3 font-mono text-[10px] text-[var(--text-secondary)]">
+                <span class="text-blue-400">${r.v7_prob_buy}% B</span> / 
+                <span class="text-rose-400">${r.v7_prob_sell}% S</span> / 
+                <span class="text-[var(--text-muted)]">${r.v7_prob_noise}% N</span>
+            </td>
+            <td class="p-3 whitespace-nowrap">${impactBadge}</td>
+        </tr>`;
+    }).join('');
+}
+
+function filterCompMatrix(filterType) {
+    _currentMatrixFilter = filterType;
+    
+    // Update active button state
+    ['all', 'saved', 'different', 'loss_v4'].forEach(ft => {
+        const btn = document.getElementById(`filter-matrix-${ft}`);
+        if (btn) {
+            if (ft === filterType) {
+                btn.classList.add('active-matrix-filter');
+            } else {
+                btn.classList.remove('active-matrix-filter');
+            }
+        }
+    });
+
+    renderComparativeMatrix();
+}
+
+// Model Registry global window exports
+window.fetchModelRegistryData = fetchModelRegistryData;
+window.selectModelProfile = selectModelProfile;
+window.activateModelForEngine = activateModelForEngine;
+window.activateSelectedModel = activateModelForEngine;
+window.deactivateEngine = deactivateEngine;
+window.switchModelSubTab = switchModelSubTab;
+window.filterModelTradesTable = filterModelTradesTable;
+window.filterCompMatrix = filterCompMatrix;
+
 
 

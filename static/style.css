@@ -566,6 +566,13 @@ body.dark-mode .theme-switch-knob {
     transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+.prob-bar-fill-noise {
+    height: 100%;
+    background-color: #06b6d4;
+    border-radius: var(--radius-pill);
+    transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
 /* ======== CUSTOM TRADE PILL INPUTS ======== */
 .pill-input {
     background-color: var(--pill-bg);
@@ -916,6 +923,62 @@ body.dark-mode img[src*="LOGO NEWS.png"] {
 /* Active Nav SVG Accent Color */
 .nav-link-item.active svg {
     color: var(--accent-green);
+}
+
+/* ======== MODEL REGISTRY & MULTI-ENGINE STYLES ======== */
+.model-select-btn {
+    background-color: var(--card-subtle-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.model-select-btn:hover {
+    background-color: var(--pill-bg);
+    border-color: var(--accent-green);
+    color: var(--text-primary);
+}
+.model-select-btn.active-model-btn {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.25) 100%);
+    border-color: var(--accent-green);
+    color: var(--text-primary);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+}
+
+.subtab-btn {
+    background-color: var(--card-subtle-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.subtab-btn:hover {
+    color: var(--text-primary);
+    background-color: var(--pill-bg);
+}
+.subtab-btn.active {
+    background-color: var(--accent-green);
+    border-color: var(--accent-green);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+}
+
+.matrix-filter-btn {
+    background-color: var(--card-subtle-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.matrix-filter-btn:hover {
+    background-color: var(--pill-bg);
+    color: var(--text-primary);
+}
+.matrix-filter-btn.active-matrix-filter {
+    background-color: var(--pill-bg);
+    border-color: var(--accent-green);
+    color: var(--accent-green);
+    font-weight: 700;
 }
 
 

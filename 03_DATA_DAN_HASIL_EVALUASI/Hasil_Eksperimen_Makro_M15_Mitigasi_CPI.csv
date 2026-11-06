@@ -1,0 +1,8 @@
+Waktu_Bar,Open_Price,Close_Price,Low_Price,High_Price,Model_V52_Prob_Buy,Model_V52_Conf,Model_V52_Aksi,Macro_Pre_Tension,Macro_Danger_Zone,DXY_Shock_Z,DXY_Kausal_Status,Model_V53_Prob_Buy,Model_V53_Conf,Model_V53_Aksi,Dampak_Proteksi
+2026-10-14 18:45:00,4149.1,4150.8,4148.5,4151.2,54.2,54.2,STANDBY,0.81,0,0.12,Pra-Rilis,55.8,55.8,STANDBY,Menahan diri menjelang rilis berita (tidak ada posisi menggantung).
+2026-10-14 19:00:00,4150.8,4151.4,4150.2,4152.0,57.4,57.4,STANDBY,0.88,1,0.16,Pra-Rilis,51.2,51.2,STANDBY / 🛑 BLOCKED,Mencegah Overlapping Horizon 75M: Menolak buka posisi baru 30m sebelum berita.
+2026-10-14 19:15:00,4151.4,4152.3,4150.9,4152.8,58.9,58.9,STANDBY,0.94,1,0.19,Pra-Rilis,49.5,50.5,STANDBY / 🛑 BLOCKED,Eksekusi ditahan 15 menit sebelum pengumuman CPI (zero leakage).
+2026-10-14 19:30:00,4152.35,4131.2,4127.88,4153.1,61.8,61.8,❌ NEKAT BUY @ 4152.35,1.0,1,0.19,Saat Detik Buka 19:30:00,44.1,55.9,🛑 BLOCKED (STANDBY),100% TERHINDAR DARI SLIPPAGE EKSTREM -$24.47 USD! (Pre_Tension=1.00 & Danger=1)
+2026-10-14 19:45:00,4131.2,4135.6,4129.5,4137.4,39.5,60.5,SELL (60.5%),0.0,1,3.14,Terkunci Pasca Bar 19:30 Tutup,47.0,53.0,🛑 BLOCKED (STANDBY),"Bar 19:30 resmi tutup, lonjakan DXY (+3.14s) tercatat kausal; tahan masuk saat spread lebar."
+2026-10-14 20:00:00,4135.6,4133.9,4132.1,4136.8,60.2,60.2,BUY (60.2%),0.0,1,2.85,Post-Decay Aktif,46.8,53.2,🛑 BLOCKED (STANDBY),DXY_Shock_Z (+2.85s) mencegah sinyal counter-trend BUY yang melawan arus penguatan Dolar.
+2026-10-14 20:15:00,4133.9,4129.5,4128.0,4134.5,43.9,56.1,STANDBY,0.0,0,2.58,Post-Decay Aktif,36.6,63.4,✅ SELL (Conf: 63.4%),"Jendela bahaya selesai (Danger_Zone=0), masuk SELL searah rezim Hawkish CPI."

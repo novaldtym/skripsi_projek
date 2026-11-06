@@ -5,12 +5,12 @@ a = Analysis(
     ['Desktop_App_Modern.py'],
     pathex=[],
     binaries=[],
-    datas=[('templates', 'templates'), ('static', 'static')],
-    hiddenimports=['webview', 'clr', 'openpyxl', 'pandas', 'qrcode', 'psutil', 'MetaTrader5', 'Macro_Economic_News_Engine', 'Scenario_Evaluator_Engine', 'Auto_Logger_Forward_Testing', 'Web_Dashboard_Server'],
+    datas=[],
+    hiddenimports=[],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=['torch', 'torchvision', 'torchaudio', 'scipy', 'matplotlib', 'IPython', 'nbformat', 'zmq'],
+    excludes=[],
     noarchive=False,
     optimize=0,
 )
@@ -35,5 +35,4 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['app_icon.ico'],
 )
