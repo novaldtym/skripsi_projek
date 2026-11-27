@@ -86,21 +86,18 @@ def add_bab1_to_doc(b):
 
     # 1.2 Rumusan Masalah
     b.add_h2("1.2 Rumusan Masalah")
-    b.add_p_no_indent("Berdasarkan latar belakang masalah yang telah diuraikan, rumusan masalah dalam penelitian ini difokuskan sebagai berikut:")
+    b.add_p_no_indent("Berdasarkan latar belakang masalah yang telah diuraikan, rumusan masalah dalam penelitian ini dirumuskan dalam bentuk pernyataan masalah sebagai berikut:")
     b.add_bullet(
         "1.",
-        "Bagaimanakah kinerja klasifikasi model LightGBM Baseline dalam memprediksi arah pergerakan harga XAUUSD pada horizon 75 menit (T+5) "
-        "menggunakan 65 fitur kanonikal multidomain yang dibangun secara kausal?"
+        "Tingginya volatilitas, sifat non-linear, dan derau (noise) pada pergerakan harga intraday XAUUSD memerlukan perancangan model klasifikasi probabilistik 3-kelas menggunakan algoritma LightGBM Baseline pada horizon 75 menit (T+5) dengan mengintegrasikan fitur kanonikal multidomain yang dibangun secara kausal."
     )
     b.add_bullet(
         "2.",
-        "Bagaimanakah besarnya peningkatan kinerja klasifikasi yang dicapai oleh model LightGBM Tuned setelah dilakukan optimasi hyperparameter "
-        "dan regularisasi defensif dibandingkan dengan konfigurasi Baseline serta model benchmark (XGBoost dan Random Forest) pada data uji out-of-sample?"
+        "Kebutuhan akan peningkatan ketahanan generalisasi dan kalibrasi probabilitas posterior menuntut penerapan skema optimasi hyperparameter dan regularisasi defensif (LightGBM Tuned) guna mengungguli konfigurasi Baseline serta model benchmark (XGBoost dan Random Forest) pada data uji out-of-sample."
     )
     b.add_bullet(
         "3.",
-        "Bagaimanakah kontribusi relatif kelompok fitur intermarket DXY, makroekonomi struktur jangka panjang, dan konteks multi-timeframe "
-        "terhadap performa model LightGBM berdasarkan analisis Normalized Relative Feature Gain dan pengujian Leave-One-Domain-Out Ablation?"
+        "Kompleksitas fusi multi-sumber menuntut pembuktian empiris mengenai kontribusi relatif kelompok fitur intermarket DXY, proksi kalender makroekonomi, dan konteks multi-timeframe terhadap kinerja diskriminatif model melalui analisis Normalized Relative Feature Gain dan pengujian Leave-One-Domain-Out (LODO) Ablation."
     )
 
     # 1.3 Batasan Masalah

@@ -1,0 +1,352 @@
+{
+  "dataset": {
+    "n_total": 56622,
+    "start": "2024-07-01 00:00:00",
+    "end": "2026-11-20 11:00:00",
+    "oos_start": "2026-09-06 23:45:00",
+    "oos_bars": 5000
+  },
+  "tabel_4_1": [
+    {
+      "attr": "XAUUSD Close ($)",
+      "mean": 3638.31081,
+      "std": 815.690421,
+      "min": 2319.408,
+      "max": 5585.967,
+      "kurt": -1.22,
+      "skew": 0.07
+    },
+    {
+      "attr": "XAUUSD Log-Return M15",
+      "mean": 8e-06,
+      "std": 0.001461,
+      "min": -0.036512,
+      "max": 0.042955,
+      "kurt": 45.74,
+      "skew": -0.6
+    },
+    {
+      "attr": "DXY Close (Poin)",
+      "mean": 101.081737,
+      "std": 3.176919,
+      "min": 95.688,
+      "max": 110.089,
+      "kurt": -0.12,
+      "skew": 0.92
+    },
+    {
+      "attr": "DXY Log-Return M15",
+      "mean": -0.0,
+      "std": 0.000424,
+      "min": -0.010765,
+      "max": 0.009225,
+      "kurt": 32.9,
+      "skew": -0.14
+    },
+    {
+      "attr": "Spread Broker ($/oz)",
+      "mean": 1.351838,
+      "std": 0.370787,
+      "min": 0.44,
+      "max": 23.46,
+      "kurt": 226.2,
+      "skew": 5.08
+    }
+  ],
+  "tabel_4_2": [
+    {
+      "model": "Dummy (Prior)",
+      "acc": 35.08,
+      "f1": 17.31,
+      "ovr_auc": 0.5,
+      "dir_auc": 0.5,
+      "log_loss": 1.1029
+    },
+    {
+      "model": "Random Forest (120 Trees)",
+      "acc": 35.26,
+      "f1": 32.87,
+      "ovr_auc": 0.5244,
+      "dir_auc": 0.5408,
+      "log_loss": 1.096
+    },
+    {
+      "model": "XGBoost (Depth 4, Hist)",
+      "acc": 36.34,
+      "f1": 35.43,
+      "ovr_auc": 0.5275,
+      "dir_auc": 0.5359,
+      "log_loss": 1.0982
+    },
+    {
+      "model": "LightGBM Baseline (Default)",
+      "acc": 36.24,
+      "f1": 36.09,
+      "ovr_auc": 0.5347,
+      "dir_auc": 0.5585,
+      "log_loss": 1.1098
+    },
+    {
+      "model": "LightGBM Tuned REF-27 (Usulan Skripsi)",
+      "acc": 35.72,
+      "f1": 35.19,
+      "ovr_auc": 0.5299,
+      "dir_auc": 0.5511,
+      "log_loss": 1.0986
+    },
+    {
+      "model": "PRO-V28 Ensemble (60% LGBM + 40% XGB)",
+      "acc": 35.4,
+      "f1": 34.7,
+      "ovr_auc": 0.5292,
+      "dir_auc": 0.5458,
+      "log_loss": 1.0982
+    }
+  ],
+  "tabel_4_3": [
+    {
+      "label": "Tanpa Selective Gate (Semua Argmax, GK>=0)",
+      "cov_pct": 100.0,
+      "trades": 478,
+      "win": 172,
+      "loss": 306,
+      "wr": 35.98,
+      "pnl": 221.54,
+      "pf": 1.07,
+      "dd": 425.95,
+      "tr_mo": 187.5
+    },
+    {
+      "label": "Margin >= 0,04 + GK >= 0,75 (Aktif)",
+      "cov_pct": 43.76,
+      "trades": 338,
+      "win": 119,
+      "loss": 219,
+      "wr": 35.21,
+      "pnl": 175.02,
+      "pf": 1.07,
+      "dd": 248.93,
+      "tr_mo": 132.5
+    },
+    {
+      "label": "Margin >= 0,06 + GK >= 0,80 (Moderat)",
+      "cov_pct": 26.76,
+      "trades": 252,
+      "win": 90,
+      "loss": 162,
+      "wr": 35.71,
+      "pnl": 26.22,
+      "pf": 1.01,
+      "dd": 217.15,
+      "tr_mo": 98.8
+    },
+    {
+      "label": "Margin >= 0,08 + GK >= 0,85 (REF-27 Resmi)",
+      "cov_pct": 16.52,
+      "trades": 164,
+      "win": 60,
+      "loss": 104,
+      "wr": 36.59,
+      "pnl": 124.57,
+      "pf": 1.1,
+      "dd": 185.05,
+      "tr_mo": 64.3
+    },
+    {
+      "label": "Margin >= 0,10 + GK >= 0,85 (Selektif Ketat)",
+      "cov_pct": 11.26,
+      "trades": 117,
+      "win": 41,
+      "loss": 76,
+      "wr": 35.04,
+      "pnl": 76.3,
+      "pf": 1.09,
+      "dd": 160.29,
+      "tr_mo": 45.9
+    }
+  ],
+  "tabel_4_4": [
+    {
+      "rank": 1,
+      "feature": "DXY_H4_Trend_Z",
+      "gain_pct": 5.44,
+      "cum_pct": 5.44
+    },
+    {
+      "rank": 2,
+      "feature": "Trend_H4_Bull",
+      "gain_pct": 5.42,
+      "cum_pct": 10.86
+    },
+    {
+      "rank": 3,
+      "feature": "Range_24H_Ratio",
+      "gain_pct": 5.33,
+      "cum_pct": 16.19
+    },
+    {
+      "rank": 4,
+      "feature": "VarRatio_4_16",
+      "gain_pct": 4.37,
+      "cum_pct": 20.56
+    },
+    {
+      "rank": 5,
+      "feature": "Dist_PDH",
+      "gain_pct": 4.15,
+      "cum_pct": 24.7
+    },
+    {
+      "rank": 6,
+      "feature": "GK_Vol_Ratio",
+      "gain_pct": 4.11,
+      "cum_pct": 28.82
+    },
+    {
+      "rank": 7,
+      "feature": "HTF_H4_H1_Concordance",
+      "gain_pct": 3.66,
+      "cum_pct": 32.47
+    },
+    {
+      "rank": 8,
+      "feature": "H1_Trend_Strength",
+      "gain_pct": 3.11,
+      "cum_pct": 35.58
+    },
+    {
+      "rank": 9,
+      "feature": "H4_Dist_EMA50",
+      "gain_pct": 2.56,
+      "cum_pct": 38.14
+    },
+    {
+      "rank": 10,
+      "feature": "Macro_Volatility_Regime",
+      "gain_pct": 2.53,
+      "cum_pct": 40.67
+    },
+    {
+      "rank": 11,
+      "feature": "Weekly_Range_Pos",
+      "gain_pct": 2.42,
+      "cum_pct": 43.08
+    },
+    {
+      "rank": 12,
+      "feature": "MTF_Trend_Align",
+      "gain_pct": 2.41,
+      "cum_pct": 45.5
+    },
+    {
+      "rank": 13,
+      "feature": "XAU_DXY_Corr24",
+      "gain_pct": 2.35,
+      "cum_pct": 47.85
+    },
+    {
+      "rank": 14,
+      "feature": "Macro_Pre_Event_Tension",
+      "gain_pct": 2.01,
+      "cum_pct": 49.86
+    },
+    {
+      "rank": 15,
+      "feature": "Dist_24H_High",
+      "gain_pct": 1.91,
+      "cum_pct": 51.76
+    }
+  ],
+  "tabel_4_5": [
+    {
+      "config": "All_97F (Model Penuh REF-27)",
+      "n_feats": 97,
+      "model": "All_97F (Model Penuh REF-27)",
+      "acc": 35.72,
+      "f1": 35.19,
+      "ovr_auc": 0.5299,
+      "dir_auc": 0.5511,
+      "log_loss": 1.0986,
+      "trades": 164,
+      "win": 60,
+      "loss": 104,
+      "wr": 36.59,
+      "pnl": 124.57,
+      "pf": 1.1,
+      "dd": 185.05,
+      "tr_mo": 64.3
+    },
+    {
+      "config": "Ablasi DXY_Upgraded_12F",
+      "n_feats": 85,
+      "model": "Ablasi DXY_Upgraded_12F",
+      "acc": 35.58,
+      "f1": 35.02,
+      "ovr_auc": 0.5387,
+      "dir_auc": 0.5626,
+      "log_loss": 1.0957,
+      "trades": 151,
+      "win": 56,
+      "loss": 95,
+      "wr": 37.09,
+      "pnl": 151.33,
+      "pf": 1.13,
+      "dd": 147.29,
+      "tr_mo": 59.2
+    },
+    {
+      "config": "Ablasi MTF_H1_H4",
+      "n_feats": 82,
+      "model": "Ablasi MTF_H1_H4",
+      "acc": 35.22,
+      "f1": 33.75,
+      "ovr_auc": 0.5169,
+      "dir_auc": 0.5127,
+      "log_loss": 1.1017,
+      "trades": 187,
+      "win": 64,
+      "loss": 123,
+      "wr": 34.22,
+      "pnl": 37.15,
+      "pf": 1.03,
+      "dd": 189.62,
+      "tr_mo": 73.3
+    },
+    {
+      "config": "Ablasi Makro_Sesi",
+      "n_feats": 86,
+      "model": "Ablasi Makro_Sesi",
+      "acc": 35.92,
+      "f1": 35.18,
+      "ovr_auc": 0.5256,
+      "dir_auc": 0.5458,
+      "log_loss": 1.0992,
+      "trades": 169,
+      "win": 60,
+      "loss": 109,
+      "wr": 35.5,
+      "pnl": 112.97,
+      "pf": 1.09,
+      "dd": 192.2,
+      "tr_mo": 66.3
+    },
+    {
+      "config": "Ablasi SMC_Geom_Vol",
+      "n_feats": 36,
+      "model": "Ablasi SMC_Geom_Vol",
+      "acc": 36.64,
+      "f1": 36.16,
+      "ovr_auc": 0.5297,
+      "dir_auc": 0.5437,
+      "log_loss": 1.098,
+      "trades": 153,
+      "win": 64,
+      "loss": 89,
+      "wr": 41.83,
+      "pnl": 436.01,
+      "pf": 1.41,
+      "dd": 124.92,
+      "tr_mo": 60.0
+    }
+  ]
+}

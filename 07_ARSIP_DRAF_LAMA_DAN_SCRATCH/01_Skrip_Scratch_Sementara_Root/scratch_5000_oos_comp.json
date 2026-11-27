@@ -1,0 +1,42 @@
+{
+  "skripsi_kanonikal": {
+    "trades": 154,
+    "win": 60,
+    "loss": 94,
+    "wr": 38.96,
+    "ratio": 0.64,
+    "pnl": 224.8,
+    "pf": 1.21,
+    "dd": 149.89
+  },
+  "skripsi_loosened": {
+    "trades": 204,
+    "win": 74,
+    "loss": 130,
+    "wr": 36.27,
+    "ratio": 0.57,
+    "pnl": 156.82,
+    "pf": 1.12,
+    "dd": 132.56
+  },
+  "pro_alpha": {
+    "trades": 279,
+    "win": 96,
+    "loss": 183,
+    "wr": 34.41,
+    "ratio": 0.52,
+    "pnl": 321.57,
+    "pf": 1.19,
+    "dd": 234.45
+  },
+  "pro_moderat": {
+    "trades": 260,
+    "win": 93,
+    "loss": 167,
+    "wr": 35.77,
+    "ratio": 0.56,
+    "pnl": 227.78,
+    "pf": 1.14,
+    "dd": 243.79
+  }
+}

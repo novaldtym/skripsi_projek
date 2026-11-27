@@ -1,0 +1,914 @@
+{
+  "seg_3a": [
+    {
+      "type": "h2",
+      "text": "3.1 Kerangka Kerja Penelitian"
+    },
+    {
+      "type": "p",
+      "text": "Penelitian ini menggunakan kerangka *Cross-Industry Standard Process for Data Mining* (CRISP-DM) yang disesuaikan dengan kebutuhan pemodelan klasifikasi pada data deret waktu finansial. Kerangka tersebut digunakan untuk mengorganisasi tahapan penelitian secara sistematis, mulai dari pemahaman masalah hingga evaluasi dan pengujian sistem."
+    },
+    {
+      "type": "p",
+      "text": "Tahapan penelitian terdiri atas enam fase. Fase pertama adalah pemahaman masalah, yaitu mengidentifikasi karakteristik data XAUUSD dan merumuskan permasalahan klasifikasi probabilistik tiga kelas. Fase kedua adalah pemahaman data, yaitu mengumpulkan dan memeriksa data historis XAUUSD, DXY, serta data pada kerangka waktu yang berbeda."
+    },
+    {
+      "type": "p",
+      "text": "Fase ketiga adalah penyiapan data, yang meliputi pemeriksaan kualitas data, penyelarasan stempel waktu, pembentukan fitur prediktor, pembentukan label menggunakan metode *Triple Barrier*, dan pembagian dataset secara kronologis. Fase keempat adalah pemodelan, yaitu melatih LightGBM Baseline, LightGBM Tuned, dan model pembanding. Fase kelima adalah evaluasi, yaitu mengukur kinerja klasifikasi, kualitas estimasi probabilitas, dan kontribusi kelompok fitur. Fase keenam adalah penerapan dan pengujian sistem, yaitu mengintegrasikan model ke dalam modul inferensi serta menguji kesesuaian proses pengambilan data, pembentukan fitur, prediksi, dan pencatatan keluaran."
+    },
+    {
+      "type": "h2",
+      "text": "3.2 Pengumpulan Data"
+    },
+    {
+      "type": "h3",
+      "text": "3.2.1 Sumber dan Karakteristik Data"
+    },
+    {
+      "type": "p",
+      "text": "Data yang digunakan dalam penelitian ini merupakan data sekunder deret waktu finansial yang diperoleh melalui terminal MetaTrader 5 menggunakan pustaka Python MetaTrader5. Instrumen utama yang digunakan adalah XAUUSD pada kerangka waktu 15 menit (M15). Data tambahan meliputi XAUUSD pada kerangka waktu satu jam (H1) dan empat jam (H4), serta Indeks Dolar Amerika Serikat (DXY) sebagai sumber informasi intermarket."
+    },
+    {
+      "type": "p",
+      "text": "Setiap observasi XAUUSD M15 memuat atribut harga Open, High, Low, dan Close, serta atribut tambahan yang tersedia dari sumber data. Data tersebut digunakan sebagai dasar pembentukan fitur prediktor dan label target. Data H1 dan H4 digunakan untuk membentuk fitur konteks *multi-timeframe*, sedangkan DXY digunakan untuk membentuk fitur intermarket."
+    },
+    {
+      "type": "p",
+      "text": "Data dikumpulkan dalam satu snapshot penelitian dan diperiksa berdasarkan urutan waktu, kelengkapan observasi, duplikasi stempel waktu, serta kesesuaian atribut harga. Periode pengamatan dan jumlah observasi yang digunakan dalam eksperimen final dicantumkan setelah proses pemeriksaan dataset selesai."
+    },
+    {
+      "type": "p",
+      "text": "**Untuk tabel jumlah dataset, jangan gunakan angka yang belum disepakati.** Isi dengan struktur berikut:"
+    },
+    {
+      "type": "p",
+      "text": "\\*Angka 5.000 dan 48 merupakan angka yang tercantum dalam rancangan penelitian; tetap cocokkan dengan indeks dataset final."
+    },
+    {
+      "type": "h3",
+      "text": "3.2.2 Proksi Struktur Makroekonomi Berbasis Kalender"
+    },
+    {
+      "type": "p",
+      "text": "Penelitian ini menggunakan fitur berbasis kalender sebagai proksi untuk merepresentasikan periode yang berpotensi berkaitan dengan perubahan kondisi pasar. Fitur tersebut dibentuk berdasarkan aturan penanggalan dan bukan berdasarkan nilai aktual pengumuman ekonomi."
+    },
+    {
+      "type": "p",
+      "text": "Fitur proksi kalender yang digunakan meliputi Is_NFP_Week, Is_CPI_Day, dan Is_FOMC_Week. Setiap fitur diberikan nilai biner sesuai dengan aturan kalender yang diterapkan dalam program. Nilai 1 menunjukkan bahwa observasi berada pada periode kalender yang memenuhi kriteria, sedangkan nilai 0 menunjukkan bahwa observasi tidak memenuhi kriteria."
+    },
+    {
+      "type": "p",
+      "text": "Fitur tersebut tidak merepresentasikan nilai aktual rilis, nilai konsensus, maupun selisih antara nilai aktual dan konsensus. Oleh karena itu, interpretasi fitur dibatasi sebagai proksi waktu kalender dan tidak digunakan untuk menyimpulkan dampak aktual suatu pengumuman ekonomi terhadap harga."
+    },
+    {
+      "type": "h2",
+      "text": "3.3 Prapemrosesan Data dan Penyelarasan Temporal"
+    },
+    {
+      "type": "h3",
+      "text": "3.3.1 Penyelarasan Waktu Intermarket"
+    },
+    {
+      "type": "p",
+      "text": "Data XAUUSD M15 digunakan sebagai indeks waktu acuan dalam proses penyelarasan data intermarket. Data DXY diselaraskan terhadap indeks waktu tersebut menggunakan pendekatan *backward as-of alignment*. Pendekatan ini memilih observasi DXY terakhir yang memiliki stempel waktu tidak lebih baru daripada waktu pengamatan XAUUSD."
+    },
+    {
+      "type": "p",
+      "text": "Secara matematis, untuk setiap waktu pengamatan \\\\(t\\\\), observasi DXY yang digunakan ditentukan berdasarkan:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ t\\_{DXY}^{\\*}=\\max\\\\{s\\mid s\\leq t\\\\} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Nilai DXY yang digunakan adalah:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ DXY_t=DXY(t\\_{DXY}^{\\*}) \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Dengan aturan tersebut, apabila tidak tersedia observasi DXY dengan stempel waktu yang sama, sistem menggunakan observasi DXY terakhir yang telah tersedia. Penyelarasan ini tidak menggunakan observasi yang berasal dari waktu setelah keputusan prediksi."
+    },
+    {
+      "type": "p",
+      "text": "Proses penyelarasan harus memperhatikan perbedaan zona waktu, waktu pembentukan lilin, dan waktu penutupan data. Jumlah kecocokan stempel waktu yang tepat, jumlah observasi yang menggunakan data sebelumnya, serta jeda maksimum perlu dilaporkan berdasarkan hasil pemeriksaan dataset final."
+    },
+    {
+      "type": "h3",
+      "text": "3.3.2 Penanganan Nilai Hilang"
+    },
+    {
+      "type": "p",
+      "text": "Pemeriksaan nilai hilang dilakukan untuk memastikan bahwa setiap fitur memiliki nilai yang dapat diproses oleh model. Penanganan nilai hilang dilakukan berdasarkan karakteristik data dan urutan waktu. Untuk data intermarket, pengisian nilai dapat menggunakan observasi terakhir yang telah tersedia melalui metode *forward fill*, selama metode tersebut sesuai dengan karakteristik sumber data."
+    },
+    {
+      "type": "p",
+      "text": "Penggunaan *backward fill* perlu dihindari pada fitur deret waktu karena dapat mengisi nilai historis menggunakan observasi yang berasal dari masa depan. Apabila nilai suatu fitur belum tersedia dan tidak dapat diisi secara kausal, observasi terkait perlu ditangani berdasarkan aturan prapemrosesan yang ditetapkan sebelum pelatihan model."
+    },
+    {
+      "type": "p",
+      "text": "Jumlah nilai hilang sebelum dan sesudah proses penanganan perlu dicatat sebagai bagian dari pemeriksaan kualitas data."
+    },
+    {
+      "type": "h3",
+      "text": "3.3.3 Pembagian Dataset secara Kronologis"
+    },
+    {
+      "type": "p",
+      "text": "Dataset dibagi secara kronologis untuk mempertahankan urutan waktu antara data pelatihan dan data pengujian. Pembagian dilakukan dengan menempatkan data pelatihan pada bagian awal periode pengamatan, diikuti oleh bagian jeda antarsplit, kemudian data uji *out-of-sample*. Data tambahan setelah periode OOS digunakan apabila diperlukan untuk melengkapi pembentukan label yang membutuhkan pengamatan hingga horizon tertentu."
+    },
+    {
+      "type": "p",
+      "text": "Pemisahan kronologis digunakan agar evaluasi model dilakukan pada observasi yang berada setelah periode data pelatihan. Data uji tidak digunakan dalam proses pelatihan maupun penyetelan hiperparameter. Indeks awal dan akhir setiap bagian, jumlah observasi, serta stempel waktu harus dicantumkan secara konsisten."
+    },
+    {
+      "type": "h3",
+      "text": "3.3.4 Boundary Purging"
+    },
+    {
+      "type": "p",
+      "text": "Pada pembentukan label menggunakan metode *Triple Barrier*, label suatu observasi bergantung pada lintasan harga setelah waktu observasi hingga batas horizon yang ditentukan. Oleh karena itu, pemisahan dataset perlu memperhatikan kemungkinan irisan rentang informasi label pada batas antara data pelatihan dan data pengujian."
+    },
+    {
+      "type": "p",
+      "text": "Untuk mengurangi risiko tersebut, penelitian menerapkan *purging*, yaitu mengeluarkan observasi tertentu di sekitar batas partisi sesuai rentang informasi label yang digunakan. Jumlah observasi yang dikeluarkan ditentukan berdasarkan indeks awal dan akhir rentang purging yang diterapkan pada program."
+    },
+    {
+      "type": "p",
+      "text": "Jumlah observasi purging dihitung menggunakan:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ N\\_{\\text{purge}}=i\\_{\\text{akhir}}-i\\_{\\text{awal}}+1 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "dengan \\\\(i\\_{\\text{awal}}\\\\) dan \\\\(i\\_{\\text{akhir}}\\\\) merupakan indeks awal dan akhir observasi yang dikeluarkan."
+    },
+    {
+      "type": "p",
+      "text": "Apabila penelitian juga menerapkan *embargo* setelah rentang data tertentu, bagian tersebut harus dijelaskan secara terpisah dari purging. Dengan demikian, jumlah observasi yang dikeluarkan dapat ditelusuri berdasarkan aturan pembagian data yang benar-benar diterapkan."
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ t\\_{\\text{split}}-48\\leq t\\leq t\\_{\\text{split}}+48 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "menghasilkan 97 indeks apabila kedua batas dihitung secara inklusif. Jadi, jangan menuliskan rumus itu bersama klaim jumlah 96 observasi sebelum Anda memeriksa indeks yang benar-benar dihapus."
+    },
+    {
+      "type": "h2",
+      "text": "3.4 Rekayasa Fitur Multidomain"
+    },
+    {
+      "type": "h3",
+      "text": "3.4.1 Pengantar Rekayasa Fitur"
+    },
+    {
+      "type": "p",
+      "text": "Rekayasa fitur dilakukan untuk mengubah data historis menjadi representasi numerik yang dapat digunakan oleh algoritma pembelajaran mesin. Fitur dibangun berdasarkan karakteristik harga, volatilitas, struktur pasar, dan informasi intermarket yang relevan terhadap pergerakan XAUUSD."
+    },
+    {
+      "type": "p",
+      "text": "Penelitian ini menggunakan fitur multidomain yang dikelompokkan berdasarkan sumber dan karakteristik informasinya. Setiap fitur memiliki nama, definisi operasional, rumus, sumber data, serta aturan ketersediaan temporal. Pembentukan fitur harus mempertahankan urutan waktu dan tidak menggunakan informasi yang belum tersedia pada waktu keputusan prediksi."
+    },
+    {
+      "type": "p",
+      "text": "Berdasarkan rancangan pengelompokan dalam Bab I, fitur dibagi menjadi empat domain, yaitu:"
+    }
+  ],
+  "seg_3b": [
+    {
+      "type": "h3",
+      "text": "3.4.2 Geometri Candlestick"
+    },
+    {
+      "type": "p",
+      "text": "Untuk geometri lilin, rumus berikut dapat digunakan jika sama dengan implementasi program."
+    },
+    {
+      "type": "p",
+      "text": "Rentang harga:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ Range_t=High_t-Low_t \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Ukuran tubuh:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ Body_t=|Close_t-Open_t| \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Rasio tubuh:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ BodyRatio_t= \\frac{|Close_t-Open_t|} {High_t-Low_t+\\varepsilon} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Sumbu atas:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ UpperWick_t=High_t-\\max(Open_t,Close_t) \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Rasio sumbu atas:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ UpperWickRatio_t= \\frac{UpperWick_t}{Range_t+\\varepsilon} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Sumbu bawah:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ LowerWick_t=\\min(Open_t,Close_t)-Low_t \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Rasio sumbu bawah:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ LowerWickRatio_t= \\frac{LowerWick_t}{Range_t+\\varepsilon} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Arah lilin dapat direpresentasikan menggunakan:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ CandleDirection_t= \\begin{cases} 1,&Close_t>Open_t\\\\\\ -1,&Close_t\\<Open_t\\\\\\ 0,&Close_t=Open_t \\end{cases} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Rasio tersebut merepresentasikan proporsi geometri lilin. Hindari menyebutnya sebagai bukti langsung dominasi institusional atau penolakan pelaku pasar tertentu."
+    },
+    {
+      "type": "h3",
+      "text": "3.4.3 Fitur Return dan Volatilitas"
+    },
+    {
+      "type": "p",
+      "text": "Imbal hasil logaritmik:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ Return_t=\\ln\\left(\\frac{Close_t}{Close\\_{t-1}}\\right) \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Imbal hasil dalam jendela \\\\(n\\\\):"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ Return\\_{n,t}=\\ln\\left(\\frac{Close_t}{Close\\_{t-n}}\\right) \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Volatilitas historis pada jendela \\\\(n\\\\), apabila menggunakan simpangan baku return:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ Volatility\\_{n,t}= \\sqrt{\\frac{1}{n-1} \\sum\\_{j=0}^{n-1}(R\\_{t-j}-\\bar R_t)^2} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "dengan:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ \\bar R_t=\\frac{1}{n}\\sum\\_{j=0}^{n-1}R\\_{t-j} \\\\]"
+    },
+    {
+      "type": "h3",
+      "text": "3.4.4 Garman-Klass Volatility"
+    },
+    {
+      "type": "p",
+      "text": "Jika fitur Garman-Klass digunakan, formulasi varians untuk satu observasi dapat ditulis:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ GK_t= \\frac{1}{2}\\left[\\ln\\left(\\frac{High_t}{Low_t}\\right)\\right]^2 -(2\\ln 2-1) \\left[\\ln\\left(\\frac{Close_t}{Open_t}\\right)\\right]^2 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Untuk jendela \\\\(n\\\\):"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ GKVar\\_{n,t}=\\frac{1}{n}\\sum\\_{j=0}^{n-1}GK\\_{t-j} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Estimasi volatilitas:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ GKVol\\_{n,t}=\\sqrt{\\max(GKVar\\_{n,t},0)} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Apabila fitur `GK_Vol_Ratio` merupakan rasio terhadap nilai pembanding tertentu, definisi pembanding tersebut harus ditulis. Jangan hanya menyebut namanya tanpa rumus."
+    },
+    {
+      "type": "h3",
+      "text": "3.4.5 Fitur Multi-Timeframe"
+    },
+    {
+      "type": "p",
+      "text": "Fitur *multi-timeframe* dibentuk dari indikator dan karakteristik harga XAUUSD pada kerangka waktu H1 dan H4. Indikator tersebut digunakan untuk menggambarkan kecenderungan tren pada kerangka waktu yang lebih tinggi. Nilai indikator hanya digunakan apabila lilin pada kerangka waktu terkait telah selesai terbentuk pada waktu keputusan."
+    },
+    {
+      "type": "p",
+      "text": "Apabila menggunakan EMA, hubungan tren dapat direpresentasikan dengan:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ TrendBull_t= \\begin{cases} 1,&Close_t>EMA\\_{50,t}\\land EMA\\_{50,t}>EMA\\_{200,t}\\\\\\ 0,&\\text{lainnya} \\end{cases} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Namun, rumus ini hanya dapat dipakai jika definisi fitur aktual memang menggunakan dua kondisi tersebut. Jika fitur dalam kode hanya menggunakan harga terhadap EMA 50, jangan menambahkan kondisi EMA 200."
+    },
+    {
+      "type": "h2",
+      "text": "3.5 Formulasi Target Prediksi (*Labeling Formulation*)"
+    },
+    {
+      "type": "p",
+      "text": "Bagian ini perlu diperbaiki secara hati-hati karena terdapat ketidaksesuaian antara rumus TP/SL, uraian rasio R:R, dan keterangan batas pada naskah Anda."
+    },
+    {
+      "type": "h3",
+      "text": "3.5.1 Penentuan Batas Harga"
+    },
+    {
+      "type": "p",
+      "text": "Rancangan dalam dokumen mencantumkan rumus:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ ZoneSL_t= \\min\\left( 1.50\\times ATR\\_{14,t}, \\max(0.75\\times ATR\\_{14,t},2.50) \\right) \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Rumus tersebut menghasilkan jarak Stop Loss berdasarkan ATR dengan batas minimum dan maksimum yang ditetapkan."
+    },
+    {
+      "type": "p",
+      "text": "Selanjutnya, jarak Take Profit dalam rancangan ditulis sebagai:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ TP_t=\\max(2.0\\times ZoneSL_t,1.0\\times ATR\\_{14,t}) \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Jarak Stop Loss:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ SL_t=ZoneSL_t \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ RR_t=\\frac{TP_t}{SL_t} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Jika nilai TP memang selalu dua kali ZoneSL dalam seluruh rentang ATR yang digunakan, barulah dapat dinyatakan bahwa rasio tersebut adalah 1:2. Jika tidak, tuliskan bahwa TP ditentukan dengan formula adaptif dan rasio aktual mengikuti hasil perhitungan."
+    },
+    {
+      "type": "p",
+      "text": "Rumus di atas adalah rumus yang tercantum dalam bagian formulasi target pada dokumen. Akan tetapi, naskah juga memiliki keterangan lain yang menuliskan TP sebagai \\\\(2\\times ATR\\\\). Keduanya harus dicocokkan dengan kode pelabelan final sebelum diputuskan mana yang digunakan.&#x20;"
+    },
+    {
+      "type": "h3",
+      "text": "3.5.2 Batas Atas dan Batas Bawah"
+    },
+    {
+      "type": "p",
+      "text": "Untuk skenario arah BUY, batas harga ditentukan sebagai:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ UpperBarrier_t=Close_t+TP_t \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ LowerBarrier_t=Close_t-SL_t \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Untuk skenario arah SELL:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ UpperBarrier_t=Close_t+SL_t \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ LowerBarrier_t=Close_t-TP_t \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Batas waktu ditentukan sebagai:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ VerticalBarrier_t=t+H \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "dengan:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ H=48 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "yang setara dengan 48 bar M15 atau 12 jam berdasarkan jumlah interval bar."
+    },
+    {
+      "type": "h3",
+      "text": "3.5.3 Penentuan Waktu Sentuh Pertama"
+    },
+    {
+      "type": "p",
+      "text": "Waktu sentuh pertama batas keuntungan BUY:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ \\tau\\_{TP}^{Buy}= \\inf\\\\{\\Delta t\\in(0,H]\\mid High\\_{t+\\Delta t}\\geq UpperBarrier_t\\\\} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Waktu sentuh pertama batas kerugian BUY:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ \\tau\\_{SL}^{Buy}= \\inf\\\\{\\Delta t\\in(0,H]\\mid Low\\_{t+\\Delta t}\\leq LowerBarrier_t\\\\} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Untuk SELL:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ \\tau\\_{TP}^{Sell}= \\inf\\\\{\\Delta t\\in(0,H]\\mid Low\\_{t+\\Delta t}\\leq LowerBarrier_t^{Sell}\\\\} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ \\tau\\_{SL}^{Sell}= \\inf\\\\{\\Delta t\\in(0,H]\\mid High\\_{t+\\Delta t}\\geq UpperBarrier_t^{Sell}\\\\} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Label ditentukan berdasarkan batas pertama yang tersentuh. Jika tidak ada batas arah yang tersentuh hingga horizon berakhir, observasi dapat diberi label Noise sesuai aturan pelabelan."
+    },
+    {
+      "type": "h3",
+      "text": "3.5.4 Penentuan Label Tiga Kelas"
+    },
+    {
+      "type": "p",
+      "text": "Label target ditetapkan sebagai:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ Y_t= \\begin{cases} 1,&\\text{batas keuntungan BUY tersentuh lebih dahulu}\\\\\\ 2,&\\text{batas keuntungan SELL tersentuh lebih dahulu}\\\\\\ 0,&\\text{tidak ada batas arah yang tersentuh hingga horizon} \\end{cases} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "dengan:"
+    },
+    {
+      "type": "bullet",
+      "text": "- \\\\(Y_t=0\\\\): Noise;\n- \\\\(Y_t=1\\\\): Buy;\n- \\\\(Y_t=2\\\\): Sell."
+    },
+    {
+      "type": "p",
+      "text": "**Kondisi yang harus dijelaskan:** apabila TP dan SL tersentuh dalam satu candle yang sama, data OHLC tidak dapat menunjukkan urutan sentuh intrabar. Penelitian perlu menyebutkan aturan yang digunakan untuk kondisi tersebut, misalnya aturan konservatif yang mengutamakan SL, apabila memang demikian yang diterapkan pada program."
+    },
+    {
+      "type": "h2",
+      "text": "3.5.5 Waktu Keputusan dan Kausalitas Fitur"
+    },
+    {
+      "type": "p",
+      "text": "Waktu keputusan model dibedakan dari waktu pembentukan data fitur. Apabila prediksi dilakukan pada awal pembentukan bar \\\\(t\\\\), maka fitur yang digunakan harus berasal dari informasi yang telah tersedia sebelum bar tersebut dimulai. Dengan demikian, data OHLC bar yang sedang berjalan tidak dapat digunakan sebagai fitur pada keputusan awal bar."
+    },
+    {
+      "type": "p",
+      "text": "Secara konseptual, vektor fitur untuk keputusan pada waktu \\\\(t\\\\) dinyatakan sebagai:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ X_t=f(D\\_{\\leq t-1}) \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "dengan \\\\(D\\_{\\leq t-1}\\\\) merupakan kumpulan data yang telah tersedia hingga bar sebelumnya. Label target tetap dibentuk menggunakan lintasan harga setelah waktu keputusan sampai batas horizon yang ditetapkan."
+    },
+    {
+      "type": "p",
+      "text": "Penyelarasan data DXY dilakukan dengan pendekatan *backward as-of alignment*, sehingga data intermarket yang digunakan tidak berasal dari waktu setelah keputusan prediksi. Seluruh proses pembentukan fitur dan penyelarasan data perlu diperiksa berdasarkan stempel waktu aktual untuk memastikan kesesuaian antara waktu data dan waktu keputusan."
+    },
+    {
+      "type": "h2",
+      "text": "3.6 Simulasi Perhitungan Manual Rekayasa Fitur"
+    },
+    {
+      "type": "p",
+      "text": "Bagian ini sebaiknya tetap dipertahankan karena membantu pembaca memahami proses transformasi data. Namun, contoh dalam dokumen Anda memiliki beberapa masalah yang perlu diperbaiki."
+    },
+    {
+      "type": "p",
+      "text": "Untuk memberikan gambaran mengenai proses pembentukan fitur, bagian ini menyajikan simulasi perhitungan manual berdasarkan sejumlah observasi historis XAUUSD dan DXY. Simulasi dilakukan dengan menggunakan data OHLC untuk menunjukkan tahapan transformasi data mentah menjadi fitur numerik. Setiap perhitungan disajikan secara berurutan agar proses pembentukan fitur dapat ditelusuri."
+    }
+  ],
+  "seg_3c": [
+    {
+      "type": "h3",
+      "text": "3.6.1 Perhitungan Geometri Candlestick"
+    },
+    {
+      "type": "p",
+      "text": "Misalkan diketahui:"
+    },
+    {
+      "type": "bullet",
+      "text": "- Open = 4040,00\n- High = 4045,00\n- Low = 4039,50\n- Close = 4044,00\n- \\\\(\\varepsilon=10^{-6}\\\\)"
+    },
+    {
+      "type": "p",
+      "text": "Rentang harga:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ Range=4045.00-4039.50=5.50 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Ukuran tubuh:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ Body=|4044.00-4040.00|=4.00 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Rasio tubuh:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ BodyRatio=\\frac{4.00}{5.50+10^{-6}} \\approx0.7273 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Sumbu atas:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ UpperWick=4045.00-4044.00=1.00 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Rasio sumbu atas:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ UpperWickRatio=\\frac{1.00}{5.50} \\approx0.1818 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Sumbu bawah:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ LowerWick=4040.00-4039.50=0.50 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Rasio sumbu bawah:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ LowerWickRatio=\\frac{0.50}{5.50} \\approx0.0909 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Berdasarkan perhitungan tersebut, tubuh lilin memiliki proporsi sekitar 72,73% terhadap rentang keseluruhan. Sumbu atas dan sumbu bawah masing-masing memiliki proporsi sekitar 18,18% dan 9,09%."
+    },
+    {
+      "type": "h3",
+      "text": "3.6.2 Perhitungan True Range dan ATR"
+    },
+    {
+      "type": "p",
+      "text": "True Range dihitung berdasarkan:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ TR_t=\\max \\begin{cases} High_t-Low_t\\\\\\ |High_t-Close\\_{t-1}|\\\\\\ |Low_t-Close\\_{t-1}| \\end{cases} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Dengan data:"
+    },
+    {
+      "type": "bullet",
+      "text": "- \\\\(High_t=4045.00\\\\)\n- \\\\(Low_t=4039.50\\\\)\n- \\\\(Close\\_{t-1}=4040.00\\\\)"
+    },
+    {
+      "type": "p",
+      "text": "Maka:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ TR_t=\\max(5.50,5.00,0.50)=5.50 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Apabila ATR sebelumnya sebesar 3,85 dan periode yang digunakan adalah 14, maka:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ ATR\\_{14,t}= \\frac{13(3.85)+5.50}{14} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ ATR\\_{14,t}= \\frac{55.55}{14} =3.9679 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Normalisasi ATR terhadap harga penutupan:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ ATR\\\\\\_Pct_t=\\frac{3.9679}{4044.00} \\approx0.000981 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Nilai tersebut setara dengan sekitar 0,0981%."
+    },
+    {
+      "type": "h3",
+      "text": "3.6.3 Perhitungan FVG"
+    },
+    {
+      "type": "p",
+      "text": "Untuk bullish FVG:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ FVG^{Bull}\\_t= \\begin{cases} 1,&Low_t>High\\_{t-2}\\\\\\ 0,&\\text{lainnya} \\end{cases} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Misalkan:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ Low_t=4039.50 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ High\\_{t-2}=4033.00 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Karena:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ 4039.50>4033.00 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "maka:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ FVG^{Bull}\\_t=1 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Ukuran celah relatif:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ FVGGap_t= \\frac{4039.50-4033.00}{4044.00} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ FVGGap_t\\approx0.001607 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Nilai tersebut menunjukkan ukuran celah sekitar 0,1607% terhadap harga penutupan."
+    },
+    {
+      "type": "h3",
+      "text": "3.6.4 Perhitungan Order Block"
+    },
+    {
+      "type": "p",
+      "text": "Gunakan rumus yang sama dengan definisi pada Subbab 2.5.2. Contoh perhitungan harus menunjukkan:"
+    },
+    {
+      "type": "bullet",
+      "text": "1. kondisi lilin acuan;\n2. kondisi lilin konfirmasi;\n3. ukuran tubuh lilin konfirmasi;\n4. nilai rata-rata tubuh lilin pada jendela sebelumnya;\n5. hasil evaluasi setiap kondisi."
+    },
+    {
+      "type": "p",
+      "text": "Hindari menyebut hasilnya sebagai “zona akumulasi institusional aktif”. Gunakan istilah “pola yang memenuhi kriteria fitur Bullish Order Block”."
+    },
+    {
+      "type": "h3",
+      "text": "3.6.5 Perhitungan Return DXY"
+    },
+    {
+      "type": "p",
+      "text": "Imbal hasil logaritmik DXY dihitung menggunakan:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ R\\_{DXY,t}= \\ln\\left(\\frac{DXY_t}{DXY\\_{t-1}}\\right) \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Misalkan:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ DXY_t=103.80 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ DXY\\_{t-1}=103.95 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Maka:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ R\\_{DXY,t}= \\ln\\left(\\frac{103.80}{103.95}\\right) \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ R\\_{DXY,t}\\approx-0.001444 \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Nilai negatif menunjukkan penurunan DXY pada interval tersebut. Interpretasinya dibatasi sebagai perubahan nilai indeks pada periode pengamatan."
+    }
+  ],
+  "seg_3d": [
+    {
+      "type": "h2",
+      "text": "3.7 Pemodelan dan Pelatihan Machine Learning"
+    },
+    {
+      "type": "h3",
+      "text": "3.7.1 Konfigurasi LightGBM Baseline"
+    },
+    {
+      "type": "p",
+      "text": "LightGBM Baseline digunakan sebagai konfigurasi acuan untuk mengukur kinerja awal algoritma LightGBM pada permasalahan klasifikasi tiga kelas. Model menggunakan fungsi objektif multiclass dengan jumlah kelas sebanyak tiga, yaitu Noise, Buy, dan Sell. Konfigurasi hiperparameter baseline mengikuti nilai acuan yang ditetapkan pada eksperimen dan dicatat dalam tabel konfigurasi."
+    }
+  ],
+  "seg_3e": [
+    {
+      "type": "h3",
+      "text": "3.7.2 Konfigurasi LightGBM Tuned"
+    },
+    {
+      "type": "p",
+      "text": "LightGBM Tuned merupakan konfigurasi model yang diperoleh melalui proses penyetelan hiperparameter. Penyetelan dilakukan dengan mempertimbangkan kinerja pada data validasi dan pembatasan kompleksitas model. Pembatasan tersebut diterapkan untuk mengurangi risiko penyesuaian berlebihan terhadap pola lokal pada data pelatihan."
+    },
+    {
+      "type": "p",
+      "text": "Konfigurasi REF-27 yang tercantum dalam rancangan penelitian adalah sebagai berikut:"
+    },
+    {
+      "type": "p",
+      "text": "Nilai di atas harus disamakan dengan file konfigurasi, log pelatihan, dan model yang benar-benar digunakan untuk menghasilkan evaluasi OOS. Pada dokumen, terdapat bagian lain yang mencantumkan nilai `colsample_bytree` berbeda. Karena itu, tabel ini belum boleh dianggap sebagai bukti bahwa konfigurasi model tersimpan sudah sama."
+    }
+  ],
+  "seg_3f": [
+    {
+      "type": "h3",
+      "text": "3.7.3 Proses Pelatihan"
+    },
+    {
+      "type": "p",
+      "text": "Proses pelatihan dimulai dengan membentuk matriks fitur dan label berdasarkan pembagian dataset yang telah ditentukan. Label target menggunakan pengodean tiga kelas, sedangkan fitur prediktor disusun dalam urutan yang sama antara proses pelatihan dan inferensi."
+    },
+    {
+      "type": "p",
+      "text": "Model LightGBM dilatih menggunakan data pelatihan. Proses penyetelan hiperparameter dilakukan dengan memanfaatkan data validasi sesuai protokol eksperimen. Setelah konfigurasi model ditetapkan, model disimpan untuk digunakan dalam proses evaluasi pada data uji OOS. Data uji tidak digunakan untuk memperbarui parameter model maupun memilih konfigurasi hiperparameter."
+    },
+    {
+      "type": "p",
+      "text": "Model pembanding dilatih menggunakan data dan protokol pembagian yang setara agar perbandingan kinerja dapat dilakukan secara lebih adil. Seluruh konfigurasi model, nilai *random seed*, dan versi pustaka dicatat untuk mendukung replikasi eksperimen."
+    },
+    {
+      "type": "h2",
+      "text": "3.8 Proses Inferensi Model"
+    },
+    {
+      "type": "p",
+      "text": "Proses inferensi dilakukan dengan memasukkan vektor fitur ke dalam model yang telah selesai dilatih. Model menghasilkan skor untuk masing-masing kelas, yaitu Noise, Buy, dan Sell. Skor tersebut selanjutnya ditransformasikan menjadi probabilitas menggunakan fungsi Softmax."
+    },
+    {
+      "type": "p",
+      "text": "Untuk tiga kelas, probabilitas dihitung sebagai:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ P(Y=k\\mid x)= \\frac{\\exp(z_k)} {\\exp(z_0)+\\exp(z_1)+\\exp(z_2)} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "dengan:"
+    },
+    {
+      "type": "bullet",
+      "text": "- \\\\(z_0\\\\): logit kelas Noise;\n- \\\\(z_1\\\\): logit kelas Buy;\n- \\\\(z_2\\\\): logit kelas Sell."
+    },
+    {
+      "type": "p",
+      "text": "Misalkan contoh skor logit adalah:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ z=[0.15,\\\\;0.65,\\\\;-0.40] \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Maka:"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ P(Noise\\mid x)= \\frac{e^{0.15}}{e^{0.15}+e^{0.65}+e^{-0.40}} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ P(Buy\\mid x)= \\frac{e^{0.65}}{e^{0.15}+e^{0.65}+e^{-0.40}} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "\\\\[ P(Sell\\mid x)= \\frac{e^{-0.40}}{e^{0.15}+e^{0.65}+e^{-0.40}} \\\\]"
+    },
+    {
+      "type": "p",
+      "text": "Hasil probabilitas kemudian digunakan sebagai masukan bagi mekanisme prediksi selektif. Contoh tersebut merupakan simulasi matematis, bukan hasil pengujian model aktual."
+    },
+    {
+      "type": "h2",
+      "text": "3.9 Evaluasi Model"
+    },
+    {
+      "type": "p",
+      "text": "Evaluasi model dilakukan pada data uji OOS yang tidak digunakan selama proses pelatihan dan penyetelan hiperparameter. Evaluasi bertujuan mengukur kemampuan model dalam mengklasifikasikan arah pergerakan harga serta kualitas probabilitas yang dihasilkan."
+    },
+    {
+      "type": "p",
+      "text": "Metrik yang digunakan meliputi Accuracy, Precision, Recall, Macro F1-Score, ROC-AUC, Log Loss, dan Brier Score. Penggunaan beberapa metrik diperlukan karena setiap metrik mengukur aspek kinerja yang berbeda. Accuracy mengukur proporsi prediksi yang benar, Macro F1 memperhatikan kinerja setiap kelas secara seimbang, sedangkan Log Loss dan Brier Score digunakan untuk mengevaluasi kualitas estimasi probabilitas."
+    },
+    {
+      "type": "p",
+      "text": "Evaluasi prediksi selektif dilakukan dengan menerapkan aturan ambang margin probabilitas dan fitur volatilitas. Hasilnya dianalisis berdasarkan jumlah prediksi yang diterima, jumlah prediksi yang ditolak, serta kinerja prediksi pada bagian observasi yang memenuhi kriteria seleksi."
+    },
+    {
+      "type": "h2",
+      "text": "3.10 Pengujian Sistem"
+    },
+    {
+      "type": "p",
+      "text": "Pengujian sistem dilakukan untuk memeriksa kesesuaian fungsi setiap komponen dalam alur inferensi. Pengujian meliputi proses pengambilan data, pemeriksaan kelengkapan observasi, pembentukan fitur, penyusunan urutan fitur, pemanggilan model, transformasi probabilitas, penerapan aturan prediksi selektif, dan pencatatan hasil."
+    },
+    {
+      "type": "p",
+      "text": "Pengujian fungsional sistem dibedakan dari evaluasi kinerja prediksi model. Pengujian fungsional bertujuan memastikan bahwa sistem menjalankan fungsi sesuai rancangan, sedangkan evaluasi model bertujuan mengukur kemampuan prediksi pada data OOS. Hasil pengujian dicatat berdasarkan skenario, keluaran yang diharapkan, keluaran aktual, dan status pengujian."
+    }
+  ]
+}

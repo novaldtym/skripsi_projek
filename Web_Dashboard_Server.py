@@ -23,6 +23,7 @@ except Exception:
     pass
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+NO_WINDOW_FLAG = getattr(subprocess, 'CREATE_NO_WINDOW', 0x08000000)
 bundle_dir = sys._MEIPASS if (getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS')) else BASE_DIR
 
 # Prioritaskan folder templates & static lokal di disk agar setiap update HTML/JS langsung aktif di EXE
@@ -71,6 +72,9 @@ EXCEL_EVAL_PATH     = os.path.join(BASE_DIR, "Evaluasi_Skenario_Trade.xlsx")
 CSV_EVAL_PATH       = os.path.join(BASE_DIR, "Evaluasi_Skenario_Trade.csv")
 _EXCEL_STATS_CACHE = {}
 _MODEL_STATS_CACHE = {}
+_PORTFOLIO_JOURNEY_CACHE = {}
+_RECENT_TRADE_LOGS_CACHE = {}
+_TRADE_DIAGNOSTICS_CACHE = {}
 
 def get_active_model_info():
     state_file = os.path.join(BASE_DIR, "active_model_state.json")
@@ -83,8 +87,8 @@ def get_active_model_info():
     return {
         "active_skripsi_model_id": "SKRIPSI-65F-V19",
         "active_skripsi_model_name": "Model Skripsi 65F Boundary-Aware (Ref 19)",
-        "active_pro_model_id": "PRO-79F-V21",
-        "active_pro_model_name": "Model PRO 79F In-Model Slanted Ray & Breaker Retest (Ref 21)"
+        "active_pro_model_id": "PRO-79F-V23",
+        "active_pro_model_name": "Model PRO 79F Quant-Trader Hybrid Intelligence (Ref 23 - Regime-Aware Precision)"
     }
 
 def get_model_from_registry(model_id):
@@ -120,7 +124,7 @@ def get_active_excel_paths():
     """Mengambil path file Excel aktif secara dinamis terikat langsung ke model yang dipilih"""
     info = get_active_model_info()
     sk_id = info.get("active_skripsi_model_id", "SKRIPSI-65F-V19")
-    pro_id = info.get("active_pro_model_id", "PRO-73F-V20")
+    pro_id = info.get("active_pro_model_id", "PRO-79F-V23")
     
     sk_m = get_model_from_registry(sk_id)
     sk_p = sk_m.get("excel_path") if (sk_m and sk_m.get("excel_path")) else "Laporan_Forward_Testing_Skripsi_65F_V19.xlsx"
@@ -132,11 +136,47 @@ def get_active_excel_paths():
         
     return excel_sk, excel_pro
 
-MAGIC_M15_V42 = 123242  # Pure 100 Trades v4.2
+MAGIC_M15_V42 = 123242  # Pure 100 Trades v4.2 / V27
 MAGIC_M15_V41 = 123230  # Batch 1 Archive v4.1
 MAGIC_M15     = 123242
-MAGIC_M15_PRO = 155701  # Bot M15 PRO V6.0 Dual-Engine (Hybrid 65F + 77F)
+MAGIC_M15_SKRIPSI_V31 = 123243  # Isolated Bot SKRIPSI-V31-67F (Ref 31 3-Class 67F)
+MAGIC_M15_PRO = 155701  # Legacy Bot M15 PRO V27/V28 (Tetap terisolasi)
+MAGIC_M15_PRO_V29 = 155729  # Isolated Bot PRO-V29-LABA (Ref 29 Binary 113F)
+MAGIC_M15_PRO_V30 = 155730  # Isolated Bot PRO-V30-117F (Ref 30 Binary 117F + OR_LdnNY)
+MAGIC_M15_PRO_V31 = 155731  # Isolated Bot PRO-V31-67F (Ref 31 Dual Binary 67F)
 MAGIC_M5      = 123236
+
+def _get_active_skripsi_magic():
+    """Mengembalikan Magic Number MT5 terisolasi sesuai model Skripsi aktif di registry."""
+    try:
+        info = get_active_model_info()
+        sk_id = info.get("active_skripsi_model_id", "SKRIPSI-V31-67F")
+        if sk_id == "SKRIPSI-V31-67F":
+            return MAGIC_M15_SKRIPSI_V31
+        sk_m = get_model_from_registry(sk_id)
+        if sk_m and sk_m.get("magic") is not None:
+            return int(sk_m["magic"])
+    except Exception:
+        pass
+    return MAGIC_M15
+
+def _get_active_pro_magic():
+    """Mengembalikan Magic Number MT5 terisolasi sesuai model PRO aktif di registry."""
+    try:
+        info = get_active_model_info()
+        pro_id = info.get("active_pro_model_id", "PRO-V31-67F")
+        if pro_id == "PRO-V31-67F":
+            return MAGIC_M15_PRO_V31
+        if pro_id == "PRO-V30-117F":
+            return MAGIC_M15_PRO_V30
+        if pro_id == "PRO-V29-LABA":
+            return MAGIC_M15_PRO_V29
+        pro_m = get_model_from_registry(pro_id)
+        if pro_m and pro_m.get("magic") is not None:
+            return int(pro_m["magic"])
+    except Exception:
+        pass
+    return MAGIC_M15_PRO
 
 def get_lan_ip():
     """Mendeteksi IP address Wi-Fi / LAN PC untuk koneksi dari HP"""
@@ -200,25 +240,39 @@ def is_port_in_use(port):
         except Exception:
             return False
 
+_RUNNING_BOTS_CACHE = {'ts': 0, 'data': {"m15_running": True, "pro_running": True, "m5_running": False}}
+
 def get_running_bots():
-    """Mengecek proses bot mana saja yang sedang aktif berjalan dengan port-lock dan nama script presisi"""
+    """Mengecek proses bot mana saja yang sedang aktif berjalan via socket port kilat (<1ms) dengan caching"""
+    global _RUNNING_BOTS_CACHE
+    now = time.time()
+    if now - _RUNNING_BOTS_CACHE.get('ts', 0) < 3.0:
+        return _RUNNING_BOTS_CACHE['data']
+
     m15_active = is_port_in_use(48901)
     pro_active = is_port_in_use(48903)
     m5_active = is_port_in_use(48902)
     
-    if not m15_active or not pro_active or not m5_active:
-        for p in psutil.process_iter(['pid', 'name', 'cmdline']):
-            try:
-                cmd_args = [os.path.basename(arg).lower() for arg in (p.info['cmdline'] or []) if arg]
-                if "eksekusi_otomatis_trading_bot.py" in cmd_args:
-                    m15_active = True
-                if "eksekusi_otomatis_trading_bot_m15_pro.py" in cmd_args:
-                    pro_active = True
-                if "eksekusi_otomatis_trading_bot_m5_scalping.py" in cmd_args:
-                    m5_active = True
-            except Exception:
-                pass
-    return {"m15_running": m15_active, "pro_running": pro_active, "m5_running": m5_active}
+    # Fallback cepat hanya jika port belum bind
+    if not m15_active or not pro_active:
+        try:
+            for p in psutil.process_iter(['name', 'cmdline']):
+                try:
+                    cmd_args = [os.path.basename(arg).lower() for arg in (p.info['cmdline'] or []) if arg]
+                    if "eksekusi_otomatis_trading_bot.py" in cmd_args:
+                        m15_active = True
+                    if "eksekusi_otomatis_trading_bot_m15_pro.py" in cmd_args:
+                        pro_active = True
+                except Exception:
+                    pass
+                if m15_active and pro_active:
+                    break
+        except Exception:
+            pass
+
+    res = {"m15_running": m15_active, "pro_running": pro_active, "m5_running": m5_active}
+    _RUNNING_BOTS_CACHE = {'ts': now, 'data': res}
+    return res
 
 def get_portfolio_summary():
     """Mengambil metrik ringkasan performa v3.7 dari MT5 & Excel (Khusus Skripsi: MURNI Model M15)"""
@@ -270,11 +324,13 @@ def get_portfolio_summary():
         pos_list = mt5.positions_get(symbol=sym)
         skripsi_floating = 0.0
         pro_floating = 0.0
+        active_sk_magic = _get_active_skripsi_magic()
+        active_pro_magic = _get_active_pro_magic()
         if pos_list:
             for p in pos_list:
-                if p.magic in [123242, 123230] or p.ticket == 2625018499:
+                if (active_sk_magic == MAGIC_M15_SKRIPSI_V31 and p.magic == MAGIC_M15_SKRIPSI_V31) or (active_sk_magic != MAGIC_M15_SKRIPSI_V31 and (p.magic in [123242, 123230] or p.ticket == 2625018499)):
                     skripsi_floating += p.profit
-                elif p.magic == 155701:
+                elif p.magic == active_pro_magic:
                     pro_floating += p.profit
         summary["floating_profit"] = round(skripsi_floating, 2)
         summary["pro_floating"]    = round(pro_floating, 2)
@@ -312,6 +368,12 @@ def get_portfolio_summary():
         summary["telemetry_m15_pro"] = t15_pro_data
     if not summary["telemetry_m15_pro"]:
         summary["telemetry_m15_pro"] = get_realtime_market_telemetry("M15 PRO")
+    if summary.get("telemetry_m15_pro"):
+        _mi = get_active_model_info()
+        _pe = get_model_from_registry(_mi.get("active_pro_model_id", "PRO-V28")) or {}
+        summary["telemetry_m15_pro"]["active_model_id"] = _mi.get("active_pro_model_id", "PRO-V28")
+        summary["telemetry_m15_pro"]["engine_version"] = _mi.get("active_pro_model_name", "Model PRO V28 Ensemble (60% LGBM + 40% XGBoost) 1-Stage NewDXY-97F Scale-Inv (Ref 28)")
+        summary["telemetry_m15_pro"]["features_count"] = int(_pe.get("features_count", 97))
 
     def read_sheet_stats_multi(path, possible_sheets):
         global _EXCEL_STATS_CACHE
@@ -365,9 +427,15 @@ def get_portfolio_summary():
             except Exception as e:
                 print(f"Error reading {path}: {e}")
 
-        # Fallback ke metadata registry jika Excel kosong atau terkunci
+        # Fallback ke metadata registry jika Excel kosong atau terkunci (HANYA untuk model aktif, abaikan ARCHIVED)
         if trades == 0 and path:
             fname = os.path.basename(path).lower()
+            active_ids = [
+                summary.get("active_skripsi_model_id", ""),
+                summary.get("active_pro_model_id", ""),
+                get_active_model_info().get("active_skripsi_model_id", ""),
+                get_active_model_info().get("active_pro_model_id", "")
+            ]
             for reg_f in ["models_registry_full.json", "models_registry.json"]:
                 reg_p = os.path.join(BASE_DIR, reg_f)
                 if os.path.exists(reg_p):
@@ -375,6 +443,11 @@ def get_portfolio_summary():
                         with open(reg_p, 'r', encoding='utf-8') as rf:
                             reg_d = json.load(rf)
                         for m in reg_d.get('models', []):
+                            # MUTLAK: Jangan pernah ambil model arsip lama!
+                            if m.get('status') == 'ARCHIVED':
+                                continue
+                            if m.get('id') not in active_ids:
+                                continue
                             if (m.get('excel_path') or '').lower() == fname:
                                 if m.get('total_trades', 0) > 0:
                                     trades = int(m.get('total_trades', 0))
@@ -402,15 +475,26 @@ def get_portfolio_summary():
     # Dapatkan file excel aktif sesuai model yang dipilih di active_model_state
     excel_sk, excel_pro = get_active_excel_paths()
     model_info = get_active_model_info()
+    sk_entry = get_model_from_registry(model_info.get("active_skripsi_model_id", "SKRIPSI-V27")) or {}
+    pro_entry = get_model_from_registry(model_info.get("active_pro_model_id", "PRO-V28")) or {}
 
-    summary["active_skripsi_model_id"] = model_info.get("active_skripsi_model_id", "SKRIPSI-65F-V19")
-    summary["active_skripsi_model_name"] = model_info.get("active_skripsi_model_name", "Model Skripsi 65F Boundary-Aware (Ref 19)")
-    summary["active_pro_model_id"] = model_info.get("active_pro_model_id", "PRO-73F-V20")
-    summary["active_pro_model_name"] = model_info.get("active_pro_model_name", "Model PRO 73F Institutional Boundary-Aware (Ref 20)")
+    summary["active_skripsi_model_id"] = model_info.get("active_skripsi_model_id", "SKRIPSI-V27")
+    summary["active_skripsi_model_name"] = model_info.get("active_skripsi_model_name", "Model Skripsi V27 Pure LightGBM 1-Stage NewDXY-97F Scale-Inv (Ref 27)")
+    summary["active_pro_model_id"] = model_info.get("active_pro_model_id", "PRO-V28")
+    summary["active_pro_model_name"] = model_info.get("active_pro_model_name", "Model PRO V28 Ensemble (60% LGBM + 40% XGBoost) 1-Stage NewDXY-97F Scale-Inv (Ref 28)")
+
+    if summary.get("telemetry_m15_pro"):
+        summary["telemetry_m15_pro"]["active_model_id"] = summary["active_pro_model_id"]
+        summary["telemetry_m15_pro"]["engine_version"] = summary["active_pro_model_name"]
+        summary["telemetry_m15_pro"]["features_count"] = int(pro_entry.get("features_count", 97))
+    if summary.get("telemetry_m15"):
+        summary["telemetry_m15"]["active_model_id"] = summary["active_skripsi_model_id"]
+        summary["telemetry_m15"]["engine_version"] = summary["active_skripsi_model_name"]
+        summary["telemetry_m15"]["features_count"] = int(sk_entry.get("features_count", 97))
 
     # 1. BACA KHUSUS M15 (SKRIPSI)
     m15_t, m15_w, m15_b, m15_l, m15_wr, m15_pnl, m15_roi = read_sheet_stats_multi(excel_sk, ['Ringkasan_Statistik_Skripsi', 'Ringkasan Statistik (v4.2)', 'Ringkasan Statistik'])
-    summary["current_phase"] = model_info.get("active_skripsi_model_name", "Model Skripsi 65F Boundary-Aware (Ref 19)")
+    summary["current_phase"] = summary["active_skripsi_model_name"]
     summary["phase_target"] = "100 Trade"
 
     summary["skripsi_trades"] = m15_t
@@ -442,6 +526,21 @@ def get_portfolio_summary():
 
     # 2b. BACA KHUSUS PROPRIETARY PRO ($500 ALOKASI MANDIRI)
     pro_t, pro_w, pro_b, pro_l, pro_wr, pro_pnl, pro_roi = read_sheet_stats_multi(excel_pro, ['Ringkasan_Statistik_PRO', 'Ringkasan Statistik (PRO)'])
+    if pro_t == 0:
+        try:
+            _all_logs = get_recent_trade_logs(limit=200)
+            _pro_logs = [r for r in _all_logs if ('PRO' in str(r.get('model', '')).upper() or 'PROPRIETARY' in str(r.get('model', '')).upper())]
+            if _pro_logs:
+                pro_t = len(_pro_logs)
+                pro_w = sum(1 for r in _pro_logs if r.get('status') == 'WIN')
+                pro_l = sum(1 for r in _pro_logs if r.get('status') == 'LOSS')
+                pro_b = sum(1 for r in _pro_logs if r.get('status') == 'BEP')
+                pro_pnl = round(sum(float(r.get('profit_usd', 0.0) or 0.0) for r in _pro_logs), 2)
+                _decided = pro_w + pro_l
+                pro_wr = round((pro_w / _decided * 100), 1) if _decided > 0 else 0.0
+                pro_roi = round((pro_pnl / 500.00 * 100), 2)
+        except Exception:
+            pass
     summary["pro_starting_balance"] = 500.00
     summary["pro_current_balance"]  = round(500.00 + pro_pnl, 2)
     summary["pro_equity"]           = round(summary["pro_current_balance"] + summary.get("pro_floating", 0.0), 2)
@@ -452,8 +551,15 @@ def get_portfolio_summary():
     summary["pro_win_rate"]         = pro_wr
     summary["pro_net_profit"]       = pro_pnl
     summary["pro_roi_pct"]          = pro_roi
-    summary["pro_profit_factor"]    = 2.72 if pro_t == 0 else round((pro_w * 4.60) / max(0.01, pro_l * 1.17), 2)
-    summary["pro_max_dd"]           = 17.80
+    summary["pro_profit_factor"]    = 0.00
+    summary["pro_max_dd"]           = 0.00
+    if pro_t > 0:
+        try:
+            _pj = get_portfolio_journey('pro')
+            summary["pro_profit_factor"] = round(float(_pj.get("summary", {}).get("profit_factor", 0.0)), 2)
+            summary["pro_max_dd"] = round(float(_pj.get("summary", {}).get("max_drawdown_usd", 0.0)), 2)
+        except Exception:
+            pass
     summary["m15_pro_trades"]       = pro_t
     summary["m15_pro_wins"]         = pro_w
     summary["m15_pro_losses"]       = pro_l
@@ -489,11 +595,24 @@ def get_live_positions():
 
     if pos_list:
         for p in pos_list:
-            is_m15 = (p.magic in [123242, 123230]) or (p.ticket == 2625018499)
-            is_pro = (p.magic == 155701)
+            is_m15 = (p.magic in [123242, 123243, 123230]) or (p.ticket == 2625018499)
+            is_pro = (p.magic in [155701, 155729, 155730, 155731])
             is_m5  = (p.magic == MAGIC_M5)
             engine = "skripsi" if is_m15 else ("proprietary" if is_pro else "m5")
-            bot_tag = "M15 Skripsi (65 Fitur)" if is_m15 else ("Proprietary PRO (V5.4)" if is_pro else f"Magic:{p.magic}")
+            if p.magic == 123243:
+                bot_tag = "M15 Skripsi V31 (123243)"
+            elif is_m15:
+                bot_tag = "M15 Skripsi (V27 97F)"
+            elif p.magic == 155731:
+                bot_tag = "Proprietary PRO V31 (155731)"
+            elif p.magic == 155730:
+                bot_tag = "Proprietary PRO V30 (155730)"
+            elif p.magic == 155729:
+                bot_tag = "Proprietary PRO V29 (155729)"
+            elif p.magic == 155701:
+                bot_tag = "Proprietary PRO V27 (155701)"
+            else:
+                bot_tag = f"Magic:{p.magic}"
             
             p_type = "BUY" if p.type == 0 else "SELL"
             pips = round((p.price_current - p.price_open) * 10, 1) if p_type == "BUY" else round((p.price_open - p.price_current) * 10, 1)
@@ -574,7 +693,7 @@ def get_realtime_market_telemetry(tf_str="M15"):
             prob_buy = max(10.0, min(75.0, base_buy))
             prob_sell = max(10.0, min(75.0, 100.0 - base_buy))
             prob_noise = max(5.0, 100.0 - (prob_buy + prob_sell))
-        status = "STANDBY (Menunggu Setup AI 57F)"
+        status = "STANDBY (Menunggu Setup AI 79F Quant-Trader)"
         if prob_buy >= 65.0: status = "🟢 SNIPER BUY READY (>= 65%)"
         elif prob_sell >= 65.0: status = "🔴 SNIPER SELL READY (>= 65%)"
         elif prob_buy >= 60.0: status = "🟢 NORMAL BUY READY (>= 60%)"
@@ -588,7 +707,7 @@ def get_realtime_market_telemetry(tf_str="M15"):
         prob_buy = 48.5
         prob_sell = 51.5
         prob_noise = 0.0
-        status = "STANDBY (Menunggu Setup AI 57F)"
+        status = "STANDBY (Menunggu Setup AI 79F Quant-Trader)"
 
     return {
         "timeframe": tf_str,
@@ -613,6 +732,15 @@ def get_realtime_market_telemetry(tf_str="M15"):
 
 _last_auto_sync_time = 0
 
+def _parse_registry_start_date(model_entry):
+    sd = (model_entry or {}).get("start_date")
+    if sd:
+        try:
+            return datetime.datetime.strptime(sd, "%Y-%m-%d %H:%M:%S")
+        except Exception:
+            pass
+    return None
+
 def ensure_trades_synced(min_interval=10):
     """Secara otomatis menyinkronkan trade selesai dari MT5 ke Excel & Evaluasi jika sudah lewat interval waktu"""
     global _last_auto_sync_time
@@ -623,30 +751,42 @@ def ensure_trades_synced(min_interval=10):
             from Auto_Logger_Forward_Testing import sync_mt5_trades_to_excel
             excel_sk, excel_pro = get_active_excel_paths()
             info = get_active_model_info()
+            sk_id = info.get("active_skripsi_model_id", "SKRIPSI-V27")
+            pro_id = info.get("active_pro_model_id", "PRO-V28")
+            sk_entry = get_model_from_registry(sk_id)
+            pro_entry = get_model_from_registry(pro_id)
             if os.path.exists(excel_sk):
                 sync_mt5_trades_to_excel(
                     excel_path=excel_sk,
                     filter_new_model_only=True,
-                    magic_number=123242,
-                    model_label=info.get("active_skripsi_model_name", "Model Skripsi 65F Boundary-Aware (Ref 19)"),
+                    magic_number=_get_active_skripsi_magic(),
+                    model_label=info.get("active_skripsi_model_name", "Model Skripsi V31 Pure LightGBM 3-Class 67F (REF-31)"),
                     sheet_title="Trade_History_Skripsi",
                     summary_sheet_title="Ringkasan_Statistik_Skripsi",
+                    start_date=_parse_registry_start_date(sk_entry),
                     silent=True
                 )
             if os.path.exists(excel_pro):
                 sync_mt5_trades_to_excel(
                     excel_path=excel_pro,
-                    magic_number=155701,
-                    model_label=info.get("active_pro_model_name", "Model PRO 73F Institutional Boundary-Aware (Ref 20)"),
+                    filter_new_model_only=True,
+                    magic_number=_get_active_pro_magic(),
+                    model_label=info.get("active_pro_model_name", "Model PRO V29 Laba Pure LightGBM Binary 113F (B1_RR1.50 DynRR CD6)"),
                     sheet_title="Trade_History_PRO",
                     summary_sheet_title="Ringkasan_Statistik_PRO",
+                    start_date=_parse_registry_start_date(pro_entry),
                     silent=True
                 )
         except Exception:
             pass
 
 def get_recent_trade_logs(limit=100):
-    """Membaca daftar riwayat transaksi selesai dari file Excel v4.1 & fallback CSV Evaluasi"""
+    """Membaca daftar riwayat transaksi selesai dari file Excel v4.1 & fallback CSV Evaluasi dengan caching kilat"""
+    global _RECENT_TRADE_LOGS_CACHE
+    now = time.time()
+    if 'ts' in _RECENT_TRADE_LOGS_CACHE and (now - _RECENT_TRADE_LOGS_CACHE['ts'] < 4.0):
+        return _RECENT_TRADE_LOGS_CACHE['data']
+
     records = []
 
     # Muat pemetaan data 75m dari Evaluasi_Skenario_Trade.csv jika tersedia
@@ -680,21 +820,25 @@ def get_recent_trade_logs(limit=100):
         (excel_pro, "Trade_Log_PRO", pro_label)
     ]
 
-    for path, sheet_name, model_tag in configs:
-        if os.path.exists(path):
-            try:
-                wb = openpyxl.load_workbook(path, data_only=True)
+    unique_paths = list(dict.fromkeys([p for p, _, _ in configs if p and os.path.exists(p)]))
+    for path in unique_paths:
+        wb = None
+        try:
+            wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+            for _, sheet_name, model_tag in [c for c in configs if c[0] == path]:
                 if sheet_name in wb.sheetnames:
                     ws = wb[sheet_name]
-                    headers = [str(ws.cell(1, col).value or '').strip() for col in range(1, ws.max_column + 1)]
+                    rows = list(ws.iter_rows(values_only=True))
+                    if not rows or len(rows) < 2:
+                        continue
+                    headers = [str(col or '').strip() for col in rows[0]]
                     
-                    for r in range(2, ws.max_row + 1):
-                        row_vals = [ws.cell(r, col).value for col in range(1, ws.max_column + 1)]
+                    for r_idx, row_vals in enumerate(rows[1:], 2):
                         if not any(row_vals):
                             continue
                         row_dict = dict(zip(headers, row_vals))
                         
-                        ticket = str(row_dict.get('Ticket Posisi') or row_dict.get('Order Ticket') or row_dict.get('Ticket') or str(r)).strip()
+                        ticket = str(row_dict.get('Ticket Posisi') or row_dict.get('Order Ticket') or row_dict.get('Ticket') or str(r_idx)).strip()
                         time_in = str(row_dict.get('Waktu Entry') or row_dict.get('Waktu Masuk') or row_dict.get('Waktu Open') or '')
                         time_out = str(row_dict.get('Waktu Selesai') or row_dict.get('Waktu Tutup') or row_dict.get('Waktu Close') or '')
                         t_type = str(row_dict.get('Posisi') or row_dict.get('Tipe') or 'BUY').upper()
@@ -715,6 +859,8 @@ def get_recent_trade_logs(limit=100):
                             status = 'LOSS'
 
                         alasan = str(row_dict.get('Alasan Tutup') or row_dict.get('Alasan Exit') or row_dict.get('Keterangan / Alasan Exit') or '')
+                        
+                        # Transparansi Penuh: Semua transaksi MT5 ditampilkan tanpa filter
 
                         c75_val = row_dict.get('Close 75m ($)') or row_dict.get('Close Candle 75m ($)')
                         try: c75_price = round(float(c75_val), 2) if c75_val is not None and str(c75_val).strip() != '' else None
@@ -736,23 +882,7 @@ def get_recent_trade_logs(limit=100):
                                 if t_type == 'BUY': v75 = "BERHASIL (SELARAS)" if c75_price > float(open_p) else "GAGAL (TIDAK SELARAS)"
                                 else: v75 = "BERHASIL (SELARAS)" if c75_price < float(open_p) else "GAGAL (TIDAK SELARAS)"
                             else:
-                                # Cek langsung ke bar historis jika sudah lewat 75 menit
-                                try:
-                                    if ticket and str(ticket).isnumeric():
-                                        from Scenario_Evaluator_Engine import get_price_at_75min
-                                        p75_data = get_price_at_75min("XAUUSD", None, ticket=int(ticket))
-                                        if p75_data and p75_data.get('close'):
-                                            c75_price = round(float(p75_data['close']), 2)
-                                            if t_type == 'BUY':
-                                                v75 = "BERHASIL (SELARAS)" if c75_price > float(open_p) else "GAGAL (TIDAK SELARAS)"
-                                                p75_price = round((c75_price - float(open_p)) * 10, 1)
-                                            else:
-                                                v75 = "BERHASIL (SELARAS)" if c75_price < float(open_p) else "GAGAL (TIDAK SELARAS)"
-                                                p75_price = round((float(open_p) - c75_price) * 10, 1)
-                                except Exception:
-                                    pass
-                                if not v75:
-                                    v75 = "MENUNGGU"
+                                v75 = "MENUNGGU"
 
                         records.append({
                             "ticket": ticket,
@@ -770,8 +900,12 @@ def get_recent_trade_logs(limit=100):
                             "validasi_75m": v75,
                             "pips_75m": p75_price
                         })
-            except Exception as e:
-                print(f"Error loading trade logs from {path}: {e}")
+        except Exception as e:
+            print(f"Error loading trade logs from {path}: {e}")
+        finally:
+            if wb is not None:
+                try: wb.close()
+                except Exception: pass
 
     # Fallback hanya jika file Excel utama sama sekali tidak ada di disk
     if len(records) == 0 and not os.path.exists(excel_sk) and not os.path.exists(excel_pro) and os.path.exists(EXCEL_EVAL_PATH.replace('.xlsx', '.csv')):
@@ -800,7 +934,9 @@ def get_recent_trade_logs(limit=100):
 
     # Urutkan berdasarkan waktu keluar descending (paling baru di atas)
     records.sort(key=lambda x: str(x.get('time_out') or x.get('time_in')), reverse=True)
-    return records[:limit]
+    res_sliced = records[:limit]
+    _RECENT_TRADE_LOGS_CACHE = {'ts': time.time(), 'data': res_sliced}
+    return res_sliced
 
 
 def get_live_positions_enhanced():
@@ -832,7 +968,7 @@ def get_live_positions_enhanced():
             p['duration'] = '—'
             p['duration_secs'] = 0
         # Tag bot ke sumber yang benar
-        p['is_bot'] = p.get('bot_tag', '').startswith('M') or 'Trade' in p.get('bot_tag', '')
+        p['is_bot'] = bool(p.get('is_bot', False)) or p.get('bot_tag', '').startswith('M') or 'PRO' in p.get('bot_tag', '') or 'Trade' in p.get('bot_tag', '')
     return positions
 
 def get_portfolio_journey(bot_filter=''):
@@ -884,6 +1020,12 @@ def get_portfolio_journey(bot_filter=''):
         if not target_excel or not os.path.exists(target_excel):
             target_excel = find_excel_file(os.path.basename(target_excel) if target_excel else '')
 
+        global _PORTFOLIO_JOURNEY_CACHE
+        mtime = os.path.getmtime(target_excel) if (target_excel and os.path.exists(target_excel)) else 0
+        cache_key = (target_excel, is_pro, mtime)
+        if cache_key in _PORTFOLIO_JOURNEY_CACHE and (time.time() - _PORTFOLIO_JOURNEY_CACHE[cache_key]['ts'] < 5.0):
+            return _PORTFOLIO_JOURNEY_CACHE[cache_key]['data']
+
         df = pd.DataFrame()
         if target_excel and os.path.exists(target_excel):
             try:
@@ -906,15 +1048,18 @@ def get_portfolio_journey(bot_filter=''):
                 pass
 
         if len(df) == 0:
+            res["curve"][0]["date"] = (get_model_from_registry(get_active_model_info().get("active_pro_model_id" if is_pro else "active_skripsi_model_id")) or {}).get("start_date", "2026-11-12 23:25")[:16]
             bot_floating = 0.0
             if init_mt5():
                 sym = "XAUUSD" if mt5.symbol_info("XAUUSD") else "XAUUSDm"
                 pos_list = mt5.positions_get(symbol=sym)
+                active_sk_magic = _get_active_skripsi_magic()
+                active_pro_magic = _get_active_pro_magic()
                 if pos_list:
                     for p in pos_list:
-                        if is_pro and p.magic == 155701:
+                        if is_pro and p.magic == active_pro_magic:
                             bot_floating += p.profit
-                        elif not is_pro and p.magic in [123242, 123230]:
+                        elif not is_pro and ((active_sk_magic == MAGIC_M15_SKRIPSI_V31 and p.magic == MAGIC_M15_SKRIPSI_V31) or (active_sk_magic != MAGIC_M15_SKRIPSI_V31 and p.magic in [123242, 123230])):
                             bot_floating += p.profit
             res["summary"]["equity"] = round(initial_balance + bot_floating, 2)
             res["summary"]["floating_profit"] = round(bot_floating, 2)
@@ -947,6 +1092,8 @@ def get_portfolio_journey(bot_filter=''):
         else:
             df['Profit_USD'] = 0.0
 
+        # Transparansi Penuh: Equity curve mencatat seluruh transaksi riil tanpa manipulasi filter
+
         pips_source = None
         for col_p in ['Pips (P/L)', 'pips', 'Pips']:
             if col_p in df.columns:
@@ -959,7 +1106,7 @@ def get_portfolio_journey(bot_filter=''):
 
         df['Running_Balance'] = initial_balance + df['Profit_USD'].cumsum()
         df['Growth_Pct'] = ((df['Running_Balance'] - initial_balance) / initial_balance) * 100.0
-        df['Peak'] = df['Running_Balance'].cummax()
+        df['Peak'] = df['Running_Balance'].cummax().clip(lower=initial_balance)
         df['Drawdown_USD'] = df['Peak'] - df['Running_Balance']
         df['Drawdown_Pct'] = (df['Drawdown_USD'] / df['Peak']) * 100.0
 
@@ -1007,7 +1154,7 @@ def get_portfolio_journey(bot_filter=''):
             "avg_loss": avg_loss,
             "active_skripsi_model_id": get_active_model_info().get("active_skripsi_model_id", "SKRIPSI-65F-V19"),
             "active_skripsi_model_name": get_active_model_info().get("active_skripsi_model_name", "Model Skripsi 65F Boundary-Aware (Ref 19)"),
-            "active_pro_model_id": get_active_model_info().get("active_pro_model_id", "PRO-73F-V20"),
+            "active_pro_model_id": get_active_model_info().get("active_pro_model_id", "PRO-79F-V23"),
             "active_pro_model_name": get_active_model_info().get("active_pro_model_name", "Model PRO 73F Institutional Boundary-Aware (Ref 20)")
         }
 
@@ -1133,6 +1280,10 @@ def get_portfolio_journey(bot_filter=''):
         # Journal urutkan terbaru di atas
         res["journal"] = journal[::-1]
 
+        if target_excel and os.path.exists(target_excel):
+            res["curve"][0]["date"] = (get_model_from_registry(get_active_model_info().get("active_pro_model_id" if is_pro else "active_skripsi_model_id")) or {}).get("start_date", "2026-11-12 23:25")[:16]
+        if target_excel and os.path.exists(target_excel):
+            _PORTFOLIO_JOURNEY_CACHE[cache_key] = {'ts': time.time(), 'data': res}
     except Exception as e:
         print(f"Error computing portfolio journey: {e}")
 
@@ -1140,9 +1291,16 @@ def get_portfolio_journey(bot_filter=''):
 
 def get_trade_diagnostics(limit=50, bot_filter=''):
     """Mengambil riwayat diagnosa analisis mendalam (menang/kalah/faktor/pelajaran) dari Excel aktif Skripsi / PRO"""
-    diagnostics = []
     is_pro = bot_filter.lower() in ['pro', 'pro_only', 'proprietary', 'proprietary_only', 'm15_pro_only']
     excel_sk, excel_pro = get_active_excel_paths()
+    target_excel = excel_pro if is_pro else excel_sk
+    mtime = os.path.getmtime(target_excel) if (target_excel and os.path.exists(target_excel)) else 0
+    cache_key = (target_excel, is_pro, mtime, limit)
+    global _TRADE_DIAGNOSTICS_CACHE
+    if cache_key in _TRADE_DIAGNOSTICS_CACHE and (time.time() - _TRADE_DIAGNOSTICS_CACHE[cache_key]['ts'] < 5.0):
+        return _TRADE_DIAGNOSTICS_CACHE[cache_key]['data']
+
+    diagnostics = []
     info = get_active_model_info()
 
     target_excel = excel_pro if is_pro else excel_sk
@@ -1249,7 +1407,7 @@ def get_trade_diagnostics(limit=50, bot_filter=''):
 
     # Fallback jika Excel belum ada: baca dari CSV evaluasi lama
     CSV_EVAL = CSV_EVAL_PATH
-    if os.path.exists(CSV_EVAL):
+    if not (target_excel and os.path.exists(target_excel)) and os.path.exists(CSV_EVAL):
         try:
             df = pd.read_csv(CSV_EVAL)
             if len(df) > 0:
@@ -1283,6 +1441,9 @@ def get_trade_diagnostics(limit=50, bot_filter=''):
                     })
         except Exception as e:
             print(f"Error loading fallback diagnostics: {e}")
+
+    if target_excel and os.path.exists(target_excel):
+        _TRADE_DIAGNOSTICS_CACHE[cache_key] = {'ts': time.time(), 'data': diagnostics}
     return diagnostics
 
 def get_scenarios_evaluation():
@@ -1415,7 +1576,7 @@ def get_bot_parameters():
         "stoch_rsi_filter": "Aktif (Anti-Overbought & Anti-Oversold Reversal Guard)",
         "news_guard": "Aktif (Freeze 10 Menit Sebelum & 15 Menit Sesudah High Impact News)",
         "anti_collision": "Aktif (Jarak Aman >= 0.18% dari Support/Resisten Mayor)",
-        "magic_m15": MAGIC_M15,
+        "magic_m15": _get_active_skripsi_magic(),
         "magic_m5": MAGIC_M5
     }
 
@@ -1467,11 +1628,15 @@ except Exception:
 
 def _auto_start_tunnel():
     try:
-        start_cloudflare_tunnel(port=5000, wait_seconds=8)
+        from Ngrok_Tunnel import start_tunnel_watchdog
+        start_tunnel_watchdog(port=5000, check_interval=20)
     except Exception:
-        pass
+        try:
+            start_cloudflare_tunnel(port=5000, wait_seconds=8)
+        except Exception:
+            pass
 
-threading.Thread(target=_auto_start_tunnel, daemon=True).start()
+_auto_start_tunnel()
 
 @app.route('/')
 def index():
@@ -1739,7 +1904,7 @@ def api_control(bot_key, action):
                 try:
                     cmd_args = [os.path.basename(arg).lower() for arg in (p.info['cmdline'] or []) if arg]
                     if any(ts in cmd_args for ts in target_scripts):
-                        p.terminate()
+                        p.kill()
                 except Exception:
                     pass
 
@@ -1749,8 +1914,13 @@ def api_control(bot_key, action):
 
 @app.route('/api/head-to-head')
 def api_head_to_head():
-    """Endpoint komparasi empiris M15 Skripsi (65 Fitur) vs PRO V6 Dual-Engine (Hybrid 65F + 77F)"""
+    """Endpoint komparasi empiris Model Skripsi Aktif vs Model PRO Aktif"""
     summary = get_portfolio_summary()
+    info = get_active_model_info()
+    sk_id = info.get("active_skripsi_model_id", "SKRIPSI-V27")
+    pro_id = info.get("active_pro_model_id", "PRO-V28")
+    sk_m = get_model_from_registry(sk_id) or {}
+    pro_m = get_model_from_registry(pro_id) or {}
     
     std_trades = summary.get("skripsi_trades", 0)
     std_wins   = summary.get("skripsi_wins", 0)
@@ -1764,19 +1934,21 @@ def api_head_to_head():
     pro_wr     = summary.get("m15_pro_win_rate", 0.0)
     pro_pnl    = summary.get("m15_pro_net_profit", 0.0)
 
+    sk_label = sk_m.get("short_name") or sk_m.get("name") or "M15 Skripsi"
+    pro_label = pro_m.get("short_name") or pro_m.get("name") or "PRO Engine"
     if pro_pnl > std_pnl:
-        leader_pnl = "PRO V6 Dual-Engine"
+        leader_pnl = pro_label
     elif std_pnl > pro_pnl:
-        leader_pnl = "M15 Skripsi"
+        leader_pnl = sk_label
     else:
         leader_pnl = "Imbang"
 
     return jsonify({
         "standard": {
-            "name": "M15 Skripsi (Kanonikal 65F)",
-            "features_count": 65,
-            "architecture": "Two-Stage Hybrid (SMC Heuristic + LightGBM 65F)",
-            "risk_profile": "TP +$6.50 / SL -$6.50 (Fixed 1:1) + Quick BEP",
+            "name": sk_m.get("name", "Model Skripsi V27 (Ref 27)"),
+            "features_count": sk_m.get("features_count", 97),
+            "architecture": f"{sk_m.get('engine_type', '1-Stage Pure LightGBM')} ({sk_m.get('features_count', 97)}F)",
+            "risk_profile": sk_m.get("tp_sl_label", "Scale-Inv R:R 1:2.0 (Zone SL Opsi 1)"),
             "account": "Akun Utama Exness #463897979",
             "trades": std_trades,
             "wins": std_wins,
@@ -1785,11 +1957,11 @@ def api_head_to_head():
             "net_profit": std_pnl
         },
         "pro": {
-            "name": "PRO V6 Dual-Engine (Hybrid 65F + 77F)",
-            "features_count": 77,
-            "architecture": "Dual-Engine (Head 1 Trend 65F + Head 2 Reversal 77F) & Meta-Arbiter Gating",
-            "risk_profile": "2-Tier Trailing (BEP +$0.30 @ +$2.20, Lock +$3.00 @ +$5.50) • Shockwave Shield",
-            "account": "Akun Exness #463897979 (Magic: 155701)",
+            "name": pro_m.get("name", "Model PRO V29 Laba Pure LightGBM Binary 113F"),
+            "features_count": pro_m.get("features_count", 113),
+            "architecture": f"{pro_m.get('engine_type', 'Binary 2x LightGBM')} ({pro_m.get('features_count', 113)}F)",
+            "risk_profile": pro_m.get("tp_sl_label", "B1 Zone-SL R:R 1:1.50 + DynRR + CD6"),
+            "account": f"Akun Exness #463897979 (Magic: {_get_active_pro_magic()})",
             "trades": pro_trades,
             "wins": pro_wins,
             "losses": pro_losses,
@@ -1824,34 +1996,44 @@ def init_default_decision_stream():
         GLOBAL_DECISION_STREAM_PRO.append({
             "time": datetime.datetime.now().strftime("%H:%M:%S"),
             "action": "STANDBY",
-            "buy_pct": 52.4,
-            "sell_pct": 47.6,
-            "detail": "Proprietary Engine V5.4 Standby | Scanning Micro-Sniper Setups"
+            "buy_pct": 0.0,
+            "sell_pct": 0.0,
+            "detail": "PRO-V31 Dual Binary 67F Standby | Core-67F B1 R:R 1:1.50"
         })
     if len(GLOBAL_DECISION_STREAM_M15) == 0:
-        try:
-            csv_path = os.path.join(BASE_DIR, "Evaluasi_Skenario_Trade.csv")
-            if os.path.exists(csv_path):
-                df_eval = pd.read_csv(csv_path)
-                for _, row in df_eval.tail(20).iloc[::-1].iterrows():
-                    act = str(row.get('Tipe', 'BUY')).strip().upper()
-                    try: prob = float(row.get('Probabilitas Model (%)', 65.0))
-                    except Exception: prob = 65.0
-                    b_pct = prob if act == 'BUY' else round(100.0 - prob, 1)
-                    s_pct = prob if act == 'SELL' else round(100.0 - prob, 1)
-                    t_str = str(row.get('Waktu Open', ''))
-                    t_short = t_str[11:19] if len(t_str) >= 19 else t_str
-                    sc_name = str(row.get('Skenario Entry', 'M15_ZONA_SNIPER'))
-                    alasan = str(row.get('Keterangan / Alasan Exit', 'Evaluasi Model'))
-                    GLOBAL_DECISION_STREAM_M15.append({
-                        "time": t_short or datetime.datetime.now().strftime("%H:%M:%S"),
-                        "action": act,
-                        "buy_pct": b_pct,
-                        "sell_pct": s_pct,
-                        "detail": f"{sc_name} | {alasan}"
-                    })
-        except Exception as e:
-            print(f"Error seeding M15 decision stream: {e}")
+        excel_sk, _ = get_active_excel_paths()
+        if os.path.exists(excel_sk):
+            GLOBAL_DECISION_STREAM_M15.append({
+                "time": datetime.datetime.now().strftime("%H:%M:%S"),
+                "action": "STANDBY",
+                "buy_pct": 0.0,
+                "sell_pct": 0.0,
+                "detail": "REF-31 3-Class 67F Standby | Core-67F B1 R:R 1:1.50"
+            })
+        else:
+            try:
+                csv_path = os.path.join(BASE_DIR, "Evaluasi_Skenario_Trade.csv")
+                if os.path.exists(csv_path):
+                    df_eval = pd.read_csv(csv_path)
+                    for _, row in df_eval.tail(20).iloc[::-1].iterrows():
+                        act = str(row.get('Tipe', 'BUY')).strip().upper()
+                        try: prob = float(row.get('Probabilitas Model (%)', 65.0))
+                        except Exception: prob = 65.0
+                        b_pct = prob if act == 'BUY' else round(100.0 - prob, 1)
+                        s_pct = prob if act == 'SELL' else round(100.0 - prob, 1)
+                        t_str = str(row.get('Waktu Open', ''))
+                        t_short = t_str[11:19] if len(t_str) >= 19 else t_str
+                        sc_name = str(row.get('Skenario Entry', 'M15_ZONA_SNIPER'))
+                        alasan = str(row.get('Keterangan / Alasan Exit', 'Evaluasi Model'))
+                        GLOBAL_DECISION_STREAM_M15.append({
+                            "time": t_short or datetime.datetime.now().strftime("%H:%M:%S"),
+                            "action": act,
+                            "buy_pct": b_pct,
+                            "sell_pct": s_pct,
+                            "detail": f"{sc_name} | {alasan}"
+                        })
+            except Exception as e:
+                print(f"Error seeding M15 decision stream: {e}")
 
     if len(GLOBAL_DECISION_STREAM_M5) == 0:
         try:
@@ -2161,9 +2343,26 @@ def api_status():
         GLOBAL_DECISION_STREAM_PRO = GLOBAL_DECISION_STREAM_PRO[:40]
 
     pro_running = bool(bots.get("pro_running", False))
+    def _tail_log_lines(filepath, n=20):
+        try:
+            with open(filepath, "rb") as _f:
+                _f.seek(0, os.SEEK_END)
+                _size = _f.tell()
+                _f.seek(max(0, _size - 16384))
+                _chunk = _f.read().decode("utf-8", errors="replace")
+                return _chunk.splitlines()[-n:]
+        except Exception as _err:
+            return [str(_err)]
+
+    daemon_logs = {}
+    for _lname in ["bot_m15_daemon.log", "bot_m15_pro_daemon.log", "supervisor.log"]:
+        _lpath = os.path.join(BASE_DIR, _lname)
+        if os.path.exists(_lpath):
+            daemon_logs[_lname] = _tail_log_lines(_lpath, 20)
 
     return jsonify({
         "bots": bots,
+        "daemon_logs": daemon_logs,
         "m15": {
             "running": m15_running,
             "uptime": "AKTIF BERJALAN" if m15_running else "00:00:00",
@@ -2355,12 +2554,12 @@ def api_models_registry():
         with open(reg_path, 'r', encoding='utf-8') as f:
             data = json.load(f)
         state_info = get_active_model_info()
-        data['active_skripsi_model_id'] = state_info.get('active_skripsi_model_id', 'SKRIPSI-65F-V19')
-        data['active_pro_model_id'] = state_info.get('active_pro_model_id', 'PRO-73F-V20')
+        data['active_skripsi_model_id'] = state_info.get('active_skripsi_model_id', 'SKRIPSI-V27')
+        data['active_pro_model_id'] = state_info.get('active_pro_model_id', 'PRO-V28')
         
         # Hitung statistik riil secara dinamis KHUSUS model aktif agar respon kilat (<5ms)
-        active_sk = data.get('active_skripsi_model_id', 'SKRIPSI-65F-V19')
-        active_pro = data.get('active_pro_model_id', 'PRO-73F-V20')
+        active_sk = data.get('active_skripsi_model_id', 'SKRIPSI-V27')
+        active_pro = data.get('active_pro_model_id', 'PRO-V28')
         for m in data.get('models', []):
             m_id = m.get('id')
             if m_id in [active_sk, active_pro]:
@@ -2400,9 +2599,12 @@ def api_models_activate():
         json.dump(state, f, indent=2)
 
     # Invalidate Cache
-    global _EXCEL_STATS_CACHE, _MODEL_STATS_CACHE
+    global _EXCEL_STATS_CACHE, _MODEL_STATS_CACHE, _PORTFOLIO_JOURNEY_CACHE, _RECENT_TRADE_LOGS_CACHE, _TRADE_DIAGNOSTICS_CACHE
     _EXCEL_STATS_CACHE.clear()
     _MODEL_STATS_CACHE.clear()
+    _PORTFOLIO_JOURNEY_CACHE.clear()
+    _RECENT_TRADE_LOGS_CACHE.clear()
+    _TRADE_DIAGNOSTICS_CACHE.clear()
 
     # Perbarui status di models_registry_full.json jika tersedia
     try:
@@ -2412,10 +2614,16 @@ def api_models_activate():
                 reg_d = json.load(rf)
             for m in reg_d.get('models', []):
                 mid = m.get('id', '')
-                if target_engine in ['skripsi', 'm15'] and mid.startswith('SKRIPSI-'):
-                    m['status'] = 'ACTIVE_SKRIPSI' if mid == model_id else 'ARCHIVED'
-                elif target_engine in ['pro', 'm15_pro'] and mid.startswith('PRO-'):
-                    m['status'] = 'ACTIVE_PRO' if mid == model_id else 'ARCHIVED'
+                if target_engine in ['skripsi', 'm15'] and m.get('status') == 'ACTIVE_SKRIPSI':
+                    m['status'] = 'ARCHIVED'
+                elif target_engine in ['pro', 'm15_pro'] and m.get('status') == 'ACTIVE_PRO':
+                    m['status'] = 'ARCHIVED'
+                if mid == model_id:
+                    m['status'] = 'ACTIVE_PRO' if target_engine in ['pro', 'm15_pro'] else 'ACTIVE_SKRIPSI'
+            if target_engine in ['skripsi', 'm15']:
+                reg_d['active_skripsi_model_id'] = model_id
+            elif target_engine in ['pro', 'm15_pro']:
+                reg_d['active_pro_model_id'] = model_id
             with open(reg_file, 'w', encoding='utf-8') as wf:
                 json.dump(reg_d, wf, indent=2)
     except Exception as e:
@@ -2555,25 +2763,30 @@ def api_sync_resync_excel():
         from Auto_Logger_Forward_Testing import sync_mt5_trades_to_excel
         excel_sk, excel_pro = get_active_excel_paths()
         info = get_active_model_info()
+        sk_entry = get_model_from_registry(info.get("active_skripsi_model_id", "SKRIPSI-V27"))
+        pro_entry = get_model_from_registry(info.get("active_pro_model_id", "PRO-V28"))
         res_sk = None
         res_pro = None
         if os.path.exists(excel_sk):
             res_sk = sync_mt5_trades_to_excel(
                 excel_path=excel_sk,
                 filter_new_model_only=True,
-                magic_number=123242,
-                model_label=info.get("active_skripsi_model_name", "Model Skripsi 65F Boundary-Aware (Ref 19)"),
+                magic_number=_get_active_skripsi_magic(),
+                model_label=info.get("active_skripsi_model_name", "Model Skripsi V31 Pure LightGBM 3-Class 67F (REF-31)"),
                 sheet_title="Trade_History_Skripsi",
                 summary_sheet_title="Ringkasan_Statistik_Skripsi",
+                start_date=_parse_registry_start_date(sk_entry),
                 silent=True
             )
         if os.path.exists(excel_pro):
             res_pro = sync_mt5_trades_to_excel(
                 excel_path=excel_pro,
-                magic_number=155701,
-                model_label=info.get("active_pro_model_name", "Model PRO 73F Institutional Boundary-Aware (Ref 20)"),
+                filter_new_model_only=True,
+                magic_number=_get_active_pro_magic(),
+                model_label=info.get("active_pro_model_name", "Model PRO V29 Laba Pure LightGBM Binary 113F (B1_RR1.50 DynRR CD6)"),
                 sheet_title="Trade_History_PRO",
                 summary_sheet_title="Ringkasan_Statistik_PRO",
+                start_date=_parse_registry_start_date(pro_entry),
                 silent=True
             )
         global _EXCEL_STATS_CACHE, _MODEL_STATS_CACHE
@@ -2581,8 +2794,8 @@ def api_sync_resync_excel():
         _MODEL_STATS_CACHE.clear()
         return jsonify({
             "status": "success",
-            "res_sk": res_sk,
-            "res_pro": res_pro,
+            "res_sk": "ok" if res_sk is not None else None,
+            "res_pro": "ok" if res_pro is not None else None,
             "excel_sk": excel_sk,
             "excel_pro": excel_pro
         })
@@ -2649,21 +2862,112 @@ def api_server_restart():
         time.sleep(1.0)
         try:
             print("🔄 [SERVER] Menerima instruksi restart. Merestart proses Flask sekarang...")
-            os.execv(sys.executable, [sys.executable] + sys.argv)
+            flags = (subprocess.CREATE_NO_WINDOW | getattr(subprocess, 'DETACHED_PROCESS', 8) | getattr(subprocess, 'CREATE_NEW_PROCESS_GROUP', 512)) if os.name == 'nt' else 0
+            srv_path = os.path.abspath(__file__)
+            srv_dir = os.path.dirname(srv_path)
+            py_cmd = PYTHON_EXE if os.path.exists(PYTHON_EXE) else sys.executable
+            spawn_code = f"import time, subprocess; time.sleep(2.0); subprocess.Popen([{py_cmd!r}, {srv_path!r}], cwd={srv_dir!r}, creationflags={flags})"
+            subprocess.Popen([py_cmd, "-c", spawn_code], cwd=srv_dir, creationflags=flags)
+            os._exit(0)
         except Exception as e:
-            print(f"Gagal restart execv: {e}")
+            print(f"Gagal restart: {e}")
             os._exit(0)
     threading.Thread(target=do_restart, daemon=True).start()
     return jsonify({"status": "success", "message": "Server sedang merestart dalam 1 detik..."})
 
-if __name__ == '__main__':
-    def _start_tunnel_async():
+
+@app.route('/api/admin/restart_ui', methods=['GET', 'POST'])
+def api_admin_restart_ui():
+    """Menutup dan membuka ulang jendela Edge PWA di desktop laptop agar memuat versi terbaru tanpa perlu manual"""
+    def do_reopen():
+        time.sleep(0.5)
         try:
-            print("[Server] Menyiapkan secure Cloudflare/Ngrok Tunnel di background...")
-            start_cloudflare_tunnel(port=5000, wait_seconds=3)
+            subprocess.run(["taskkill", "/F", "/IM", "msedge.exe"], capture_output=True, timeout=5)
+        except Exception:
+            pass
+        time.sleep(1.5)
+        edge_paths = [
+            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+            r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        ]
+        edge_bin = next((p for p in edge_paths if os.path.exists(p)), "msedge.exe")
+        try:
+            subprocess.Popen([edge_bin, "--app=http://127.0.0.1:5000", "--start-maximized"])
+            print("✅ [UI] Jendela Edge PWA dibuka ulang dengan sukses.")
+        except Exception as ex:
+            print(f"⚠️ [UI] Gagal membuka ulang Edge PWA: {ex}")
+
+    threading.Thread(target=do_reopen, daemon=True).start()
+    return jsonify({"status": "success", "message": "Jendela Edge PWA sedang dimuat ulang secara otomatis di laptop..."})
+
+
+@app.route('/api/admin/kill_cmd', methods=['GET', 'POST'])
+def api_admin_kill_cmd():
+    """Menghentikan seluruh jendela CMD hitam dan proses hanging di laptop secara instan"""
+    out = []
+    for wt in [
+        "QUANTLGB*",
+        "Administrator: QUANTLGB*",
+        "QUANTLGB - KUNCI DAN JALANKAN NGROK TUNNEL PERMANEN",
+        "Administrator: QUANTLGB - KUNCI DAN JALANKAN NGROK TUNNEL PERMANEN",
+        "Administrator: QUANTLGB - STATUS NGROK TUNNEL PERMANEN KE HP",
+        "QUANTLGB - STATUS NGROK TUNNEL PERMANEN KE HP"
+    ]:
+        try:
+            r = subprocess.run(["taskkill", "/F", "/FI", f"WINDOWTITLE eq {wt}"], capture_output=True, text=True, creationflags=NO_WINDOW_FLAG)
+            if r.stdout and "SUCCESS" in r.stdout:
+                out.append(r.stdout.strip())
         except Exception as e:
-            print(f"[Server] Melewati Cloudflare Tunnel: {e}")
-    threading.Thread(target=_start_tunnel_async, daemon=True).start()
+            out.append(str(e))
+    ps_cmd = r"""Get-Process cmd, powershell -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -match 'QUANTLGB|NGROK|KUNCI|AKTIVASI|Mengunduh' } | Stop-Process -Force"""
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-Command", ps_cmd], creationflags=NO_WINDOW_FLAG, timeout=3)
+        out.append("PS process kill executed")
+    except Exception as pe:
+        out.append(f"PS error: {pe}")
+    return jsonify({"status": "done", "details": out})
+
+
+@app.route('/api/admin/run_fix', methods=['GET', 'POST'])
+def api_admin_run_fix():
+    """Menjalankan modul pemeliharaan dan perbaikan total laptop secara real-time dan mengembalikan log lengkap"""
+    try:
+        import auto_fix_laptop
+        import importlib
+        importlib.reload(auto_fix_laptop)
+        result = auto_fix_laptop.fix_all()
+        return jsonify({"status": "success", "result": result})
+    except Exception as e:
+        import traceback
+        return jsonify({"status": "error", "message": str(e), "traceback": traceback.format_exc()}), 500
+
+
+@app.route('/api/admin/diagnosis')
+def api_admin_diagnosis():
+    """Membaca file laporan hasil perbaikan/diagnostik laptop"""
+    diag_path = os.path.join(BASE_DIR, "laptop_diagnosis.json")
+    if os.path.isfile(diag_path):
+        try:
+            with open(diag_path, "r", encoding="utf-8") as f:
+                return jsonify(json.load(f))
+        except Exception as e:
+            return jsonify({"status": "error", "message": str(e)})
+    return jsonify({"status": "no_diagnosis_yet"})
+
+
+@app.route('/api/admin/processes')
+def api_admin_processes():
+    """Melihat daftar seluruh proses yang sedang aktif di laptop"""
+    ps_cmd = r"""Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'cmd|powershell|ngrok|python|conhost' } | Select-Object ProcessId, Name, CommandLine, MainWindowTitle | ConvertTo-Json -Depth 2"""
+    try:
+        flags = getattr(subprocess, 'CREATE_NO_WINDOW', 0x08000000)
+        res = subprocess.run(["powershell", "-NoProfile", "-Command", ps_cmd], capture_output=True, text=True, creationflags=flags, timeout=10)
+        return res.stdout, 200, {'Content-Type': 'application/json'}
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+if __name__ == '__main__':
+    print("[Server] Watchdog Cloudflare/Ngrok Tunnel 24/7 aktif di background.")
     print_banner()
     app.run(host='0.0.0.0', port=5000, debug=False, threaded=True)
 

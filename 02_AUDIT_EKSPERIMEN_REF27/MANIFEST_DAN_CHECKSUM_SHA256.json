@@ -1,0 +1,106 @@
+{
+  "01_KONFIGURASI_EKSPERIMEN_DAN_DAFTAR_97_FITUR.json": {
+    "bytes": 24542,
+    "sha256": "7070a32b352cc887339529bc25063ae8323f9ffe90a02924dee0cce2cd74fbdf"
+  },
+  "02_PEMBENTUKAN_LABEL_3KELAS_DAN_SPLIT.py": {
+    "bytes": 3531,
+    "sha256": "2ee6db0a7e8e2b268f532326376a560366b19f6c3cda3f67e914376c4dde4e3c"
+  },
+  "03_PELATIHAN_LIGHTGBM_DAN_PREDIKSI.py": {
+    "bytes": 1955,
+    "sha256": "e4ad1558b2a2bcdd5514d3ef7739974ab943292c3c8f87dbd49f60522b869646"
+  },
+  "04_SELECTIVE_PREDICTION_DAN_SIMULASI_TRANSAKSI.py": {
+    "bytes": 3796,
+    "sha256": "6362e4c0c96f2de5f406220892589d7307bd7d8c9c64d1b89bd0c6d14d9f7b87"
+  },
+  "05_KELUARAN_LOG_DAN_TABEL_BAB_IV.json": {
+    "bytes": 12664,
+    "sha256": "93709aea58b7ece04a37bfe6c7435e9e82fda04997d63a4cf8cd48c08c1e99d6"
+  },
+  "audit_full_scenarios_stability.py": {
+    "bytes": 11503,
+    "sha256": "a759312e115fef1e203602eeaaaa676ba5a84a872eabf23d6d82b49cff3dfad4"
+  },
+  "Eksekusi_Otomatis_Trading_Bot.py": {
+    "bytes": 47928,
+    "sha256": "84e538ebbba2052dd668bea18310430553f45d878ed1d06b448f52aa474618d9"
+  },
+  "LAPORAN_LENGKAP_AUDIT_DAN_PEMBELAAN_ILMIAH_REF27.md": {
+    "bytes": 38369,
+    "sha256": "a732239167d9c4ec1ce6ea4c603021101f2a36c54469a99d0267524559e7e376"
+  },
+  "model_m15_skripsi_v27.pkl": {
+    "bytes": 515657,
+    "sha256": "e025a8371cd6b76e4b4ed045fa4ebfdbda8b3a51d82d548d78302a48fa6ced41"
+  },
+  "model_m15_skripsi_v27_oos_eval.pkl": {
+    "bytes": 509501,
+    "sha256": "e9b3476ac8ae90d8c8e87fc7e35312da8ed805751e51fa9b0c2e3e142d71fff7"
+  },
+  "OOS_155_DETAIL_EKSEKUSI_TRANSAKSI.csv": {
+    "bytes": 26330,
+    "sha256": "35bd3dfc10932abd196f6112b37715abfe22de689cadb66a93b15f3fbd5dfcf2"
+  },
+  "OOS_5000_PREDIKSI_DAN_TRANSAKSI_REF27.csv": {
+    "bytes": 893227,
+    "sha256": "c8c4203ec4d299301115d3864592be049fb6dbaf9685f1f11099296931196fc9"
+  },
+  "OOS_DETAIL_EKSEKUSI_TRANSAKSI.csv": {
+    "bytes": 25225,
+    "sha256": "c3d08b375264501c2d5d4cce6c3d0e5f2475220ec30e4780fa3d2115c326725a"
+  },
+  "OOS_DETAIL_TRANSAKSI_KONVENSI_A.csv": {
+    "bytes": 25232,
+    "sha256": "54f983a632b8ca3891e26b8d7714a5024eb12ca6786c04f1c33f0715220c11e3"
+  },
+  "OOS_DETAIL_TRANSAKSI_KONVENSI_B.csv": {
+    "bytes": 25225,
+    "sha256": "c3d08b375264501c2d5d4cce6c3d0e5f2475220ec30e4780fa3d2115c326725a"
+  },
+  "README_PANDUAN_AUDIT_PENELITI.md": {
+    "bytes": 7934,
+    "sha256": "16efed17088c97037e3d0f4ea1d05a4ecc342c58903df7cf0a62490f88c33d94"
+  },
+  "real_macro_pipeline.py": {
+    "bytes": 38861,
+    "sha256": "fe741e05566b1055e885677dc35074a65fa070ae476b3db1f6c786c6e4c46dc8"
+  },
+  "ref25_ref26_engine.py": {
+    "bytes": 32528,
+    "sha256": "934ff5ca5cbf884a4f3c0e034eccd6561d9bd6848466b1eea8ee179617a022dc"
+  },
+  "REPRODUCE_CANONICAL_REF27_EXPERIMENT.py": {
+    "bytes": 28930,
+    "sha256": "d0c4cf8d50b3e69745cd63874e778b7a493071f9a27b0e76118c5c0eb5d4a113"
+  },
+  "train_and_verify_ref27_ref28.py": {
+    "bytes": 14142,
+    "sha256": "5d7b6c531a5298d3741a8adc52e5b00e2468de5a8d3fb94b33e141d3b6d828e2"
+  },
+  "DATASET_SNAPSHOT_RAW\\DXY_H1_snapshot.csv": {
+    "bytes": 1212741,
+    "sha256": "0d956b1290dbaf83748d7227eaaf783e1a13e6a780329ce1b01d085c20acd85c"
+  },
+  "DATASET_SNAPSHOT_RAW\\DXY_H4_snapshot.csv": {
+    "bytes": 490181,
+    "sha256": "78c614d84998106939365b0042e3ca1a35ba7bb8f2f96baf439233f9f9f756ad"
+  },
+  "DATASET_SNAPSHOT_RAW\\DXY_M15_snapshot.csv": {
+    "bytes": 3564276,
+    "sha256": "a5fd916135faacbf4de532a3425d0c6ab35c90405648c5c143505da3e96f7827"
+  },
+  "DATASET_SNAPSHOT_RAW\\XAUUSD_H1_snapshot.csv": {
+    "bytes": 1358387,
+    "sha256": "f592d77ea7b6ef8ea2635136ecccaf24a4179ca5492e15f7dd35d3bd843ae6e7"
+  },
+  "DATASET_SNAPSHOT_RAW\\XAUUSD_H4_snapshot.csv": {
+    "bytes": 547747,
+    "sha256": "869c8bc2d5d2cd13ff93f752ff04e978e5cfe1aff1ecd78f1e1d90bc25efbb94"
+  },
+  "DATASET_SNAPSHOT_RAW\\XAUUSD_M15_snapshot.csv": {
+    "bytes": 4050409,
+    "sha256": "5500a8498c03b4dc2fb0c2c89924906ebb51fcbbcdb5a2386b34e7d903467418"
+  }
+}

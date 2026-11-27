@@ -1,0 +1,565 @@
+# **BAB III — METODE PENELITIAN**
+
+Bab III adalah bagian yang paling penting untuk diperbaiki secara metodologis karena di sinilah penguji akan memeriksa apakah penelitian dapat direplikasi. Saya susun teks penggantinya berdasarkan struktur Bab III yang ada di dokumen Anda.
+
+## **3.1 Kerangka Kerja Penelitian**
+
+**Ganti uraian pembuka Bab III dengan:**
+
+Penelitian ini menggunakan kerangka *Cross-Industry Standard Process for Data Mining* (CRISP-DM) yang disesuaikan dengan kebutuhan pemodelan klasifikasi pada data deret waktu finansial. Kerangka tersebut digunakan untuk mengorganisasi tahapan penelitian secara sistematis, mulai dari pemahaman masalah hingga evaluasi dan pengujian sistem.
+
+Tahapan penelitian terdiri atas enam fase. Fase pertama adalah pemahaman masalah, yaitu mengidentifikasi karakteristik data XAUUSD dan merumuskan permasalahan klasifikasi probabilistik tiga kelas. Fase kedua adalah pemahaman data, yaitu mengumpulkan dan memeriksa data historis XAUUSD, DXY, serta data pada kerangka waktu yang berbeda.
+
+Fase ketiga adalah penyiapan data, yang meliputi pemeriksaan kualitas data, penyelarasan stempel waktu, pembentukan fitur prediktor, pembentukan label menggunakan metode *Triple Barrier*, dan pembagian dataset secara kronologis. Fase keempat adalah pemodelan, yaitu melatih LightGBM Baseline, LightGBM Tuned, dan model pembanding. Fase kelima adalah evaluasi, yaitu mengukur kinerja klasifikasi, kualitas estimasi probabilitas, dan kontribusi kelompok fitur. Fase keenam adalah penerapan dan pengujian sistem, yaitu mengintegrasikan model ke dalam modul inferensi serta menguji kesesuaian proses pengambilan data, pembentukan fitur, prediksi, dan pencatatan keluaran.
+
+## **3.2 Pengumpulan Data**
+
+### **3.2.1 Sumber dan Karakteristik Data**
+
+Ganti paragraf awal subbab 3.2 dengan:
+
+Data yang digunakan dalam penelitian ini merupakan data sekunder deret waktu finansial yang diperoleh melalui terminal MetaTrader 5 menggunakan pustaka Python MetaTrader5. Instrumen utama yang digunakan adalah XAUUSD pada kerangka waktu 15 menit (M15). Data tambahan meliputi XAUUSD pada kerangka waktu satu jam (H1) dan empat jam (H4), serta Indeks Dolar Amerika Serikat (DXY) sebagai sumber informasi intermarket.
+
+Setiap observasi XAUUSD M15 memuat atribut harga Open, High, Low, dan Close, serta atribut tambahan yang tersedia dari sumber data. Data tersebut digunakan sebagai dasar pembentukan fitur prediktor dan label target. Data H1 dan H4 digunakan untuk membentuk fitur konteks *multi-timeframe*, sedangkan DXY digunakan untuk membentuk fitur intermarket.
+
+Data dikumpulkan dalam satu snapshot penelitian dan diperiksa berdasarkan urutan waktu, kelengkapan observasi, duplikasi stempel waktu, serta kesesuaian atribut harga. Periode pengamatan dan jumlah observasi yang digunakan dalam eksperimen final dicantumkan setelah proses pemeriksaan dataset selesai.
+
+**Untuk tabel jumlah dataset, jangan gunakan angka yang belum disepakati.** Isi dengan struktur berikut:
+
+| Komponen       | Jumlah observasi | Keterangan                                    |
+| -------------- | ---------------- | --------------------------------------------- |
+| Data pelatihan | [VERIFIKASI]     | Bagian awal kronologis                        |
+| Purging        | [VERIFIKASI]     | Observasi yang dikeluarkan pada batas partisi |
+| Data uji OOS   | 5.000\*          | Sesuaikan dengan hasil final                  |
+| Forward buffer | 48\*             | Data tambahan untuk melengkapi horizon        |
+| Total snapshot | [VERIFIKASI]     | Jumlah seluruh bar                            |
+
+\*Angka 5.000 dan 48 merupakan angka yang tercantum dalam rancangan penelitian; tetap cocokkan dengan indeks dataset final.
+
+### **3.2.2 Proksi Struktur Makroekonomi Berbasis Kalender**
+
+Ganti penjelasan lama dengan:
+
+Penelitian ini menggunakan fitur berbasis kalender sebagai proksi untuk merepresentasikan periode yang berpotensi berkaitan dengan perubahan kondisi pasar. Fitur tersebut dibentuk berdasarkan aturan penanggalan dan bukan berdasarkan nilai aktual pengumuman ekonomi.
+
+Fitur proksi kalender yang digunakan meliputi Is_NFP_Week, Is_CPI_Day, dan Is_FOMC_Week. Setiap fitur diberikan nilai biner sesuai dengan aturan kalender yang diterapkan dalam program. Nilai 1 menunjukkan bahwa observasi berada pada periode kalender yang memenuhi kriteria, sedangkan nilai 0 menunjukkan bahwa observasi tidak memenuhi kriteria.
+
+Fitur tersebut tidak merepresentasikan nilai aktual rilis, nilai konsensus, maupun selisih antara nilai aktual dan konsensus. Oleh karena itu, interpretasi fitur dibatasi sebagai proksi waktu kalender dan tidak digunakan untuk menyimpulkan dampak aktual suatu pengumuman ekonomi terhadap harga.
+
+**Poin yang harus Anda periksa:** Bab I sebelumnya hanya menyebut Is_NFP_Week dan Is_CPI_Day, sedangkan Bab III mencantumkan Is_FOMC_Week juga. Samakan daftar tersebut dengan 97 fitur aktual.
+
+## **3.3 Prapemrosesan Data dan Penyelarasan Temporal**
+
+### **3.3.1 Penyelarasan Waktu Intermarket**
+
+Ganti uraian subbab ini dengan:
+
+Data XAUUSD M15 digunakan sebagai indeks waktu acuan dalam proses penyelarasan data intermarket. Data DXY diselaraskan terhadap indeks waktu tersebut menggunakan pendekatan *backward as-of alignment*. Pendekatan ini memilih observasi DXY terakhir yang memiliki stempel waktu tidak lebih baru daripada waktu pengamatan XAUUSD.
+
+Secara matematis, untuk setiap waktu pengamatan \\(t\\), observasi DXY yang digunakan ditentukan berdasarkan:
+
+\\[ t\_{DXY}^{\*}=\max\\{s\mid s\leq t\\} \\]
+
+Nilai DXY yang digunakan adalah:
+
+\\[ DXY_t=DXY(t\_{DXY}^{\*}) \\]
+
+Dengan aturan tersebut, apabila tidak tersedia observasi DXY dengan stempel waktu yang sama, sistem menggunakan observasi DXY terakhir yang telah tersedia. Penyelarasan ini tidak menggunakan observasi yang berasal dari waktu setelah keputusan prediksi.
+
+Proses penyelarasan harus memperhatikan perbedaan zona waktu, waktu pembentukan lilin, dan waktu penutupan data. Jumlah kecocokan stempel waktu yang tepat, jumlah observasi yang menggunakan data sebelumnya, serta jeda maksimum perlu dilaporkan berdasarkan hasil pemeriksaan dataset final.
+
+**Catatan:** Dokumen Anda menyebut 56.195 kecocokan tepat, 10 observasi tertunda, jeda maksimum 75 menit, dan 5.000 observasi OOS yang cocok tepat. Angka-angka tersebut dapat dipertahankan jika masih sesuai dengan hasil pemeriksaan data terbaru.
+
+### **3.3.2 Penanganan Nilai Hilang**
+
+Gunakan redaksi:
+
+Pemeriksaan nilai hilang dilakukan untuk memastikan bahwa setiap fitur memiliki nilai yang dapat diproses oleh model. Penanganan nilai hilang dilakukan berdasarkan karakteristik data dan urutan waktu. Untuk data intermarket, pengisian nilai dapat menggunakan observasi terakhir yang telah tersedia melalui metode *forward fill*, selama metode tersebut sesuai dengan karakteristik sumber data.
+
+Penggunaan *backward fill* perlu dihindari pada fitur deret waktu karena dapat mengisi nilai historis menggunakan observasi yang berasal dari masa depan. Apabila nilai suatu fitur belum tersedia dan tidak dapat diisi secara kausal, observasi terkait perlu ditangani berdasarkan aturan prapemrosesan yang ditetapkan sebelum pelatihan model.
+
+Jumlah nilai hilang sebelum dan sesudah proses penanganan perlu dicatat sebagai bagian dari pemeriksaan kualitas data.
+
+### **3.3.3 Pembagian Dataset secara Kronologis**
+
+Gunakan redaksi:
+
+Dataset dibagi secara kronologis untuk mempertahankan urutan waktu antara data pelatihan dan data pengujian. Pembagian dilakukan dengan menempatkan data pelatihan pada bagian awal periode pengamatan, diikuti oleh bagian jeda antarsplit, kemudian data uji *out-of-sample*. Data tambahan setelah periode OOS digunakan apabila diperlukan untuk melengkapi pembentukan label yang membutuhkan pengamatan hingga horizon tertentu.
+
+Pemisahan kronologis digunakan agar evaluasi model dilakukan pada observasi yang berada setelah periode data pelatihan. Data uji tidak digunakan dalam proses pelatihan maupun penyetelan hiperparameter. Indeks awal dan akhir setiap bagian, jumlah observasi, serta stempel waktu harus dicantumkan secara konsisten.
+
+Untuk memperjelas pembagian, gunakan tabel berikut:
+
+| Bagian         | Indeks awal  | Indeks akhir | Jumlah       |
+| -------------- | ------------ | ------------ | ------------ |
+| Pelatihan      | [VERIFIKASI] | [VERIFIKASI] | [VERIFIKASI] |
+| Purging        | [VERIFIKASI] | [VERIFIKASI] | [VERIFIKASI] |
+| OOS            | [VERIFIKASI] | [VERIFIKASI] | 5.000\*      |
+| Forward buffer | [VERIFIKASI] | [VERIFIKASI] | 48\*         |
+
+### **3.3.4 Boundary Purging**
+
+Ganti penjelasan purging lama dengan:
+
+Pada pembentukan label menggunakan metode *Triple Barrier*, label suatu observasi bergantung pada lintasan harga setelah waktu observasi hingga batas horizon yang ditentukan. Oleh karena itu, pemisahan dataset perlu memperhatikan kemungkinan irisan rentang informasi label pada batas antara data pelatihan dan data pengujian.
+
+Untuk mengurangi risiko tersebut, penelitian menerapkan *purging*, yaitu mengeluarkan observasi tertentu di sekitar batas partisi sesuai rentang informasi label yang digunakan. Jumlah observasi yang dikeluarkan ditentukan berdasarkan indeks awal dan akhir rentang purging yang diterapkan pada program.
+
+Jumlah observasi purging dihitung menggunakan:
+
+\\[ N\_{\text{purge}}=i\_{\text{akhir}}-i\_{\text{awal}}+1 \\]
+
+dengan \\(i\_{\text{awal}}\\) dan \\(i\_{\text{akhir}}\\) merupakan indeks awal dan akhir observasi yang dikeluarkan.
+
+Apabila penelitian juga menerapkan *embargo* setelah rentang data tertentu, bagian tersebut harus dijelaskan secara terpisah dari purging. Dengan demikian, jumlah observasi yang dikeluarkan dapat ditelusuri berdasarkan aturan pembagian data yang benar-benar diterapkan.
+
+**Ini penting:** rumus lama Anda:
+
+\\[ t\_{\text{split}}-48\leq t\leq t\_{\text{split}}+48 \\]
+
+menghasilkan 97 indeks apabila kedua batas dihitung secara inklusif. Jadi, jangan menuliskan rumus itu bersama klaim jumlah 96 observasi sebelum Anda memeriksa indeks yang benar-benar dihapus.
+
+## **3.4 Rekayasa Fitur Multidomain**
+
+### **3.4.1 Pengantar Rekayasa Fitur**
+
+Ganti paragraf pengantar dengan:
+
+Rekayasa fitur dilakukan untuk mengubah data historis menjadi representasi numerik yang dapat digunakan oleh algoritma pembelajaran mesin. Fitur dibangun berdasarkan karakteristik harga, volatilitas, struktur pasar, dan informasi intermarket yang relevan terhadap pergerakan XAUUSD.
+
+Penelitian ini menggunakan fitur multidomain yang dikelompokkan berdasarkan sumber dan karakteristik informasinya. Setiap fitur memiliki nama, definisi operasional, rumus, sumber data, serta aturan ketersediaan temporal. Pembentukan fitur harus mempertahankan urutan waktu dan tidak menggunakan informasi yang belum tersedia pada waktu keputusan prediksi.
+
+Berdasarkan rancangan pengelompokan dalam Bab I, fitur dibagi menjadi empat domain, yaitu:
+
+| Domain                                                   | Jumlah fitur |
+| -------------------------------------------------------- | ------------ |
+| Intermarket DXY                                          | 12           |
+| Konteks Multi-Timeframe XAUUSD H1 dan H4                 | 13           |
+| Kalender dan Rezim Makroekonomi                          | 11           |
+| SMC, Geometri Candlestick, dan Volatilitas Mikrostruktur | 61           |
+| **Total**                                                | **97**       |
+
+**Penting:** Bab II pada dokumen Anda masih menyebut DXY 13 fitur, MTF 6 fitur, dan makro 5 fitur. Jangan gunakan pembagian tersebut jika inventaris final memang 12 + 13 + 11 + 61. Periksa nama dan jumlah setiap fitur di tabel inventaris Bab III.
+
+### **3.4.2 Geometri Candlestick**
+
+Untuk geometri lilin, rumus berikut dapat digunakan jika sama dengan implementasi program.
+
+Rentang harga:
+
+\\[ Range_t=High_t-Low_t \\]
+
+Ukuran tubuh:
+
+\\[ Body_t=|Close_t-Open_t| \\]
+
+Rasio tubuh:
+
+\\[ BodyRatio_t= \frac{|Close_t-Open_t|} {High_t-Low_t+\varepsilon} \\]
+
+Sumbu atas:
+
+\\[ UpperWick_t=High_t-\max(Open_t,Close_t) \\]
+
+Rasio sumbu atas:
+
+\\[ UpperWickRatio_t= \frac{UpperWick_t}{Range_t+\varepsilon} \\]
+
+Sumbu bawah:
+
+\\[ LowerWick_t=\min(Open_t,Close_t)-Low_t \\]
+
+Rasio sumbu bawah:
+
+\\[ LowerWickRatio_t= \frac{LowerWick_t}{Range_t+\varepsilon} \\]
+
+Arah lilin dapat direpresentasikan menggunakan:
+
+\\[ CandleDirection_t= \begin{cases} 1,&Close_t>Open_t\\\ -1,&Close_t\<Open_t\\\ 0,&Close_t=Open_t \end{cases} \\]
+
+Rasio tersebut merepresentasikan proporsi geometri lilin. Hindari menyebutnya sebagai bukti langsung dominasi institusional atau penolakan pelaku pasar tertentu.
+
+### **3.4.3 Fitur Return dan Volatilitas**
+
+Imbal hasil logaritmik:
+
+\\[ Return_t=\ln\left(\frac{Close_t}{Close\_{t-1}}\right) \\]
+
+Imbal hasil dalam jendela \\(n\\):
+
+\\[ Return\_{n,t}=\ln\left(\frac{Close_t}{Close\_{t-n}}\right) \\]
+
+Volatilitas historis pada jendela \\(n\\), apabila menggunakan simpangan baku return:
+
+\\[ Volatility\_{n,t}= \sqrt{\frac{1}{n-1} \sum\_{j=0}^{n-1}(R\_{t-j}-\bar R_t)^2} \\]
+
+dengan:
+
+\\[ \bar R_t=\frac{1}{n}\sum\_{j=0}^{n-1}R\_{t-j} \\]
+
+### **3.4.4 Garman-Klass Volatility**
+
+Jika fitur Garman-Klass digunakan, formulasi varians untuk satu observasi dapat ditulis:
+
+\\[ GK_t= \frac{1}{2}\left[\ln\left(\frac{High_t}{Low_t}\right)\right]^2 -(2\ln 2-1) \left[\ln\left(\frac{Close_t}{Open_t}\right)\right]^2 \\]
+
+Untuk jendela \\(n\\):
+
+\\[ GKVar\_{n,t}=\frac{1}{n}\sum\_{j=0}^{n-1}GK\_{t-j} \\]
+
+Estimasi volatilitas:
+
+\\[ GKVol\_{n,t}=\sqrt{\max(GKVar\_{n,t},0)} \\]
+
+Apabila fitur `GK_Vol_Ratio` merupakan rasio terhadap nilai pembanding tertentu, definisi pembanding tersebut harus ditulis. Jangan hanya menyebut namanya tanpa rumus.
+
+### **3.4.5 Fitur Multi-Timeframe**
+
+Gunakan uraian:
+
+Fitur *multi-timeframe* dibentuk dari indikator dan karakteristik harga XAUUSD pada kerangka waktu H1 dan H4. Indikator tersebut digunakan untuk menggambarkan kecenderungan tren pada kerangka waktu yang lebih tinggi. Nilai indikator hanya digunakan apabila lilin pada kerangka waktu terkait telah selesai terbentuk pada waktu keputusan.
+
+Apabila menggunakan EMA, hubungan tren dapat direpresentasikan dengan:
+
+\\[ TrendBull_t= \begin{cases} 1,&Close_t>EMA\_{50,t}\land EMA\_{50,t}>EMA\_{200,t}\\\ 0,&\text{lainnya} \end{cases} \\]
+
+Namun, rumus ini hanya dapat dipakai jika definisi fitur aktual memang menggunakan dua kondisi tersebut. Jika fitur dalam kode hanya menggunakan harga terhadap EMA 50, jangan menambahkan kondisi EMA 200.
+
+## **3.5 Formulasi Target Prediksi (*Labeling Formulation*)**
+
+Bagian ini perlu diperbaiki secara hati-hati karena terdapat ketidaksesuaian antara rumus TP/SL, uraian rasio R:R, dan keterangan batas pada naskah Anda.
+
+### **3.5.1 Penentuan Batas Harga**
+
+Rancangan dalam dokumen mencantumkan rumus:
+
+\\[ ZoneSL_t= \min\left( 1.50\times ATR\_{14,t}, \max(0.75\times ATR\_{14,t},2.50) \right) \\]
+
+Rumus tersebut menghasilkan jarak Stop Loss berdasarkan ATR dengan batas minimum dan maksimum yang ditetapkan.
+
+Selanjutnya, jarak Take Profit dalam rancangan ditulis sebagai:
+
+\\[ TP_t=\max(2.0\times ZoneSL_t,1.0\times ATR\_{14,t}) \\]
+
+Jarak Stop Loss:
+
+\\[ SL_t=ZoneSL_t \\]
+
+**Jangan langsung menuliskan bahwa rumus di atas selalu menghasilkan R:R 1:2.** Karena nilai TP menggunakan fungsi maksimum, rasio aktual harus dihitung:
+
+\\[ RR_t=\frac{TP_t}{SL_t} \\]
+
+Jika nilai TP memang selalu dua kali ZoneSL dalam seluruh rentang ATR yang digunakan, barulah dapat dinyatakan bahwa rasio tersebut adalah 1:2. Jika tidak, tuliskan bahwa TP ditentukan dengan formula adaptif dan rasio aktual mengikuti hasil perhitungan.
+
+Rumus di atas adalah rumus yang tercantum dalam bagian formulasi target pada dokumen. Akan tetapi, naskah juga memiliki keterangan lain yang menuliskan TP sebagai \\(2\times ATR\\). Keduanya harus dicocokkan dengan kode pelabelan final sebelum diputuskan mana yang digunakan.&#x20;
+
+DRAF NASKAH SKRIPSI LENGKAP 2(2).docx
+
+
+
+### **3.5.2 Batas Atas dan Batas Bawah**
+
+Untuk skenario arah BUY, batas harga ditentukan sebagai:
+
+\\[ UpperBarrier_t=Close_t+TP_t \\]
+
+\\[ LowerBarrier_t=Close_t-SL_t \\]
+
+Untuk skenario arah SELL:
+
+\\[ UpperBarrier_t=Close_t+SL_t \\]
+
+\\[ LowerBarrier_t=Close_t-TP_t \\]
+
+Batas waktu ditentukan sebagai:
+
+\\[ VerticalBarrier_t=t+H \\]
+
+dengan:
+
+\\[ H=48 \\]
+
+yang setara dengan 48 bar M15 atau 12 jam berdasarkan jumlah interval bar.
+
+### **3.5.3 Penentuan Waktu Sentuh Pertama**
+
+Waktu sentuh pertama batas keuntungan BUY:
+
+\\[ \tau\_{TP}^{Buy}= \inf\\{\Delta t\in(0,H]\mid High\_{t+\Delta t}\geq UpperBarrier_t\\} \\]
+
+Waktu sentuh pertama batas kerugian BUY:
+
+\\[ \tau\_{SL}^{Buy}= \inf\\{\Delta t\in(0,H]\mid Low\_{t+\Delta t}\leq LowerBarrier_t\\} \\]
+
+Untuk SELL:
+
+\\[ \tau\_{TP}^{Sell}= \inf\\{\Delta t\in(0,H]\mid Low\_{t+\Delta t}\leq LowerBarrier_t^{Sell}\\} \\]
+
+\\[ \tau\_{SL}^{Sell}= \inf\\{\Delta t\in(0,H]\mid High\_{t+\Delta t}\geq UpperBarrier_t^{Sell}\\} \\]
+
+Label ditentukan berdasarkan batas pertama yang tersentuh. Jika tidak ada batas arah yang tersentuh hingga horizon berakhir, observasi dapat diberi label Noise sesuai aturan pelabelan.
+
+### **3.5.4 Penentuan Label Tiga Kelas**
+
+Label target ditetapkan sebagai:
+
+\\[ Y_t= \begin{cases} 1,&\text{batas keuntungan BUY tersentuh lebih dahulu}\\\ 2,&\text{batas keuntungan SELL tersentuh lebih dahulu}\\\ 0,&\text{tidak ada batas arah yang tersentuh hingga horizon} \end{cases} \\]
+
+dengan:
+
+- \\(Y_t=0\\): Noise;
+- \\(Y_t=1\\): Buy;
+- \\(Y_t=2\\): Sell.
+
+**Kondisi yang harus dijelaskan:** apabila TP dan SL tersentuh dalam satu candle yang sama, data OHLC tidak dapat menunjukkan urutan sentuh intrabar. Penelitian perlu menyebutkan aturan yang digunakan untuk kondisi tersebut, misalnya aturan konservatif yang mengutamakan SL, apabila memang demikian yang diterapkan pada program.
+
+## **3.5.5 Waktu Keputusan dan Kausalitas Fitur**
+
+Ganti bagian *Decision Timing* dengan:
+
+Waktu keputusan model dibedakan dari waktu pembentukan data fitur. Apabila prediksi dilakukan pada awal pembentukan bar \\(t\\), maka fitur yang digunakan harus berasal dari informasi yang telah tersedia sebelum bar tersebut dimulai. Dengan demikian, data OHLC bar yang sedang berjalan tidak dapat digunakan sebagai fitur pada keputusan awal bar.
+
+Secara konseptual, vektor fitur untuk keputusan pada waktu \\(t\\) dinyatakan sebagai:
+
+\\[ X_t=f(D\_{\leq t-1}) \\]
+
+dengan \\(D\_{\leq t-1}\\) merupakan kumpulan data yang telah tersedia hingga bar sebelumnya. Label target tetap dibentuk menggunakan lintasan harga setelah waktu keputusan sampai batas horizon yang ditetapkan.
+
+Penyelarasan data DXY dilakukan dengan pendekatan *backward as-of alignment*, sehingga data intermarket yang digunakan tidak berasal dari waktu setelah keputusan prediksi. Seluruh proses pembentukan fitur dan penyelarasan data perlu diperiksa berdasarkan stempel waktu aktual untuk memastikan kesesuaian antara waktu data dan waktu keputusan.
+
+## **3.6 Simulasi Perhitungan Manual Rekayasa Fitur**
+
+Bagian ini sebaiknya tetap dipertahankan karena membantu pembaca memahami proses transformasi data. Namun, contoh dalam dokumen Anda memiliki beberapa masalah yang perlu diperbaiki.
+
+Gunakan pengantar berikut:
+
+Untuk memberikan gambaran mengenai proses pembentukan fitur, bagian ini menyajikan simulasi perhitungan manual berdasarkan sejumlah observasi historis XAUUSD dan DXY. Simulasi dilakukan dengan menggunakan data OHLC untuk menunjukkan tahapan transformasi data mentah menjadi fitur numerik. Setiap perhitungan disajikan secara berurutan agar proses pembentukan fitur dapat ditelusuri.
+
+### **3.6.1 Perhitungan Geometri Candlestick**
+
+Misalkan diketahui:
+
+- Open = 4040,00
+- High = 4045,00
+- Low = 4039,50
+- Close = 4044,00
+- \\(\varepsilon=10^{-6}\\)
+
+Rentang harga:
+
+\\[ Range=4045.00-4039.50=5.50 \\]
+
+Ukuran tubuh:
+
+\\[ Body=|4044.00-4040.00|=4.00 \\]
+
+Rasio tubuh:
+
+\\[ BodyRatio=\frac{4.00}{5.50+10^{-6}} \approx0.7273 \\]
+
+Sumbu atas:
+
+\\[ UpperWick=4045.00-4044.00=1.00 \\]
+
+Rasio sumbu atas:
+
+\\[ UpperWickRatio=\frac{1.00}{5.50} \approx0.1818 \\]
+
+Sumbu bawah:
+
+\\[ LowerWick=4040.00-4039.50=0.50 \\]
+
+Rasio sumbu bawah:
+
+\\[ LowerWickRatio=\frac{0.50}{5.50} \approx0.0909 \\]
+
+Berdasarkan perhitungan tersebut, tubuh lilin memiliki proporsi sekitar 72,73% terhadap rentang keseluruhan. Sumbu atas dan sumbu bawah masing-masing memiliki proporsi sekitar 18,18% dan 9,09%.
+
+**Perbaiki interpretasi lama:** jangan menulis bahwa rasio sumbu merupakan bukti penolakan tekanan jual atau tekanan beli secara pasti. Gunakan interpretasi geometri harga.
+
+### **3.6.2 Perhitungan True Range dan ATR**
+
+True Range dihitung berdasarkan:
+
+\\[ TR_t=\max \begin{cases} High_t-Low_t\\\ |High_t-Close\_{t-1}|\\\ |Low_t-Close\_{t-1}| \end{cases} \\]
+
+Dengan data:
+
+- \\(High_t=4045.00\\)
+- \\(Low_t=4039.50\\)
+- \\(Close\_{t-1}=4040.00\\)
+
+Maka:
+
+\\[ TR_t=\max(5.50,5.00,0.50)=5.50 \\]
+
+Apabila ATR sebelumnya sebesar 3,85 dan periode yang digunakan adalah 14, maka:
+
+\\[ ATR\_{14,t}= \frac{13(3.85)+5.50}{14} \\]
+
+\\[ ATR\_{14,t}= \frac{55.55}{14} =3.9679 \\]
+
+Normalisasi ATR terhadap harga penutupan:
+
+\\[ ATR\\\_Pct_t=\frac{3.9679}{4044.00} \approx0.000981 \\]
+
+Nilai tersebut setara dengan sekitar 0,0981%.
+
+### **3.6.3 Perhitungan FVG**
+
+Untuk bullish FVG:
+
+\\[ FVG^{Bull}\_t= \begin{cases} 1,&Low_t>High\_{t-2}\\\ 0,&\text{lainnya} \end{cases} \\]
+
+Misalkan:
+
+\\[ Low_t=4039.50 \\]
+
+\\[ High\_{t-2}=4033.00 \\]
+
+Karena:
+
+\\[ 4039.50>4033.00 \\]
+
+maka:
+
+\\[ FVG^{Bull}\_t=1 \\]
+
+Ukuran celah relatif:
+
+\\[ FVGGap_t= \frac{4039.50-4033.00}{4044.00} \\]
+
+\\[ FVGGap_t\approx0.001607 \\]
+
+Nilai tersebut menunjukkan ukuran celah sekitar 0,1607% terhadap harga penutupan.
+
+**Catatan:** Pastikan contoh ini benar-benar menggunakan indeks yang tersedia pada waktu keputusan. Jika keputusan dibuat pada awal bar \\(t\\), contoh tidak boleh menggunakan Low bar \\(t\\) yang baru diketahui setelah bar selesai.
+
+### **3.6.4 Perhitungan Order Block**
+
+Gunakan rumus yang sama dengan definisi pada Subbab 2.5.2. Contoh perhitungan harus menunjukkan:
+
+1. kondisi lilin acuan;
+2. kondisi lilin konfirmasi;
+3. ukuran tubuh lilin konfirmasi;
+4. nilai rata-rata tubuh lilin pada jendela sebelumnya;
+5. hasil evaluasi setiap kondisi.
+
+Hindari menyebut hasilnya sebagai “zona akumulasi institusional aktif”. Gunakan istilah “pola yang memenuhi kriteria fitur Bullish Order Block”.
+
+### **3.6.5 Perhitungan Return DXY**
+
+Imbal hasil logaritmik DXY dihitung menggunakan:
+
+\\[ R\_{DXY,t}= \ln\left(\frac{DXY_t}{DXY\_{t-1}}\right) \\]
+
+Misalkan:
+
+\\[ DXY_t=103.80 \\]
+
+\\[ DXY\_{t-1}=103.95 \\]
+
+Maka:
+
+\\[ R\_{DXY,t}= \ln\left(\frac{103.80}{103.95}\right) \\]
+
+\\[ R\_{DXY,t}\approx-0.001444 \\]
+
+Nilai negatif menunjukkan penurunan DXY pada interval tersebut. Interpretasinya dibatasi sebagai perubahan nilai indeks pada periode pengamatan.
+
+**Bagian SMT Divergence pada contoh lama perlu dihitung ulang.** Pastikan perbandingan *swing high* dan *swing low* menggunakan jendela yang konsisten dan tidak memakai level yang baru dapat diketahui pada masa mendatang.
+
+## **3.7 Pemodelan dan Pelatihan Machine Learning**
+
+### **3.7.1 Konfigurasi LightGBM Baseline**
+
+Gunakan redaksi:
+
+LightGBM Baseline digunakan sebagai konfigurasi acuan untuk mengukur kinerja awal algoritma LightGBM pada permasalahan klasifikasi tiga kelas. Model menggunakan fungsi objektif multiclass dengan jumlah kelas sebanyak tiga, yaitu Noise, Buy, dan Sell. Konfigurasi hiperparameter baseline mengikuti nilai acuan yang ditetapkan pada eksperimen dan dicatat dalam tabel konfigurasi.
+
+### **3.7.2 Konfigurasi LightGBM Tuned**
+
+Gunakan redaksi:
+
+LightGBM Tuned merupakan konfigurasi model yang diperoleh melalui proses penyetelan hiperparameter. Penyetelan dilakukan dengan mempertimbangkan kinerja pada data validasi dan pembatasan kompleksitas model. Pembatasan tersebut diterapkan untuk mengurangi risiko penyesuaian berlebihan terhadap pola lokal pada data pelatihan.
+
+Konfigurasi REF-27 yang tercantum dalam rancangan penelitian adalah sebagai berikut:
+
+| Hiperparameter    | Nilai rancangan |
+| ----------------- | --------------- |
+| objective         | multiclass      |
+| num_class         | 3               |
+| boosting_type     | gbdt            |
+| n_estimators      | 220             |
+| learning_rate     | 0,025           |
+| max_depth         | 4               |
+| num_leaves        | 16              |
+| min_child_samples | 70              |
+| subsample         | 0,80            |
+| colsample_bytree  | 0,60            |
+| reg_alpha         | 2,0             |
+| reg_lambda        | 6,0             |
+| min_split_gain    | 0,02            |
+
+Nilai di atas harus disamakan dengan file konfigurasi, log pelatihan, dan model yang benar-benar digunakan untuk menghasilkan evaluasi OOS. Pada dokumen, terdapat bagian lain yang mencantumkan nilai `colsample_bytree` berbeda. Karena itu, tabel ini belum boleh dianggap sebagai bukti bahwa konfigurasi model tersimpan sudah sama.
+
+### **3.7.3 Proses Pelatihan**
+
+Gunakan redaksi:
+
+Proses pelatihan dimulai dengan membentuk matriks fitur dan label berdasarkan pembagian dataset yang telah ditentukan. Label target menggunakan pengodean tiga kelas, sedangkan fitur prediktor disusun dalam urutan yang sama antara proses pelatihan dan inferensi.
+
+Model LightGBM dilatih menggunakan data pelatihan. Proses penyetelan hiperparameter dilakukan dengan memanfaatkan data validasi sesuai protokol eksperimen. Setelah konfigurasi model ditetapkan, model disimpan untuk digunakan dalam proses evaluasi pada data uji OOS. Data uji tidak digunakan untuk memperbarui parameter model maupun memilih konfigurasi hiperparameter.
+
+Model pembanding dilatih menggunakan data dan protokol pembagian yang setara agar perbandingan kinerja dapat dilakukan secara lebih adil. Seluruh konfigurasi model, nilai *random seed*, dan versi pustaka dicatat untuk mendukung replikasi eksperimen.
+
+## **3.8 Proses Inferensi Model**
+
+Ganti bagian pengantar inferensi dengan:
+
+Proses inferensi dilakukan dengan memasukkan vektor fitur ke dalam model yang telah selesai dilatih. Model menghasilkan skor untuk masing-masing kelas, yaitu Noise, Buy, dan Sell. Skor tersebut selanjutnya ditransformasikan menjadi probabilitas menggunakan fungsi Softmax.
+
+Untuk tiga kelas, probabilitas dihitung sebagai:
+
+\\[ P(Y=k\mid x)= \frac{\exp(z_k)} {\exp(z_0)+\exp(z_1)+\exp(z_2)} \\]
+
+dengan:
+
+- \\(z_0\\): logit kelas Noise;
+- \\(z_1\\): logit kelas Buy;
+- \\(z_2\\): logit kelas Sell.
+
+Misalkan contoh skor logit adalah:
+
+\\[ z=[0.15,\\;0.65,\\;-0.40] \\]
+
+Maka:
+
+\\[ P(Noise\mid x)= \frac{e^{0.15}}{e^{0.15}+e^{0.65}+e^{-0.40}} \\]
+
+\\[ P(Buy\mid x)= \frac{e^{0.65}}{e^{0.15}+e^{0.65}+e^{-0.40}} \\]
+
+\\[ P(Sell\mid x)= \frac{e^{-0.40}}{e^{0.15}+e^{0.65}+e^{-0.40}} \\]
+
+Hasil probabilitas kemudian digunakan sebagai masukan bagi mekanisme prediksi selektif. Contoh tersebut merupakan simulasi matematis, bukan hasil pengujian model aktual.
+
+**Penting:** Hapus contoh inferensi lama yang hanya menggunakan satu logit dan fungsi Sigmoid apabila model final memang menggunakan tiga kelas dengan Softmax. Rumus Sigmoid untuk klasifikasi biner tidak sesuai untuk menjelaskan keluaran model tiga kelas.
+
+## **3.9 Evaluasi Model**
+
+Gunakan redaksi:
+
+Evaluasi model dilakukan pada data uji OOS yang tidak digunakan selama proses pelatihan dan penyetelan hiperparameter. Evaluasi bertujuan mengukur kemampuan model dalam mengklasifikasikan arah pergerakan harga serta kualitas probabilitas yang dihasilkan.
+
+Metrik yang digunakan meliputi Accuracy, Precision, Recall, Macro F1-Score, ROC-AUC, Log Loss, dan Brier Score. Penggunaan beberapa metrik diperlukan karena setiap metrik mengukur aspek kinerja yang berbeda. Accuracy mengukur proporsi prediksi yang benar, Macro F1 memperhatikan kinerja setiap kelas secara seimbang, sedangkan Log Loss dan Brier Score digunakan untuk mengevaluasi kualitas estimasi probabilitas.
+
+Evaluasi prediksi selektif dilakukan dengan menerapkan aturan ambang margin probabilitas dan fitur volatilitas. Hasilnya dianalisis berdasarkan jumlah prediksi yang diterima, jumlah prediksi yang ditolak, serta kinerja prediksi pada bagian observasi yang memenuhi kriteria seleksi.
+
+## **3.10 Pengujian Sistem**
+
+Jika Bab III Anda masih menjelaskan pengujian sistem, gunakan redaksi berikut:
+
+Pengujian sistem dilakukan untuk memeriksa kesesuaian fungsi setiap komponen dalam alur inferensi. Pengujian meliputi proses pengambilan data, pemeriksaan kelengkapan observasi, pembentukan fitur, penyusunan urutan fitur, pemanggilan model, transformasi probabilitas, penerapan aturan prediksi selektif, dan pencatatan hasil.
+
+Pengujian fungsional sistem dibedakan dari evaluasi kinerja prediksi model. Pengujian fungsional bertujuan memastikan bahwa sistem menjalankan fungsi sesuai rancangan, sedangkan evaluasi model bertujuan mengukur kemampuan prediksi pada data OOS. Hasil pengujian dicatat berdasarkan skenario, keluaran yang diharapkan, keluaran aktual, dan status pengujian.
+

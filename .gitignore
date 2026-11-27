@@ -77,3 +77,12 @@ CD7F5500
 stitch_reference/
 *_backup*.*
 
+# Video assets & temporary LOQ staging / Office lock files
+Video belajar/
+*.mp4
+*.mkv
+*.avi
+*.mov
+~$*
+PAKET_SINKRON_LAPTOP_LOQ_SKRIPSI_REF31/
+

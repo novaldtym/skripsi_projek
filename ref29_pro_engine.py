@@ -1,0 +1,557 @@
+# -*- coding: utf-8 -*-
+"""
+Shared Canonical Feature & Inference Engine for:
+  - [REF-29] PRO-V29-LABA: Pure LightGBM Binary 113F (B1_RR1.50 [eb05_DynRR_CD6])
+
+Zero Leakage & Clean Isolation Guarantees:
+  - Semua H1/H4/DXY diselaraskan secara kausal (backward merge_asof).
+  - 97 fitur Paper bebas mutasi/kludge + 16 fitur PRO kausal murni = 113 fitur.
+  - Pure NumPy tree evaluator (zero C++ DLL / AVX crash saat runtime server).
+  - Mandiri (self-contained di root workspace) tanpa dependensi ke folder audit.
+"""
+import numpy as np
+import pandas as pd
+import real_macro_pipeline as rmp
+
+JUNK_DROP_FEATURES = {
+    "Session_Asia", "ATR_14", "Macro_Post_Event_Decay",
+    "Struct_Trend_Score", "H1_EMA50_Slope", "BB_Bandwidth",
+    "Overextension_EMA9", "BB_Pos"
+}
+
+POV_EXTRA_COLS = [
+    "Entry_Dist_Floor_ATR", "Entry_Dist_Ceil_ATR",
+    "Buy_SL_Depth_Floor", "Sell_SL_Depth_Ceil",
+    "Buy_TP_Headroom", "Sell_TP_Headroom",
+    "Post_Sweep_Bull_Conf", "Post_Sweep_Bear_Conf",
+    "Clean_Pullback_Bull", "Clean_Pullback_Bear",
+    "HTF_H4_H1_Concordance", "Channel_MidAir_Trap",
+]
+
+NEW_DXY_12_COLS = [
+    "DXY_Struct_Bias", "DXY_Dist_Support", "DXY_Dist_Resistance", "DXY_RSI_14",
+    "DXY_H1_Trend_Z", "DXY_H4_Trend_Z", "XAU_DXY_Corr24", "XAU_DXY_Decouple_Z",
+    "DXY_ATR_Impulse_6", "DXY_Sweep_High_Rec12", "DXY_Sweep_Low_Rec12", "DXY_BB_Pos_20",
+]
+
+PRO_V29_EXTRA_16_COLS = [
+    "PRO_Spring_Bull_1b", "PRO_Upthrust_Bear_1b", "PRO_ATR5_50_Ratio",
+    "PRO_Efficiency_6", "PRO_Efficiency_16", "PRO_Dist_Hi20_ATR", "PRO_Dist_Lo20_ATR",
+    "PRO_Hour_Sin", "PRO_Hour_Cos", "PRO_LDN_Session", "PRO_NY_Session",
+    "PRO_Ret2_ATR", "PRO_Ret6_ATR", "PRO_Wick_Asym",
+    "PRO_Spring_Bull_3b", "PRO_Upthrust_Bear_3b",
+]
+
+
+def _add_causal_pov_features(df, sl_ref=6.50, tp_ref=8.50):
+    out = df.copy()
+    c = out["close"].values.astype(float)
+    o = out["open"].values.astype(float)
+    h = out["high"].values.astype(float)
+    l = out["low"].values.astype(float)
+    if "ATR_14_Abs" in out.columns:
+        atr = np.maximum(out["ATR_14_Abs"].values.astype(float), 0.20)
+    else:
+        atr = np.maximum((out["high"] - out["low"]).rolling(14, min_periods=1).mean().values.astype(float), 0.20)
+
+    s_l = pd.Series(l)
+    s_h = pd.Series(h)
+    sw_lo24 = s_l.shift(1).rolling(24, min_periods=3).min().fillna(s_l).values
+    sw_hi24 = s_h.shift(1).rolling(24, min_periods=3).max().fillna(s_h).values
+    sw_lo48 = s_l.shift(1).rolling(48, min_periods=5).min().fillna(pd.Series(sw_lo24)).values
+    sw_hi48 = s_h.shift(1).rolling(48, min_periods=5).max().fillna(pd.Series(sw_hi24)).values
+
+    dist_proj_l = out["Dist_Projected_Lower"].values.astype(float) if "Dist_Projected_Lower" in out.columns else (c - sw_lo24) / atr
+    dist_proj_u = out["Dist_Projected_Upper"].values.astype(float) if "Dist_Projected_Upper" in out.columns else (sw_hi24 - c) / atr
+    proj_l = c - dist_proj_l * atr
+    proj_u = c + dist_proj_u * atr
+
+    near_floor = np.where((proj_l < c) & (proj_l > sw_lo48), 0.5 * (proj_l + sw_lo24), sw_lo24)
+    near_ceil  = np.where((proj_u > c) & (proj_u < sw_hi48), 0.5 * (proj_u + sw_hi24), sw_hi24)
+
+    out["Entry_Dist_Floor_ATR"] = np.clip((c - near_floor) / atr, -3.0, 6.0)
+    out["Entry_Dist_Ceil_ATR"]  = np.clip((near_ceil - c) / atr, -3.0, 6.0)
+    out["Buy_SL_Depth_Floor"]   = np.clip((sw_lo24 - (c - sl_ref)) / atr, -5.0, 5.0)
+    out["Sell_SL_Depth_Ceil"]   = np.clip(((c + sl_ref) - sw_hi24) / atr, -5.0, 5.0)
+    out["Buy_TP_Headroom"]      = np.clip((sw_hi48 - (c + tp_ref)) / atr, -5.0, 5.0)
+    out["Sell_TP_Headroom"]     = np.clip(((c - tp_ref) - sw_lo48) / atr, -5.0, 5.0)
+
+    swept_low_3b = pd.Series((l < sw_lo24).astype(float)).rolling(3, min_periods=1).max().values
+    swept_hi_3b  = pd.Series((h > sw_hi24).astype(float)).rolling(3, min_periods=1).max().values
+    lo_wick = np.maximum(0.0, np.minimum(o, c) - l) / np.maximum(h - l, 1e-6)
+    up_wick = np.maximum(0.0, h - np.maximum(o, c)) / np.maximum(h - l, 1e-6)
+    is_bull_c = (c > o).astype(float)
+    is_bear_c = (c < o).astype(float)
+    out["Post_Sweep_Bull_Conf"] = np.clip(swept_low_3b * (0.5 * is_bull_c + lo_wick) * (c >= sw_lo24 - 0.3 * atr).astype(float), 0.0, 2.0)
+    out["Post_Sweep_Bear_Conf"] = np.clip(swept_hi_3b  * (0.5 * is_bear_c + up_wick) * (c <= sw_hi24 + 0.3 * atr).astype(float), 0.0, 2.0)
+
+    h1_s = out["H1_Trend_Strength"].values.astype(float) if "H1_Trend_Strength" in out.columns else np.zeros(len(out))
+    h4_b = out["Trend_H4_Bull"].values.astype(float) if "Trend_H4_Bull" in out.columns else np.zeros(len(out))
+    sl_pos = out["Slanted_Position"].values.astype(float) if "Slanted_Position" in out.columns else np.full(len(out), 0.5)
+    ema21_d = out["EMA_21_Dist_ATR"].values.astype(float) if "EMA_21_Dist_ATR" in out.columns else np.zeros(len(out))
+
+    out["Clean_Pullback_Bull"] = np.clip(np.maximum(0.0, h1_s) * np.maximum(0.0, 0.55 - sl_pos) * (1.0 - np.clip(ema21_d, -1.0, 2.0) / 2.0), 0.0, 4.0)
+    out["Clean_Pullback_Bear"] = np.clip(np.maximum(0.0, -h1_s) * np.maximum(0.0, sl_pos - 0.45) * (1.0 + np.clip(ema21_d, -2.0, 1.0) / 2.0), 0.0, 4.0)
+    out["HTF_H4_H1_Concordance"] = np.clip(np.tanh(h1_s) * (2.0 * h4_b - 1.0), -1.0, 1.0)
+    out["Channel_MidAir_Trap"] = np.clip(1.0 - 2.0 * np.abs(sl_pos - 0.5), 0.0, 1.0) * np.clip(np.minimum(out["Entry_Dist_Floor_ATR"], out["Entry_Dist_Ceil_ATR"]), 0.0, 3.0)
+
+    for col in POV_EXTRA_COLS:
+        out[col] = pd.Series(out[col]).replace([np.inf, -np.inf], np.nan).fillna(0.0).values
+    return out
+
+
+def extract_ref25_ref26_features(df_m15, df_h1=None, df_h4=None, df_dxy=None):
+    b = rmp.extract_real_macro_features(df_m15, df_h1=df_h1, df_h4=df_h4, df_dxy=df_dxy).copy()
+    c = b["close"].astype(float)
+    o = b["open"].astype(float)
+    h = b["high"].astype(float)
+    l = b["low"].astype(float)
+    v = np.maximum(b["tick_volume"].astype(float), 1.0)
+    idx = b.index
+    atr_v = np.maximum(b["ATR_Pct"].astype(float) * c, 1e-6)
+
+    r1 = np.log(np.maximum(c / c.shift(1).fillna(c), 1e-6))
+    r4 = np.log(np.maximum(c / c.shift(4).fillna(c), 1e-6))
+    b["VarRatio_4_16"] = np.clip(
+        r4.rolling(64, min_periods=16).var().fillna(4e-8) /
+        (4.0 * np.maximum(r1.rolling(64, min_periods=16).var().fillna(1e-8), 1e-11)),
+        0.1, 4.0
+    )
+
+    log_hl = np.log(np.maximum(h / np.maximum(l, 1e-6), 1.0 + 1e-9))
+    log_co = np.log(np.maximum(c / np.maximum(o, 1e-6), 1e-6))
+    gk_bar = np.maximum(0.5 * (log_hl ** 2) - (2.0 * np.log(2.0) - 1.0) * (log_co ** 2), 1e-12)
+    b["GK_Vol_Ratio"] = np.clip(
+        np.sqrt(gk_bar.rolling(16, min_periods=4).mean().fillna(gk_bar)) /
+        (np.sqrt(gk_bar.rolling(96, min_periods=16).mean().fillna(gk_bar)) + 1e-9),
+        0.1, 6.0
+    )
+
+    b["MTF_Trend_Align"] = np.clip(b["H1_Trend_Strength"] * b["Trend_H4_Bull"], -6.0, 6.0)
+    tp_p = (h + l + c) / 3.0
+    vwap = (
+        pd.Series(tp_p * v, index=idx).groupby(idx.date).cumsum() /
+        np.maximum(pd.Series(v, index=idx).groupby(idx.date).cumsum(), 1e-6)
+    )
+    b["VWAP_Session_Z"] = np.clip((c - vwap) / atr_v, -8.0, 8.0)
+
+    abs_chg1 = c.diff().abs().fillna(0.0)
+    b["Kaufman_ER_12"] = np.clip((c - c.shift(12).fillna(c)).abs() / (abs_chg1.rolling(12, min_periods=2).sum() + 1e-9), 0.0, 1.0)
+
+    sw_lo8 = l.rolling(8, min_periods=1).min()
+    sw_hi8 = h.rolling(8, min_periods=1).max()
+    sw_lo20 = l.rolling(20, min_periods=1).min()
+    sw_hi20 = h.rolling(20, min_periods=1).max()
+
+    zsl_b = np.clip((c - sw_lo8) + 0.30 * atr_v, np.maximum(0.80 * atr_v, 2.5), 2.2 * atr_v)
+    zsl_s = np.clip((sw_hi8 - c) + 0.30 * atr_v, np.maximum(0.80 * atr_v, 2.5), 2.2 * atr_v)
+
+    b["Zone_SL_Pct_B"] = np.clip(zsl_b / c * 100.0, 0.01, 5.0)
+    b["Zone_SL_Pct_S"] = np.clip(zsl_s / c * 100.0, 0.01, 5.0)
+    b["Zone_SL_Buy_USD"] = zsl_b
+    b["Zone_SL_Sell_USD"] = zsl_s
+    b["Zone_Clearance_Buy"]  = np.clip((sw_hi20 - c) / np.maximum(zsl_b, 0.5), 0.0, 6.0)
+    b["Zone_Clearance_Sell"] = np.clip((c - sw_lo20) / np.maximum(zsl_s, 0.5), 0.0, 6.0)
+
+    prev5_lo = l.shift(1).rolling(6, min_periods=2).min()
+    prev5_hi = h.shift(1).rolling(6, min_periods=2).max()
+    prev20_lo = l.shift(1).rolling(20, min_periods=5).min()
+    prev20_hi = h.shift(1).rolling(20, min_periods=5).max()
+
+    b["Bull_Sweep_Rec6"]  = np.clip((prev5_lo - l) / atr_v, -2.0, 4.0) * (c > prev5_lo).astype(float)
+    b["Bear_Sweep_Rec6"]  = np.clip((h - prev5_hi) / atr_v, -2.0, 4.0) * (c < prev5_hi).astype(float)
+    b["Bull_Sweep_Rec20"] = np.clip((prev20_lo - l) / atr_v, -2.0, 4.0) * (c > prev20_lo).astype(float)
+    b["Bear_Sweep_Rec20"] = np.clip((h - prev20_hi) / atr_v, -2.0, 4.0) * (c < prev20_hi).astype(float)
+    b["Body_ATR_Signed"]  = np.clip((c - o) / atr_v, -4.0, 4.0)
+    b["LoWick_ATR"]       = np.clip((np.minimum(o, c) - l) / atr_v, 0.0, 4.0)
+    b["UpWick_ATR"]       = np.clip((h - np.maximum(o, c)) / atr_v, 0.0, 4.0)
+
+    b = _add_causal_pov_features(b)
+    b["DXY_XAU_BetaDiverg"] = (
+        np.clip((b["XAU_Return_1"] + b["DXY_Return_1"]) * 100.0, -3.0, 3.0)
+        if "DXY_Return_1" in b.columns else 0.0
+    )
+
+    feats = [
+        col for col in list(dict.fromkeys(
+            [col for col in rmp.FEATS_SKRIPSI_65 if col not in JUNK_DROP_FEATURES]
+            + ["VarRatio_4_16", "GK_Vol_Ratio", "MTF_Trend_Align", "VWAP_Session_Z", "Kaufman_ER_12"]
+            + list(rmp.PRO_INSTITUTIONAL_8)
+            + POV_EXTRA_COLS
+            + [
+                "ATR_Pct", "DXY_XAU_BetaDiverg", "Zone_SL_Pct_B", "Zone_SL_Pct_S",
+                "Zone_Clearance_Buy", "Zone_Clearance_Sell", "Bull_Sweep_Rec6", "Bear_Sweep_Rec6",
+                "Bull_Sweep_Rec20", "Bear_Sweep_Rec20", "Body_ATR_Signed", "LoWick_ATR", "UpWick_ATR",
+                "Dist_Projected_Upper", "Dist_Projected_Lower", "Slanted_Position"
+            ]
+        )) if col in b.columns
+    ]
+
+    for col in feats:
+        b[col] = b[col].replace([np.inf, -np.inf], np.nan).fillna(0.0)
+
+    return b, feats, zsl_b.values, zsl_s.values, atr_v.values
+
+
+def _build_htf_dxy_trend_z(htf_df, target_idx, col_name):
+    if htf_df is None or len(htf_df) < 5:
+        return np.zeros(len(target_idx), dtype=float)
+    hc = htf_df["close"].astype(float).shift(1)
+    hh = htf_df["high"].astype(float).shift(1)
+    hl = htf_df["low"].astype(float).shift(1)
+    hpc = hc.shift(1)
+    htr = pd.concat([hh - hl, (hh - hpc).abs(), (hl - hpc).abs()], axis=1).max(axis=1)
+    hatr = htr.ewm(alpha=1.0 / 14.0, adjust=False).mean() + 1e-6
+    hema = hc.ewm(span=20, adjust=False).mean()
+    hz = ((hc - hema) / hatr).fillna(0.0)
+    ms = pd.merge_asof(
+        pd.DataFrame({"time": target_idx}).sort_values("time"),
+        pd.DataFrame({"dt": htf_df.index, col_name: hz.values}).sort_values("dt"),
+        left_on="time", right_on="dt", direction="backward",
+    ).set_index("time")[col_name]
+    return ms.reindex(target_idx).fillna(0.0).values
+
+
+def extract_ref27_ref28_features(df_m15, df_h1=None, df_h4=None, df_dxy=None, df_dxy_h1=None, df_dxy_h4=None):
+    """
+    Membangun matriks fitur NewDXY-97F (85 Non-DXY + 12 Upgraded Causal DXY)
+    beserta Scale-Invariant Zone-SL tanpa mutasi kludge.
+    """
+    b_base, fcols94, _, _, atr_v = extract_ref25_ref26_features(df_m15, df_h1=df_h1, df_h4=df_h4, df_dxy=df_dxy)
+    old_dxy = [c for c in fcols94 if "DXY" in c and not c.startswith("Macro_")]
+    non_dxy_85 = [c for c in fcols94 if c not in old_dxy]
+
+    idx = b_base.index
+    b = b_base.copy()
+
+    if df_dxy is not None and len(df_dxy) > 5:
+        dxy_al = pd.merge_asof(
+            pd.DataFrame({"time": idx}).sort_values("time"),
+            df_dxy.rename_axis("dt").reset_index().sort_values("dt"),
+            left_on="time", right_on="dt", direction="backward",
+        ).set_index("time")
+        dc = dxy_al["close"].ffill().fillna(100.0).astype(float)
+        dh = dxy_al["high"].ffill().fillna(100.0).astype(float)
+        dl = dxy_al["low"].ffill().fillna(100.0).astype(float)
+    else:
+        dc = pd.Series(100.0, index=idx)
+        dh = dc.copy()
+        dl = dc.copy()
+
+    dpc = dc.shift(1).fillna(dc)
+    dtr = pd.concat([dh - dl, (dh - dpc).abs(), (dl - dpc).abs()], axis=1).max(axis=1)
+    datr = dtr.ewm(alpha=1.0 / 14.0, adjust=False).mean() + 1e-6
+
+    if df_dxy_h1 is None and df_dxy is not None and len(df_dxy) > 20:
+        df_dxy_h1 = df_dxy.resample("1h").agg({"open": "first", "high": "max", "low": "min", "close": "last"}).dropna()
+    if df_dxy_h4 is None and df_dxy is not None and len(df_dxy) > 40:
+        df_dxy_h4 = df_dxy.resample("4h").agg({"open": "first", "high": "max", "low": "min", "close": "last"}).dropna()
+
+    b["DXY_H1_Trend_Z"] = _build_htf_dxy_trend_z(df_dxy_h1, idx, "DXY_H1_Trend_Z")
+    b["DXY_H4_Trend_Z"] = _build_htf_dxy_trend_z(df_dxy_h4, idx, "DXY_H4_Trend_Z")
+
+    xret1 = b["close"].astype(float).pct_change(1).fillna(0.0)
+    dret1 = dc.pct_change(1).fillna(0.0)
+    b["XAU_DXY_Corr24"] = xret1.rolling(24, min_periods=8).corr(dret1).fillna(-0.3).clip(-1.0, 1.0).values
+    xret6 = b["close"].astype(float).pct_change(6).fillna(0.0)
+    dret6 = dc.pct_change(6).fillna(0.0)
+    xvol6 = xret1.rolling(24, min_periods=8).std() * np.sqrt(6.0) + 1e-6
+    dvol6 = dret1.rolling(24, min_periods=8).std() * np.sqrt(6.0) + 1e-6
+    b["XAU_DXY_Decouple_Z"] = ((xret6 / xvol6) + (dret6 / dvol6)).clip(-5.0, 5.0).values
+
+    b["DXY_ATR_Impulse_6"] = ((dc - dc.shift(6).fillna(dc)) / datr).clip(-5.0, 5.0).values
+    dsw_h = dh.shift(1).rolling(20, min_periods=5).max()
+    dsw_l = dl.shift(1).rolling(20, min_periods=5).min()
+    b["DXY_Sweep_High_Rec12"] = ((dh > dsw_h) & (dc < dsw_h)).astype(float).rolling(12, min_periods=1).max().fillna(0.0).values
+    b["DXY_Sweep_Low_Rec12"]  = ((dl < dsw_l) & (dc > dsw_l)).astype(float).rolling(12, min_periods=1).max().fillna(0.0).values
+    dsma20 = dc.rolling(20, min_periods=5).mean()
+    dstd20 = dc.rolling(20, min_periods=5).std() + 1e-6
+    b["DXY_BB_Pos_20"] = ((dc - (dsma20 - 2.0 * dstd20)) / (4.0 * dstd20)).clip(-0.5, 1.5).fillna(0.5).values
+
+    fcols_97 = non_dxy_85 + NEW_DXY_12_COLS
+    for col in fcols_97:
+        b[col] = b[col].replace([np.inf, -np.inf], np.nan).fillna(0.0)
+
+    c_arr = b["close"].values.astype(float)
+    sw_lo8 = b["low"].rolling(8, min_periods=1).min().values.astype(float)
+    sw_hi8 = b["high"].rolling(8, min_periods=1).max().values.astype(float)
+    lower = np.maximum(0.75 * atr_v, 2.5)
+    upper = np.maximum(1.50 * atr_v, lower)
+    zsl_b_v27 = np.clip((c_arr - sw_lo8) + 0.30 * atr_v, lower, upper)
+    zsl_s_v27 = np.clip((sw_hi8 - c_arr) + 0.30 * atr_v, lower, upper)
+    b["Zone_SL_Buy_USD_V27"] = zsl_b_v27
+    b["Zone_SL_Sell_USD_V27"] = zsl_s_v27
+
+    return b, fcols_97, zsl_b_v27, zsl_s_v27, atr_v
+
+
+def extract_ref29_113_features(df_m15, df_h1=None, df_h4=None, df_dxy=None, df_dxy_h1=None, df_dxy_h4=None):
+    """
+    Membangun matriks fitur 113F (97 Fitur Kanonikal Bersih + 16 Fitur PRO Kausal)
+    serta B1 Zone-SL (max(1.2 * Zone_SL_V27, $10.00)) untuk REF-29 PRO-V29-LABA.
+    """
+    b, fcols97, zb_orig, zs_orig, atr_u = extract_ref27_ref28_features(
+        df_m15, df_h1=df_h1, df_h4=df_h4, df_dxy=df_dxy, df_dxy_h1=df_dxy_h1, df_dxy_h4=df_dxy_h4
+    )
+    c_s = b["close"].astype(float)
+    h_s = b["high"].astype(float)
+    l_s = b["low"].astype(float)
+    o_s = b["open"].astype(float)
+    atr_s = pd.Series(atr_u, index=b.index).clip(lower=1e-6)
+    rng = (h_s - l_s).clip(lower=1e-6)
+    prev_lo8 = l_s.shift(1).rolling(8, min_periods=1).min()
+    prev_hi8 = h_s.shift(1).rolling(8, min_periods=1).max()
+    tr = pd.concat([h_s - l_s, (h_s - c_s.shift(1)).abs(), (l_s - c_s.shift(1)).abs()], axis=1).max(axis=1)
+    atr5 = tr.rolling(5, min_periods=1).mean()
+    atr50 = tr.rolling(50, min_periods=1).mean().clip(lower=1e-6)
+    hr = b.index.hour.astype(float) + b.index.minute.astype(float) / 60.0
+
+    extra16 = {
+        "PRO_Spring_Bull_1b":    ((l_s < prev_lo8) & (c_s > prev_lo8)).astype(float) * ((c_s - l_s) / rng),
+        "PRO_Upthrust_Bear_1b":  ((h_s > prev_hi8) & (c_s < prev_hi8)).astype(float) * ((h_s - c_s) / rng),
+        "PRO_ATR5_50_Ratio":     (atr5 / atr50).clip(0.2, 4.0),
+        "PRO_Efficiency_6":      ((c_s - c_s.shift(6)).abs() / rng.rolling(6, min_periods=1).sum().clip(lower=1e-6)).fillna(0.0),
+        "PRO_Efficiency_16":     ((c_s - c_s.shift(16)).abs() / rng.rolling(16, min_periods=1).sum().clip(lower=1e-6)).fillna(0.0),
+        "PRO_Dist_Hi20_ATR":     ((h_s.rolling(20, min_periods=1).max() - c_s) / atr_s).clip(0.0, 8.0),
+        "PRO_Dist_Lo20_ATR":     ((c_s - l_s.rolling(20, min_periods=1).min()) / atr_s).clip(0.0, 8.0),
+        "PRO_Hour_Sin":          np.sin(2.0 * np.pi * hr / 24.0),
+        "PRO_Hour_Cos":          np.cos(2.0 * np.pi * hr / 24.0),
+        "PRO_LDN_Session":       ((b.index.hour >= 6) & (b.index.hour <= 11)).astype(float),
+        "PRO_NY_Session":        ((b.index.hour >= 12) & (b.index.hour <= 17)).astype(float),
+        "PRO_Ret2_ATR":          ((c_s - c_s.shift(2)) / atr_s).fillna(0.0).clip(-5.0, 5.0),
+        "PRO_Ret6_ATR":          ((c_s - c_s.shift(6)) / atr_s).fillna(0.0).clip(-6.0, 6.0),
+        "PRO_Wick_Asym":         (((c_s - o_s).abs() / rng) * np.sign(c_s - o_s)).fillna(0.0),
+    }
+    extra16["PRO_Spring_Bull_3b"]   = pd.Series(extra16["PRO_Spring_Bull_1b"], index=b.index).rolling(3, min_periods=1).max()
+    extra16["PRO_Upthrust_Bear_3b"] = pd.Series(extra16["PRO_Upthrust_Bear_1b"], index=b.index).rolling(3, min_periods=1).max()
+
+    for col in PRO_V29_EXTRA_16_COLS:
+        b[col] = np.nan_to_num(np.asarray(extra16[col], dtype=float), nan=0.0, posinf=0.0, neginf=0.0)
+
+    fcols113 = list(fcols97) + list(PRO_V29_EXTRA_16_COLS)
+    sl_b1_buy = np.maximum(1.2 * zb_orig, 10.0)
+    sl_b1_sell = np.maximum(1.2 * zs_orig, 10.0)
+    b["Zone_SL_Buy_USD_V29"] = sl_b1_buy
+    b["Zone_SL_Sell_USD_V29"] = sl_b1_sell
+
+    return b, fcols113, sl_b1_buy, sl_b1_sell, atr_u
+
+
+class _PortableBinaryLGBMWrapper:
+    """Wrapper LightGBM Binary 100% Pure NumPy (Zero C++ DLL / Zero AVX Crash)."""
+    def __init__(self, split_feat, threshold, default_left, left, right, leaf, tree_starts, n_features_in=113):
+        self.split_feat = np.asarray(split_feat, dtype=np.int32)
+        self.threshold = np.asarray(threshold, dtype=np.float64)
+        self.default_left = np.asarray(default_left, dtype=bool)
+        self.left = np.asarray(left, dtype=np.int32)
+        self.right = np.asarray(right, dtype=np.int32)
+        self.leaf = np.asarray(leaf, dtype=np.float64)
+        self.tree_starts = np.asarray(tree_starts, dtype=np.int32)
+        self.n_features_in_ = int(n_features_in)
+
+    @classmethod
+    def from_estimator(cls, lgbm_clf):
+        dump = lgbm_clf.booster_.dump_model()
+        sf, th, dl, lf, rt, lv = [], [], [], [], [], []
+        starts = [0]
+
+        def walk(node):
+            idx = len(sf)
+            sf.append(-1); th.append(0.0); dl.append(True); lf.append(-1); rt.append(-1); lv.append(0.0)
+            if "leaf_value" in node:
+                lv[idx] = float(node["leaf_value"])
+            else:
+                sf[idx] = int(node["split_feature"])
+                th[idx] = float(node["threshold"])
+                dl[idx] = bool(node.get("default_left", True))
+                lf[idx] = walk(node["left_child"])
+                rt[idx] = walk(node["right_child"])
+            return idx
+
+        for ti in dump["tree_info"]:
+            walk(ti["tree_structure"])
+            starts.append(len(sf))
+
+        n_f = int(getattr(lgbm_clf, "n_features_in_", dump.get("max_feature_idx", 112) + 1))
+        return cls(sf, th, dl, lf, rt, lv, starts, n_features_in=n_f)
+
+    def predict_proba(self, X):
+        Xarr = np.asarray(X, dtype=np.float64)
+        if Xarr.ndim == 1:
+            Xarr = Xarr.reshape(1, -1)
+        n_samples = Xarr.shape[0]
+        num_trees = len(self.tree_starts) - 1
+        out = np.zeros((n_samples, 2), dtype=np.float64)
+        sf = self.split_feat
+        th = self.threshold
+        dl = self.default_left
+        lf = self.left
+        rt = self.right
+        lv = self.leaf
+        ts = self.tree_starts
+        for s in range(n_samples):
+            row = Xarr[s]
+            raw = 0.0
+            for t in range(num_trees):
+                curr = int(ts[t])
+                while sf[curr] != -1:
+                    val = row[sf[curr]]
+                    if np.isnan(val):
+                        curr = int(lf[curr]) if dl[curr] else int(rt[curr])
+                    elif val <= th[curr]:
+                        curr = int(lf[curr])
+                    else:
+                        curr = int(rt[curr])
+                raw += lv[curr]
+            p1 = 1.0 / (1.0 + np.exp(-np.clip(raw, -60.0, 60.0)))
+            out[s, 0] = 1.0 - p1
+            out[s, 1] = p1
+        return out
+
+
+class ProV29LabaBundle:
+    """
+    Kontainer resmi produksi REF-29 (PRO-V29-LABA):
+      - Dual Pure LightGBM Binary Classifiers (P_BUY & P_SELL) pada 113 Fitur Kausal Murni
+      - Barrier B1_RR1.50: SL = max(1.2 * Zone_SL_V27, $10.00), Base TP = max(SL * 1.50, ATR)
+      - Entry & Protection [eb05_DynRR_CD6]: EdgeMargin=0.05, pb>=0.36, ps>=0.35, 2-Strike Cooldown 6 bars, DynRR, H=48 TimeCut.
+    """
+    def __init__(
+        self,
+        model_id="PRO-V29-LABA",
+        ref_id="REF-29",
+        feature_cols=None,
+        clf_buy=None,
+        clf_sell=None,
+        tb=0.36,
+        ts=0.35,
+        em=0.05,
+        cds=2,
+        cd_bars=6,
+        dyn_rr=True,
+        horizon_bars=48,
+        friction=0.35,
+        metadata=None,
+    ):
+        self.model_id = model_id
+        self.ref_id = ref_id
+        self.feature_cols = list(feature_cols or [])
+        self.n_features_in_ = len(self.feature_cols)
+        self.clf_buy = clf_buy
+        self.clf_sell = clf_sell
+        self.tb = float(tb)
+        self.ts = float(ts)
+        self.em = float(em)
+        self.cds = int(cds)
+        self.cd_bars = int(cd_bars)
+        self.dyn_rr = bool(dyn_rr)
+        self.horizon_bars = int(horizon_bars)
+        self.friction = float(friction)
+        self.metadata = metadata or {}
+
+    def predict_buy_sell(self, X):
+        Xarr = X[self.feature_cols].values.astype(float) if isinstance(X, pd.DataFrame) else np.asarray(X, dtype=float)
+        if Xarr.ndim == 1:
+            Xarr = Xarr.reshape(1, -1)
+        pb = self.clf_buy.predict_proba(Xarr)[:, 1]
+        ps = self.clf_sell.predict_proba(Xarr)[:, 1]
+        return pb, ps
+
+    def predict_proba(self, X):
+        pb, ps = self.predict_buy_sell(X)
+        pn = np.maximum(0.0, 1.0 - np.maximum(pb, ps))
+        return np.column_stack([pn, pb, ps])
+
+    def decide_trade(self, df_feats, row_idx=-2, last_loss_dir=0, streak_losses=0, bars_since_last_loss=999):
+        row_df = df_feats.iloc[row_idx:row_idx + 1] if row_idx != -1 else df_feats.iloc[-1:]
+        X1 = row_df[self.feature_cols].values.astype(float)
+        pb_arr, ps_arr = self.predict_buy_sell(X1)
+        pb, ps = float(pb_arr[0]), float(ps_arr[0])
+        p_noise = max(0.0, 1.0 - max(pb, ps))
+
+        gk_val = float(row_df["GK_Vol_Ratio"].iloc[0]) if "GK_Vol_Ratio" in row_df.columns else 1.0
+        vr_val = float(row_df["VarRatio_4_16"].iloc[0]) if "VarRatio_4_16" in row_df.columns else 1.0
+        mtf_val = float(row_df["MTF_Trend_Align"].iloc[0]) if "MTF_Trend_Align" in row_df.columns else 0.0
+        zsl_b = float(row_df["Zone_SL_Buy_USD_V27"].iloc[0])
+        zsl_s = float(row_df["Zone_SL_Sell_USD_V27"].iloc[0])
+        c_px  = float(row_df["close"].iloc[0])
+        atr_u = float(row_df["ATR_Pct"].iloc[0]) * c_px
+
+        diff = pb - ps
+        if diff >= self.em and pb >= self.tb:
+            s = 1
+        elif -diff >= self.em and ps >= self.ts:
+            s = -1
+        else:
+            s = 0
+
+        sd_base = max(1.2 * (zsl_b if s >= 0 else zsl_s), 10.0)
+        td_base = max(sd_base * 1.5, atr_u)
+
+        if s == 0:
+            ev_est = max(pb, ps) * td_base - (1.0 - max(pb, ps)) * sd_base - self.friction
+            return {
+                "signal": "STANDBY",
+                "buy_pct": pb * 100.0,
+                "sell_pct": ps * 100.0,
+                "noise_pct": p_noise * 100.0,
+                "best_ev": round(ev_est, 2),
+                "chosen_rr": round(td_base / max(sd_base, 1e-6), 2),
+                "tp_usd": round(td_base, 2),
+                "sl_usd": round(sd_base, 2),
+                "gk_vol": gk_val,
+                "reason": (
+                    f"STANDBY ({self.ref_id} |Buy-Sell|={abs(diff)*100:.1f}% < {self.em*100:.0f}% "
+                    f"atau P_Buy={pb*100:.1f}%<{self.tb*100:.0f}% / P_Sell={ps*100:.1f}%<{self.ts*100:.0f}%)"
+                ),
+            }
+
+        sd = max(1.2 * (zsl_b if s == 1 else zsl_s), 10.0)
+        td = max(sd * 1.5, atr_u)
+        dyn_tag = "Base1.50"
+        if self.dyn_rr:
+            aligned = (s == 1 and mtf_val > 0) or (s == -1 and mtf_val < 0)
+            if vr_val >= 1.05 and aligned and abs(diff) >= 0.08:
+                td = max(td, sd * 1.65)
+                dyn_tag = "Trend1.65"
+            elif gk_val < 0.70 and not aligned:
+                td = min(td, sd * 1.25)
+                dyn_tag = "ChopCap1.25"
+
+        p_sig = pb if s == 1 else ps
+        ev_est = p_sig * td - (1.0 - p_sig) * sd - self.friction
+        rr_eff = td / max(sd, 1e-6)
+        sig_txt = "BUY" if s == 1 else "SELL"
+
+        if self.cds > 0 and s == last_loss_dir and streak_losses >= self.cds and bars_since_last_loss < self.cd_bars:
+            return {
+                "signal": "STANDBY",
+                "buy_pct": pb * 100.0,
+                "sell_pct": ps * 100.0,
+                "noise_pct": p_noise * 100.0,
+                "best_ev": round(ev_est, 2),
+                "chosen_rr": round(rr_eff, 2),
+                "tp_usd": round(td, 2),
+                "sl_usd": round(sd, 2),
+                "gk_vol": gk_val,
+                "reason": (
+                    f"COOLDOWN 2-STRIKE ({self.ref_id} block {sig_txt}: "
+                    f"streak={streak_losses}, {bars_since_last_loss}/{self.cd_bars} bars since loss)"
+                ),
+            }
+
+        return {
+            "signal": sig_txt,
+            "buy_pct": pb * 100.0,
+            "sell_pct": ps * 100.0,
+            "noise_pct": p_noise * 100.0,
+            "best_ev": round(ev_est, 2),
+            "chosen_rr": round(rr_eff, 2),
+            "tp_usd": round(td, 2),
+            "sl_usd": round(sd, 2),
+            "gk_vol": gk_val,
+            "reason": (
+                f"[{sig_txt}] {self.model_id} | P={p_sig*100:.1f}% Edge={abs(diff)*100:.1f}% | "
+                f"B1-SL -${sd:.2f} TP +${td:.2f} (1:{rr_eff:.2f} {dyn_tag})"
+            ),
+        }

@@ -1,0 +1,3 @@
+subset,N,class_0_noise,class_1_buy,class_2_sell,accuracy_pct,macro_f1_pct,macro_ovr_auc,log_loss,directional_auc_buy_vs_sell,directional_n
+CSV 5000 bar (termasuk 48 label akhir default 0),5000,1780,1416,1804,36.14,34.8981951150961,0.5368733795226283,1.0956847873202529,0.567314708682526,3220
+CSV 4952 bar awal (48 bar terakhir dikeluarkan),4952,1732,1416,1804,36.32875605815832,35.10504877403013,0.5415120357476929,1.0948775173944962,0.567314708682526,3220

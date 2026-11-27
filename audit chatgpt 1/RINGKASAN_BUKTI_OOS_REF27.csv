@@ -1,0 +1,15 @@
+item,value,unit,status
+OOS CSV row count,5000,bar,Terverifikasi dari CSV
+CSV timestamp start,2026-08-31 10:15:00,timestamp,Terverifikasi dari CSV
+CSV timestamp end,2026-11-13 21:30:00,timestamp,Terverifikasi dari CSV
+JSON OOS start,2026-08-28 04:00:00,timestamp,Tercatat di JSON; tidak cocok dengan CSV
+Selective signals,705,bar,Dihitung dari CSV
+Prediction coverage,14.099999999999998,%,Dihitung dari CSV
+Executed trades,155,trade,Jumlah baris file transaksi
+Execution rate,21.98581560283688,%,Dihitung dari CSV
+Net PnL CSV,410.11,USD,Dihitung dari CSV prediksi
+Net PnL detail,410.1450000703528,USD,Dihitung dari CSV transaksi
+48 final labels all Noise,True,boolean,Terverifikasi dari CSV
+Mean duration,10.793548387096774,bar,Dihitung dari CSV transaksi
+Max duration,48,bar,Dihitung dari CSV transaksi
+Exit reason counts,"{""STOP_LOSS"": 92, ""TAKE_PROFIT"": 60, ""TIME_EXIT_BAR48"": 3}",count,Dihitung dari CSV prediksi

@@ -1,0 +1,647 @@
+{
+  "audit_metadata": {
+    "model_id": "SKRIPSI-V27",
+    "reference_id": "REF-27",
+    "description": "Model Acuan Utama Skripsi Teknik Informatika UPNVY 2026",
+    "dataset_snapshot": {
+      "total_bars": 56205,
+      "timeframe": "M15 (15 Menit)",
+      "instrument": "XAUUSD (Emas Spot Dunia) & DXY (Indeks Dolar AS)",
+      "period_start": "2024-07-01 00:00:00",
+      "period_end": "2026-11-13 21:45:00",
+      "training_bars": 51061,
+      "training_period": "2024-07-01 00:00:00 s/d 2026-08-27 20:15:00",
+      "purging_buffer_bars": 96,
+      "purging_period": "2026-08-27 20:30:00 s/d 2026-08-30 22:15:00",
+      "oos_test_bars": 5000,
+      "oos_period_start": "2026-08-30 22:30:00",
+      "oos_period_end": "2026-11-13 09:45:00",
+      "forward_label_buffer_bars": 48,
+      "forward_label_period": "2026-11-13 10:00:00 s/d 2026-11-13 21:45:00"
+    },
+    "target_formulation": {
+      "type": "Multiclass Directional Momentum Classification (3 Kelas)",
+      "class_0": "Noise / Chop (Gerakan Acak / Tidak Menyentuh Barrier)",
+      "class_1": "Buy Opportunity (Menyentuh Upper Barrier Lebih Dulu)",
+      "class_2": "Sell Opportunity (Menyentuh Lower Barrier Lebih Dulu)",
+      "temporal_horizon_H": "48 candle bar M15 (12 Jam)",
+      "spatial_barrier_upper": "Close + 2.0 * Zone_SL (Target R:R 1:2.0)",
+      "spatial_barrier_lower": "Close - Zone_SL (Scale-Invariant ATR Adaptif)",
+      "sl_floor": "max(0.75 * ATR, $2.50)",
+      "sl_cap": "1.50 * ATR"
+    },
+    "lightgbm_tuned_hyperparameters": {
+      "objective": "multiclass",
+      "num_class": 3,
+      "n_estimators": 220,
+      "learning_rate": 0.025,
+      "max_depth": 4,
+      "num_leaves": 16,
+      "min_child_samples": 70,
+      "subsample": 0.8,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.6,
+      "reg_alpha": 2.0,
+      "reg_lambda": 6.0,
+      "min_split_gain": 0.02,
+      "random_state": 42,
+      "n_jobs": -1
+    },
+    "selective_prediction_rules": {
+      "theory": "Chow (1970) Optimal Pattern Recognition with Reject Option",
+      "confidence_margin_formula": "|P(Buy) - P(Sell)| >= theta",
+      "confidence_threshold_theta": 0.08,
+      "volatility_gate_formula": "GK_Vol_Ratio >= 0.85",
+      "friction_spread_exness": 0.35,
+      "decision_output": {
+        "BUY": "P(Buy) - P(Sell) >= 0.08 AND GK_Vol_Ratio >= 0.85",
+        "SELL": "P(Sell) - P(Buy) >= 0.08 AND GK_Vol_Ratio >= 0.85",
+        "STANDBY": "Selisih probabilitas < 0.08 ATAU GK_Vol_Ratio < 0.85 (Reject Option Aktif)"
+      }
+    }
+  },
+  "feature_taxonomy_97": [
+    {
+      "index": 1,
+      "feature_name": "Body_Ratio",
+      "formula_definition": "|Close - Open| / (High - Low + eps)",
+      "role_category": "Geometri Lilin: Kepadatan tubuh relatif"
+    },
+    {
+      "index": 2,
+      "feature_name": "Lower_Wick_Ratio",
+      "formula_definition": "(min(Open, Close) - Low) / (High - Low + eps)",
+      "role_category": "Geometri Lilin: Proporsi ekor bawah"
+    },
+    {
+      "index": 3,
+      "feature_name": "Upper_Wick_Ratio",
+      "formula_definition": "(High - max(Open, Close)) / (High - Low + eps)",
+      "role_category": "Geometri Lilin: Proporsi ekor atas"
+    },
+    {
+      "index": 4,
+      "feature_name": "Wick_Absorption_Bull",
+      "formula_definition": "(min(Open, Close) - Low) / (Body_Abs + eps)",
+      "role_category": "Geometri Lilin: Rasio penolakan beli"
+    },
+    {
+      "index": 5,
+      "feature_name": "Wick_Absorption_Bear",
+      "formula_definition": "(High - max(Open, Close)) / (Body_Abs + eps)",
+      "role_category": "Geometri Lilin: Rasio penolakan jual"
+    },
+    {
+      "index": 6,
+      "feature_name": "Body_ATR_Signed",
+      "formula_definition": "(Close - Open) / (ATR_14 + eps)",
+      "role_category": "Geometri Lilin: Arah & ukuran tubuh ternormalisasi ATR"
+    },
+    {
+      "index": 7,
+      "feature_name": "LoWick_ATR",
+      "formula_definition": "(min(Open, Close) - Low) / (ATR_14 + eps)",
+      "role_category": "Geometri Lilin: Kedalaman ekor bawah ternormalisasi ATR"
+    },
+    {
+      "index": 8,
+      "feature_name": "UpWick_ATR",
+      "formula_definition": "(High - max(Open, Close)) / (ATR_14 + eps)",
+      "role_category": "Geometri Lilin: Ketinggian ekor atas ternormalisasi ATR"
+    },
+    {
+      "index": 9,
+      "feature_name": "Volume_Ratio",
+      "formula_definition": "Tick_Volume / SMA(Tick_Volume, 20)",
+      "role_category": "Volume: Anomali aktivitas transaksi bar t"
+    },
+    {
+      "index": 10,
+      "feature_name": "Volume_Ratio_5",
+      "formula_definition": "SMA(Tick_Volume, 5) / SMA(Tick_Volume, 20)",
+      "role_category": "Volume: Momentum aktivitas jangka pendek"
+    },
+    {
+      "index": 11,
+      "feature_name": "Volume_Flow_Dir",
+      "formula_definition": "Volume_Ratio * sign(Close - Open)",
+      "role_category": "Volume: Arah aliran modal terbobot volume"
+    },
+    {
+      "index": 12,
+      "feature_name": "Hour_Sin",
+      "formula_definition": "sin(2 * pi * Hour / 24)",
+      "role_category": "Siklus Temporal: Komponen sirkular jam harian"
+    },
+    {
+      "index": 13,
+      "feature_name": "Hour_Cos",
+      "formula_definition": "cos(2 * pi * Hour / 24)",
+      "role_category": "Siklus Temporal: Komponen harmonik jam harian"
+    },
+    {
+      "index": 14,
+      "feature_name": "Day_Sin",
+      "formula_definition": "sin(2 * pi * DayOfWeek / 5)",
+      "role_category": "Siklus Temporal: Komponen sirkular hari mingguan"
+    },
+    {
+      "index": 15,
+      "feature_name": "Day_Cos",
+      "formula_definition": "cos(2 * pi * DayOfWeek / 5)",
+      "role_category": "Siklus Temporal: Komponen harmonik hari mingguan"
+    },
+    {
+      "index": 16,
+      "feature_name": "Dist_Active_FVG_Bull",
+      "formula_definition": "(Close - FVG_Bull_Mid) / (ATR_14 + eps)",
+      "role_category": "SMC Kausal: Jarak ke celah Fair Value Gap Bullish"
+    },
+    {
+      "index": 17,
+      "feature_name": "Dist_Active_FVG_Bear",
+      "formula_definition": "(FVG_Bear_Mid - Close) / (ATR_14 + eps)",
+      "role_category": "SMC Kausal: Jarak ke celah Fair Value Gap Bearish"
+    },
+    {
+      "index": 18,
+      "feature_name": "Dist_Active_OB_Bull",
+      "formula_definition": "(Close - OB_Bull_High) / (ATR_14 + eps)",
+      "role_category": "SMC Kausal: Jarak ke zona Order Block Beli (t-2)"
+    },
+    {
+      "index": 19,
+      "feature_name": "Dist_Active_OB_Bear",
+      "formula_definition": "(OB_Bear_Low - Close) / (ATR_14 + eps)",
+      "role_category": "SMC Kausal: Jarak ke zona Order Block Jual (t-2)"
+    },
+    {
+      "index": 20,
+      "feature_name": "Dist_Support",
+      "formula_definition": "(Close - Swing_Low_20) / (ATR_14 + eps)",
+      "role_category": "Struktur: Kedekatan harga terhadap swing support lokal"
+    },
+    {
+      "index": 21,
+      "feature_name": "Dist_Resistance",
+      "formula_definition": "(Swing_High_20 - Close) / (ATR_14 + eps)",
+      "role_category": "Struktur: Kedekatan harga terhadap swing resistance lokal"
+    },
+    {
+      "index": 22,
+      "feature_name": "Swing_Range_Ratio",
+      "formula_definition": "(Swing_High_20 - Swing_Low_20) / Close",
+      "role_category": "Struktur: Lebar rentang ayunan struktural relatif"
+    },
+    {
+      "index": 23,
+      "feature_name": "Pivot_Sup_Dist_ATR",
+      "formula_definition": "(Close - Pivot_S1) / (ATR_14 + eps)",
+      "role_category": "Pivot Kausal: Margin jarak ke lantai Pivot Support"
+    },
+    {
+      "index": 24,
+      "feature_name": "Pivot_Res_Dist_ATR",
+      "formula_definition": "(Pivot_R1 - Close) / (ATR_14 + eps)",
+      "role_category": "Pivot Kausal: Margin jarak ke atap Pivot Resistance"
+    },
+    {
+      "index": 25,
+      "feature_name": "Struct_RR_Buy",
+      "formula_definition": "Dist_Resistance / (Dist_Support + eps)",
+      "role_category": "Struktur: Rasio ruang gerak struktural Buy"
+    },
+    {
+      "index": 26,
+      "feature_name": "Sweep_Rej_Bull_Score",
+      "formula_definition": "Lower_Wick_Ratio * Volume_Ratio * (Low < Swing_Low_20)",
+      "role_category": "Likuiditas: Skor penolakan sapuan likuiditas beli"
+    },
+    {
+      "index": 27,
+      "feature_name": "Sweep_Rej_Bear_Score",
+      "formula_definition": "Upper_Wick_Ratio * Volume_Ratio * (High > Swing_High_20)",
+      "role_category": "Likuiditas: Skor penolakan sapuan likuiditas jual"
+    },
+    {
+      "index": 28,
+      "feature_name": "Fibo_Pos_100",
+      "formula_definition": "(Close - Swing_Low_50) / (Swing_High_50 - Swing_Low_50 + eps)",
+      "role_category": "Fibonacci: Posisi relatif dalam siklus 50 bar"
+    },
+    {
+      "index": 29,
+      "feature_name": "Fibo_Dist_382",
+      "formula_definition": "abs(Fibo_Pos_100 - 0.382)",
+      "role_category": "Fibonacci: Kedekatan harga ke rasio emas 38,2%"
+    },
+    {
+      "index": 30,
+      "feature_name": "Dist_Asia_High",
+      "formula_definition": "(Close - Asia_High) / (ATR_14 + eps)",
+      "role_category": "Sesi Likuiditas: Jarak ke level tertinggi sesi Asia"
+    },
+    {
+      "index": 31,
+      "feature_name": "Dist_Asia_Low",
+      "formula_definition": "(Asia_Low - Close) / (ATR_14 + eps)",
+      "role_category": "Sesi Likuiditas: Jarak ke level terendah sesi Asia"
+    },
+    {
+      "index": 32,
+      "feature_name": "Dist_PDH",
+      "formula_definition": "(Close - Prev_Day_High) / (ATR_14 + eps)",
+      "role_category": "Sesi Likuiditas: Jarak ke level tertinggi harian kemarin"
+    },
+    {
+      "index": 33,
+      "feature_name": "Dist_PDL",
+      "formula_definition": "(Prev_Day_Low - Close) / (ATR_14 + eps)",
+      "role_category": "Sesi Likuiditas: Jarak ke level terendah harian kemarin"
+    },
+    {
+      "index": 34,
+      "feature_name": "Dist_Projected_Upper",
+      "formula_definition": "(Proj_Upper_Band - Close) / (ATR_14 + eps)",
+      "role_category": "Saluran Kausal: Jarak ke batas atas proyeksi"
+    },
+    {
+      "index": 35,
+      "feature_name": "Dist_Projected_Lower",
+      "formula_definition": "(Close - Proj_Lower_Band) / (ATR_14 + eps)",
+      "role_category": "Saluran Kausal: Jarak ke batas bawah proyeksi"
+    },
+    {
+      "index": 36,
+      "feature_name": "Slanted_Position",
+      "formula_definition": "(Close - Trendline_Lower) / (Trendline_Upper - Trendline_Lower + eps)",
+      "role_category": "Saluran Kausal: Posisi fraktal dalam kanal miring"
+    },
+    {
+      "index": 37,
+      "feature_name": "Slanted_Slope_ATR",
+      "formula_definition": "Slope(Trendline_Mid, 20) / (ATR_14 + eps)",
+      "role_category": "Saluran Kausal: Sudut kemiringan kanal dinamis"
+    },
+    {
+      "index": 38,
+      "feature_name": "Entry_Dist_Floor_ATR",
+      "formula_definition": "(Close - Floor_Zone) / (ATR_14 + eps)",
+      "role_category": "Zona Eksekusi: Kedekatan ke lantai batas bawah"
+    },
+    {
+      "index": 39,
+      "feature_name": "Entry_Dist_Ceil_ATR",
+      "formula_definition": "(Ceil_Zone - Close) / (ATR_14 + eps)",
+      "role_category": "Zona Eksekusi: Kedekatan ke atap batas atas"
+    },
+    {
+      "index": 40,
+      "feature_name": "Buy_SL_Depth_Floor",
+      "formula_definition": "(Floor_Zone - Close) / (ATR_14 + eps)",
+      "role_category": "Batas Risiko: Kedalaman jarak Stop Loss Beli"
+    },
+    {
+      "index": 41,
+      "feature_name": "Sell_SL_Depth_Ceil",
+      "formula_definition": "(Close - Ceil_Zone) / (ATR_14 + eps)",
+      "role_category": "Batas Risiko: Kedalaman jarak Stop Loss Jual"
+    },
+    {
+      "index": 42,
+      "feature_name": "Buy_TP_Headroom",
+      "formula_definition": "(Ceil_Zone - Close) / (2.0 * ATR_14 + eps)",
+      "role_category": "Ruang Target: Margin ruang gerak Take Profit Beli"
+    },
+    {
+      "index": 43,
+      "feature_name": "Sell_TP_Headroom",
+      "formula_definition": "(Close - Floor_Zone) / (2.0 * ATR_14 + eps)",
+      "role_category": "Ruang Target: Margin ruang gerak Take Profit Jual"
+    },
+    {
+      "index": 44,
+      "feature_name": "Post_Sweep_Bull_Conf",
+      "formula_definition": "Indicator(Sweep_Low_Rec6) * (Close > Open)",
+      "role_category": "Likuiditas: Konfirmasi pembalikan pasca sapuan beli"
+    },
+    {
+      "index": 45,
+      "feature_name": "Post_Sweep_Bear_Conf",
+      "formula_definition": "Indicator(Sweep_High_Rec6) * (Close < Open)",
+      "role_category": "Likuiditas: Konfirmasi pembalikan pasca sapuan jual"
+    },
+    {
+      "index": 46,
+      "feature_name": "RSI_14",
+      "formula_definition": "100 - (100 / (1 + RS_14))",
+      "role_category": "Momentum M15: Osilator kekuatan relatif"
+    },
+    {
+      "index": 47,
+      "feature_name": "Range_24H_Ratio",
+      "formula_definition": "(High_24H - Low_24H) / Close",
+      "role_category": "Volatilitas M15: Rentang pergerakan 24 jam relatif"
+    },
+    {
+      "index": 48,
+      "feature_name": "Dist_24H_High",
+      "formula_definition": "(High_24H - Close) / Close",
+      "role_category": "Momentum M15: Jarak relatif ke titik tertinggi 24 jam"
+    },
+    {
+      "index": 49,
+      "feature_name": "Dist_24H_Low",
+      "formula_definition": "(Close - Low_24H) / Close",
+      "role_category": "Momentum M15: Jarak relatif ke titik terendah 24 jam"
+    },
+    {
+      "index": 50,
+      "feature_name": "Weekly_Range_Pos",
+      "formula_definition": "(Close - Week_Low) / (Week_High - Week_Low + eps)",
+      "role_category": "Momentum Makro: Posisi harga dalam rentang mingguan"
+    },
+    {
+      "index": 51,
+      "feature_name": "ADX_14",
+      "formula_definition": "DX_14 smoothed over 14 bars",
+      "role_category": "Tren M15: Kekuatan tren direksional"
+    },
+    {
+      "index": 52,
+      "feature_name": "EMA_21_Dist_ATR",
+      "formula_definition": "(Close - EMA_21) / (ATR_14 + eps)",
+      "role_category": "Tren M15: Deviasi terhadap EMA 21"
+    },
+    {
+      "index": 53,
+      "feature_name": "EMA_50_Dist_ATR",
+      "formula_definition": "(Close - EMA_50) / (ATR_14 + eps)",
+      "role_category": "Tren M15: Deviasi terhadap EMA 50"
+    },
+    {
+      "index": 54,
+      "feature_name": "XAU_Return_1",
+      "formula_definition": "ln(Close_t / Close_{t-1})",
+      "role_category": "Imbal Hasil: Return logaritmik 1 bar M15"
+    },
+    {
+      "index": 55,
+      "feature_name": "XAU_Return_3",
+      "formula_definition": "ln(Close_t / Close_{t-3})",
+      "role_category": "Imbal Hasil: Return logaritmik 3 bar M15"
+    },
+    {
+      "index": 56,
+      "feature_name": "XAU_Return_5",
+      "formula_definition": "ln(Close_t / Close_{t-5})",
+      "role_category": "Imbal Hasil: Return logaritmik 5 bar M15"
+    },
+    {
+      "index": 57,
+      "feature_name": "XAU_Return_10",
+      "formula_definition": "ln(Close_t / Close_{t-10})",
+      "role_category": "Imbal Hasil: Return logaritmik 10 bar M15"
+    },
+    {
+      "index": 58,
+      "feature_name": "Trend_H1_Bull",
+      "formula_definition": "(Close_H1 - EMA_21_H1) / (ATR_H1 + eps)",
+      "role_category": "Tren H1: Arah dan momentum tren kerangka 1 jam"
+    },
+    {
+      "index": 59,
+      "feature_name": "H1_Trend_Strength",
+      "formula_definition": "|EMA_21_H1 - EMA_50_H1| / (ATR_H1 + eps)",
+      "role_category": "Tren H1: Lebar pemisahan rata-rata bergerak H1"
+    },
+    {
+      "index": 60,
+      "feature_name": "H1_Dist_EMA50",
+      "formula_definition": "(Close_H1 - EMA_50_H1) / (ATR_H1 + eps)",
+      "role_category": "Tren H1: Deviasi harga terhadap garis tren utama H1"
+    },
+    {
+      "index": 61,
+      "feature_name": "Trend_H4_Bull",
+      "formula_definition": "(Close_H4 - EMA_21_H4) / (ATR_H4 + eps)",
+      "role_category": "Tren H4: Jangkar tren skala makro 4 jam"
+    },
+    {
+      "index": 62,
+      "feature_name": "H4_Dist_EMA50",
+      "formula_definition": "(Close_H4 - EMA_50_H4) / (ATR_H4 + eps)",
+      "role_category": "Tren H4: Deviasi harga terhadap garis tren utama H4"
+    },
+    {
+      "index": 63,
+      "feature_name": "MTF_Trend_Align",
+      "formula_definition": "sign(Trend_H1_Bull) * sign(Trend_H4_Bull)",
+      "role_category": "Kesesuaian MTF: Penyelarasan arah tren H1 dan H4"
+    },
+    {
+      "index": 64,
+      "feature_name": "HTF_H4_H1_Concordance",
+      "formula_definition": "corr(Trend_H1, Trend_H4, 16)",
+      "role_category": "Kesesuaian MTF: Korelasi pergerakan arah tren H1 dan H4"
+    },
+    {
+      "index": 65,
+      "feature_name": "Channel_MidAir_Trap",
+      "formula_definition": "|Close - EMA_50| / (Bollinger_Width + eps)",
+      "role_category": "Indikator Jebakan: Posisi menggantung di tengah pita"
+    },
+    {
+      "index": 66,
+      "feature_name": "VWAP_Session_Z",
+      "formula_definition": "(Close - VWAP_Session) / (Std_VWAP + eps)",
+      "role_category": "Mikrostruktur: Skor z harga terhadap harga terbobot volume"
+    },
+    {
+      "index": 67,
+      "feature_name": "Kaufman_ER_12",
+      "formula_definition": "|Close - Close_{t-12}| / sum(|Close_i - Close_{i-1}|, 12)",
+      "role_category": "Efisiensi Tren: Rasio efisiensi adaptif Kaufman"
+    },
+    {
+      "index": 68,
+      "feature_name": "ATR_Pct",
+      "formula_definition": "ATR_14 / Close",
+      "role_category": "Volatilitas: Persentase volatilitas terhadap harga nominal"
+    },
+    {
+      "index": 69,
+      "feature_name": "Volatility_Burst_3",
+      "formula_definition": "ATR_3 / SMA(ATR_14, 20)",
+      "role_category": "Volatilitas: Lonjakan volatilitas jangka sangat pendek"
+    },
+    {
+      "index": 70,
+      "feature_name": "Macro_Pre_Event_Tension",
+      "formula_definition": "Proxy kalender ekonomi: Menjelang pengumuman suku bunga/CPI",
+      "role_category": "Makro: Tekanan volatilitas menjelang rilis berita besar"
+    },
+    {
+      "index": 71,
+      "feature_name": "Macro_Danger_Zone",
+      "formula_definition": "Indicator jendela waktu rilis rilis data makro berdampak tinggi",
+      "role_category": "Makro: Zona bahaya anomali volatilitas ekstrem"
+    },
+    {
+      "index": 72,
+      "feature_name": "Macro_DXY_Shock_ZScore",
+      "formula_definition": "(Return_DXY - Mean(Return_DXY)) / Std(Return_DXY)",
+      "role_category": "Makro: Skor z lonjakan mendadak nilai Dolar AS"
+    },
+    {
+      "index": 73,
+      "feature_name": "Macro_Volatility_Regime",
+      "formula_definition": "GK_Vol_14 / SMA(GK_Vol_14, 96)",
+      "role_category": "Makro: Rezim rasio volatilitas terhadap tren 24 jam"
+    },
+    {
+      "index": 74,
+      "feature_name": "VarRatio_4_16",
+      "formula_definition": "Var(Return_4) / (4 * Var(Return_1) + eps)",
+      "role_category": "Ekonometrika: Rasio varians Lo-MacKinlay (acak vs tren)"
+    },
+    {
+      "index": 75,
+      "feature_name": "GK_Vol_Ratio",
+      "formula_definition": "Garman_Klass_Vol / Parkinson_Vol",
+      "role_category": "Mikrostruktur: Rasio estimasi volatilitas pembukaan-penutupan"
+    },
+    {
+      "index": 76,
+      "feature_name": "Clean_Pullback_Bull",
+      "formula_definition": "(Low > EMA_21) * (Close_t < Close_{t-1})",
+      "role_category": "SMC Kausal: Pullback bersih tanpa menembus EMA 21 Beli"
+    },
+    {
+      "index": 77,
+      "feature_name": "Clean_Pullback_Bear",
+      "formula_definition": "(High < EMA_21) * (Close_t > Close_{t-1})",
+      "role_category": "SMC Kausal: Pullback bersih tanpa menembus EMA 21 Jual"
+    },
+    {
+      "index": 78,
+      "feature_name": "Zone_SL_Pct_B",
+      "formula_definition": "Zone_SL_Buy_USD / Close",
+      "role_category": "Batas Risiko: Persentase Stop Loss Beli berbasis zona"
+    },
+    {
+      "index": 79,
+      "feature_name": "Zone_SL_Pct_S",
+      "formula_definition": "Zone_SL_Sell_USD / Close",
+      "role_category": "Batas Risiko: Persentase Stop Loss Jual berbasis zona"
+    },
+    {
+      "index": 80,
+      "feature_name": "Zone_Clearance_Buy",
+      "formula_definition": "Zone_SL_Buy_USD / (ATR_14 + eps)",
+      "role_category": "Batas Risiko: Jarak bebas Stop Loss Beli dalam skala ATR"
+    },
+    {
+      "index": 81,
+      "feature_name": "Zone_Clearance_Sell",
+      "formula_definition": "Zone_SL_Sell_USD / (ATR_14 + eps)",
+      "role_category": "Batas Risiko: Jarak bebas Stop Loss Jual dalam skala ATR"
+    },
+    {
+      "index": 82,
+      "feature_name": "Bull_Sweep_Rec6",
+      "formula_definition": "(Low < Swing_Low_6) * (Close > Open)",
+      "role_category": "Likuiditas: Sapuan likuiditas beli 6 bar terakhir"
+    },
+    {
+      "index": 83,
+      "feature_name": "Bear_Sweep_Rec6",
+      "formula_definition": "(High > Swing_High_6) * (Close < Open)",
+      "role_category": "Likuiditas: Sapuan likuiditas jual 6 bar terakhir"
+    },
+    {
+      "index": 84,
+      "feature_name": "Bull_Sweep_Rec20",
+      "formula_definition": "(Low < Swing_Low_20) * (Close > Open)",
+      "role_category": "Likuiditas: Sapuan likuiditas beli 20 bar terakhir"
+    },
+    {
+      "index": 85,
+      "feature_name": "Bear_Sweep_Rec20",
+      "formula_definition": "(High > Swing_High_20) * (Close < Open)",
+      "role_category": "Likuiditas: Sapuan likuiditas jual 20 bar terakhir"
+    },
+    {
+      "index": 86,
+      "feature_name": "DXY_Struct_Bias",
+      "formula_definition": "(Close_DXY - EMA_50_DXY) / (ATR_DXY + eps)",
+      "role_category": "Intermarket DXY: Arah bias struktural tren DXY"
+    },
+    {
+      "index": 87,
+      "feature_name": "DXY_Dist_Support",
+      "formula_definition": "(Close_DXY - Swing_Low_DXY) / (ATR_DXY + eps)",
+      "role_category": "Intermarket DXY: Jarak DXY ke lantai support terdekat"
+    },
+    {
+      "index": 88,
+      "feature_name": "DXY_Dist_Resistance",
+      "formula_definition": "(Swing_High_DXY - Close_DXY) / (ATR_DXY + eps)",
+      "role_category": "Intermarket DXY: Jarak DXY ke atap resistance terdekat"
+    },
+    {
+      "index": 89,
+      "feature_name": "DXY_RSI_14",
+      "formula_definition": "100 - (100 / (1 + RS_DXY_14))",
+      "role_category": "Intermarket DXY: Kekuatan momentum relatif Dolar AS"
+    },
+    {
+      "index": 90,
+      "feature_name": "DXY_H1_Trend_Z",
+      "formula_definition": "(Close_DXY_H1 - EMA_21_DXY_H1) / (ATR_DXY_H1 + eps)",
+      "role_category": "Intermarket DXY: Skor z tren DXY skala 1 jam (H1)"
+    },
+    {
+      "index": 91,
+      "feature_name": "DXY_H4_Trend_Z",
+      "formula_definition": "(Close_DXY_H4 - EMA_21_DXY_H4) / (ATR_DXY_H4 + eps)",
+      "role_category": "Intermarket DXY: Skor z tren DXY skala 4 jam (H4)"
+    },
+    {
+      "index": 92,
+      "feature_name": "XAU_DXY_Corr24",
+      "formula_definition": "Rolling_Corr(Return_XAU, Return_DXY, 24)",
+      "role_category": "Intermarket DXY: Korelasi bergulir 24 bar XAUUSD vs DXY"
+    },
+    {
+      "index": 93,
+      "feature_name": "XAU_DXY_Decouple_Z",
+      "formula_definition": "ZScore(Return_XAU) + ZScore(Return_DXY)",
+      "role_category": "Intermarket DXY: Skor anomali pemisahan korelasi negatif"
+    },
+    {
+      "index": 94,
+      "feature_name": "DXY_ATR_Impulse_6",
+      "formula_definition": "Clip((Close_DXY - Close_DXY(t-6)) / ATR_DXY_14, -5.0, 5.0)",
+      "role_category": "Intermarket DXY: Impuls momentum perubahan harga Dolar AS 6-bar dinormalisasi ATR"
+    },
+    {
+      "index": 95,
+      "feature_name": "DXY_Sweep_High_Rec12",
+      "formula_definition": "RollingMax_12((High_DXY > RollingHigh_DXY_20(t-1)) & (Close_DXY < RollingHigh_DXY_20(t-1)))",
+      "role_category": "Intermarket DXY: Deteksi sapuan likuiditas atas DXY terhadap swing high 20 bar dalam jendela 12 bar"
+    },
+    {
+      "index": 96,
+      "feature_name": "DXY_Sweep_Low_Rec12",
+      "formula_definition": "RollingMax_12((Low_DXY < RollingLow_DXY_20(t-1)) & (Close_DXY > RollingLow_DXY_20(t-1)))",
+      "role_category": "Intermarket DXY: Deteksi sapuan likuiditas bawah DXY terhadap swing low 20 bar dalam jendela 12 bar"
+    },
+    {
+      "index": 97,
+      "feature_name": "DXY_BB_Pos_20",
+      "formula_definition": "(Close_DXY - BB_Lower_DXY) / (BB_Upper_DXY - BB_Lower_DXY + eps)",
+      "role_category": "Intermarket DXY: Posisi relatif DXY dalam pita Bollinger"
+    }
+  ]
+}

@@ -1,0 +1,363 @@
+{
+  "generated_at": "2026-11-12 17:53:21",
+  "n_bars_mid24": 56067,
+  "oos_bars": 5000,
+  "period_start": "2024-07-01 00:00:00",
+  "period_end": "2026-11-12 10:15:00",
+  "oos_start": "2026-08-27 23:00:00",
+  "oos_end": "2026-11-12 10:15:00",
+  "median_spread_usd": 0.112,
+  "ref25_oos_h48": {
+    "trades": 85,
+    "wr": 37.65,
+    "pnl": -13.99,
+    "pf": 0.98,
+    "dd": 153.12
+  },
+  "ref25_oos_ntc": {
+    "trades": 83,
+    "wr": 33.73,
+    "pnl": -20.3,
+    "pf": 0.98,
+    "dd": 214.39
+  },
+  "ref25_dummy": {
+    "beat": 8,
+    "mean": -195.12,
+    "min": -491.33,
+    "max": 158.21
+  },
+  "ref26_oos_h48": {
+    "trades": 85,
+    "wr": 43.53,
+    "pnl": 90.77,
+    "pf": 1.13,
+    "dd": 171.45
+  },
+  "ref26_oos_ntc": {
+    "trades": 83,
+    "wr": 42.17,
+    "pnl": 194.05,
+    "pf": 1.26,
+    "dd": 171.45
+  },
+  "ref26_dummy": {
+    "beat": 9,
+    "mean": -182.37,
+    "min": -426.47,
+    "max": 244.46
+  },
+  "tabel_4_1": [
+    {
+      "name": "XAUUSD Close ($)",
+      "mean": 3636.662066,
+      "std": 819.49411,
+      "min": 2319.408,
+      "max": 5585.967,
+      "kurt": -1.24,
+      "skew": 0.07
+    },
+    {
+      "name": "XAUUSD Log-Return M15",
+      "mean": 9e-06,
+      "std": 0.001458,
+      "min": -0.036512,
+      "max": 0.042955,
+      "kurt": 46.49,
+      "skew": -0.61
+    },
+    {
+      "name": "DXY Close (Poin)",
+      "mean": 101.057407,
+      "std": 3.183051,
+      "min": 95.688,
+      "max": 110.089,
+      "kurt": -0.09,
+      "skew": 0.94
+    },
+    {
+      "name": "DXY Log-Return M15",
+      "mean": -0.0,
+      "std": 0.000425,
+      "min": -0.010765,
+      "max": 0.009225,
+      "kurt": 32.86,
+      "skew": -0.14
+    },
+    {
+      "name": "Spread Broker ($/oz)",
+      "mean": 0.134859,
+      "std": 0.037117,
+      "min": 0.044,
+      "max": 2.346,
+      "kurt": 227.71,
+      "skew": 5.13
+    }
+  ],
+  "tabel_4_2": [
+    {
+      "name": "Dummy (Majority Class)",
+      "acc": 31.7,
+      "macro_f1": 16.05,
+      "auc_ovr": 0.5,
+      "auc_dir": 0.5,
+      "log_loss": 9.436
+    },
+    {
+      "name": "LightGBM Baseline (Default)",
+      "acc": 40.12,
+      "macro_f1": 36.52,
+      "auc_ovr": 0.561,
+      "auc_dir": 0.5747,
+      "log_loss": 1.0927
+    },
+    {
+      "name": "Random Forest (120 Trees)",
+      "acc": 38.96,
+      "macro_f1": 34.13,
+      "auc_ovr": 0.553,
+      "auc_dir": 0.5673,
+      "log_loss": 1.0838
+    },
+    {
+      "name": "XGBoost (Depth 4, Hist)",
+      "acc": 39.76,
+      "macro_f1": 35.65,
+      "auc_ovr": 0.5537,
+      "auc_dir": 0.5697,
+      "log_loss": 1.0858
+    },
+    {
+      "name": "LightGBM Tuned REF-25 (Usulan Skripsi)",
+      "acc": 40.1,
+      "macro_f1": 36.2,
+      "auc_ovr": 0.5577,
+      "auc_dir": 0.5758,
+      "log_loss": 1.0855
+    },
+    {
+      "name": "PRO-V26 Ensemble (LGBM+XGB+MLP)",
+      "acc": 40.0,
+      "macro_f1": 35.9,
+      "auc_ovr": 0.5562,
+      "auc_dir": 0.5728,
+      "log_loss": 1.0854
+    }
+  ],
+  "tabel_4_3": [
+    {
+      "threshold": "Tanpa Filter EV (Semua Arah)",
+      "cov_pct": 39.34,
+      "trades": 388,
+      "wr": 40.98,
+      "pnl": 118.06,
+      "pf": 1.06,
+      "dd": 219.65
+    },
+    {
+      "threshold": "EV >= \\$0,00 (Break-Even Teoritis)",
+      "cov_pct": 14.3,
+      "trades": 189,
+      "wr": 40.74,
+      "pnl": 134.93,
+      "pf": 1.11,
+      "dd": 159.05
+    },
+    {
+      "threshold": "EV >= +\\$0,40 (Moderat)",
+      "cov_pct": 9.36,
+      "trades": 128,
+      "wr": 39.06,
+      "pnl": 91.11,
+      "pf": 1.1,
+      "dd": 171.17
+    },
+    {
+      "threshold": "EV >= +\\$0,80 + GK>=0,75 (Rekomendasi REF-25)",
+      "cov_pct": 6.72,
+      "trades": 85,
+      "wr": 37.65,
+      "pnl": -13.99,
+      "pf": 0.98,
+      "dd": 153.12
+    },
+    {
+      "threshold": "EV >= +\\$1,20 + GK>=0,75 (Ketat/Sniper)",
+      "cov_pct": 5.14,
+      "trades": 66,
+      "wr": 40.91,
+      "pnl": 47.38,
+      "pf": 1.08,
+      "dd": 113.82
+    }
+  ],
+  "tabel_4_4": [
+    {
+      "rank": 1,
+      "feature": "Trend_H4_Bull",
+      "gain_pct": 7.16,
+      "cum_pct": 7.16
+    },
+    {
+      "rank": 2,
+      "feature": "Macro_Volatility_Regime",
+      "gain_pct": 5.49,
+      "cum_pct": 12.65
+    },
+    {
+      "rank": 3,
+      "feature": "GK_Vol_Ratio",
+      "gain_pct": 4.79,
+      "cum_pct": 17.44
+    },
+    {
+      "rank": 4,
+      "feature": "Range_24H_Ratio",
+      "gain_pct": 4.4,
+      "cum_pct": 21.84
+    },
+    {
+      "rank": 5,
+      "feature": "MTF_Trend_Align",
+      "gain_pct": 4.12,
+      "cum_pct": 25.96
+    },
+    {
+      "rank": 6,
+      "feature": "Dist_PDH",
+      "gain_pct": 3.93,
+      "cum_pct": 29.89
+    },
+    {
+      "rank": 7,
+      "feature": "Zone_SL_Pct_B",
+      "gain_pct": 3.19,
+      "cum_pct": 33.08
+    },
+    {
+      "rank": 8,
+      "feature": "VarRatio_4_16",
+      "gain_pct": 3.05,
+      "cum_pct": 36.13
+    },
+    {
+      "rank": 9,
+      "feature": "Weekly_Range_Pos",
+      "gain_pct": 2.75,
+      "cum_pct": 38.88
+    },
+    {
+      "rank": 10,
+      "feature": "Hour_Sin",
+      "gain_pct": 2.63,
+      "cum_pct": 41.51
+    },
+    {
+      "rank": 11,
+      "feature": "H4_Dist_EMA50",
+      "gain_pct": 2.07,
+      "cum_pct": 43.58
+    },
+    {
+      "rank": 12,
+      "feature": "H1_Trend_Strength",
+      "gain_pct": 2.04,
+      "cum_pct": 45.62
+    },
+    {
+      "rank": 13,
+      "feature": "HTF_H4_H1_Concordance",
+      "gain_pct": 2.02,
+      "cum_pct": 47.64
+    },
+    {
+      "rank": 14,
+      "feature": "Bear_Sweep_Rec6",
+      "gain_pct": 2.0,
+      "cum_pct": 49.64
+    },
+    {
+      "rank": 15,
+      "feature": "Day_Sin",
+      "gain_pct": 1.97,
+      "cum_pct": 51.61
+    }
+  ],
+  "tabel_4_5": [
+    {
+      "config": "Model Penuh REF-25 (All Domains)",
+      "n_feats": 94,
+      "name": "Model Penuh REF-25 (All Domains)",
+      "acc": 40.1,
+      "macro_f1": 36.2,
+      "auc_ovr": 0.5577,
+      "auc_dir": 0.5758,
+      "log_loss": 1.0855,
+      "trades": 85,
+      "wr": 37.65,
+      "pnl": -13.99,
+      "pf": 0.98,
+      "dd": 153.12
+    },
+    {
+      "config": "Ablasi Domain Intermarket DXY",
+      "n_feats": 84,
+      "name": "Ablasi Domain Intermarket DXY",
+      "acc": 40.02,
+      "macro_f1": 36.05,
+      "auc_ovr": 0.5583,
+      "auc_dir": 0.578,
+      "log_loss": 1.0848,
+      "trades": 74,
+      "wr": 43.24,
+      "pnl": 179.72,
+      "pf": 1.3,
+      "dd": 127.14
+    },
+    {
+      "config": "Ablasi Multi-Timeframe H1/H4",
+      "n_feats": 87,
+      "name": "Ablasi Multi-Timeframe H1/H4",
+      "acc": 40.36,
+      "macro_f1": 36.28,
+      "auc_ovr": 0.5528,
+      "auc_dir": 0.5705,
+      "log_loss": 1.0856,
+      "trades": 108,
+      "wr": 37.96,
+      "pnl": -40.89,
+      "pf": 0.95,
+      "dd": 226.15
+    },
+    {
+      "config": "Ablasi Makroekonomi & Sesi",
+      "n_feats": 89,
+      "name": "Ablasi Makroekonomi & Sesi",
+      "acc": 39.12,
+      "macro_f1": 34.67,
+      "auc_ovr": 0.5543,
+      "auc_dir": 0.5683,
+      "log_loss": 1.0873,
+      "trades": 70,
+      "wr": 40.0,
+      "pnl": -58.11,
+      "pf": 0.9,
+      "dd": 144.15
+    },
+    {
+      "config": "Ablasi SMC & Geometri Zona",
+      "n_feats": 64,
+      "name": "Ablasi SMC & Geometri Zona",
+      "acc": 39.46,
+      "macro_f1": 35.79,
+      "auc_ovr": 0.5535,
+      "auc_dir": 0.5734,
+      "log_loss": 1.0862,
+      "trades": 84,
+      "wr": 40.48,
+      "pnl": -82.38,
+      "pf": 0.89,
+      "dd": 199.06
+    }
+  ]
+}

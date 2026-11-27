@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Sempro AI Skripsi — REF-31 (TradingView Engine)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+  <div class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- Header Akademik -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-800 pb-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">PROTOTIPE SEMPRO AI (VERSI B)</span>
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">REF-31 · Pure LightGBM 3-Class (67F)</span>
+        </div>
+        <h1 class="text-xl md:text-2xl font-bold mt-1.5 text-white">Klasifikasi Arah Harga XAUUSD M15 &amp; Decision Support B1 Zone-SL</h1>
+        <p class="text-xs text-slate-400">Prodi S1 Informatika · UPN "Veteran" Yogyakarta · Pengujian Zero-Leakage Interaktif (TradingView Lightweight Charts + TreeSHAP XAI)</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnToggleFuture" onclick="toggleFutureBars()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 transition">
+          👁️ Buka Validasi 48 Bar Depan
+        </button>
+        <button onclick="runRealtimeMt5()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition">
+          📡 Snapshot Real-Time MT5
+        </button>
+      </div>
+    </header>
+
+    <!-- Control Bar: Sample CSV, Upload CSV, Model Switch -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+      <div class="md:col-span-5">
+        <label class="block text-xs font-semibold text-slate-400 mb-1">1. Pilih Paket Sampel CSV Kanonikal (Offline Zero-Leakage)</label>
+        <select id="sampleSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500"></select>
+      </div>
+      <div class="md:col-span-3">
+        <label class="block text-xs font-semibold text-slate-400 mb-1">2. Model Evaluasi</label>
+        <select id="modelMode" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100">
+          <option value="canonical">Canonical 5K OOS (Train &le; 03 Sep 2026)</option>
+          <option value="production">Production V31 (Train s.d. 26 Nov 2026)</option>
+        </select>
+      </div>
+      <div class="md:col-span-4 flex gap-2">
+        <button onclick="runSelectedSample()" class="flex-1 px-4 py-2 rounded-lg text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+          ▶ Jalankan Inferensi 67F
+        </button>
+        <a id="btnDownloadCsv" href="#" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center">
+          ⬇️ CSV
+        </a>
+        <label class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer flex items-center">
+          📤 Upload
+          <input type="file" id="csvUploadInput" accept=".csv" class="hidden" onchange="uploadCustomCsv(this)" />
+        </label>
+      </div>
+      <div class="md:col-span-12 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-1 border-t border-slate-800/80">
+        <span id="sampleDescText">Memuat deskripsi sampel...</span>
+        <span id="causalStatusBadge" class="text-emerald-400 font-mono">Zero-Lookahead Strict Slice Active</span>
+      </div>
+    </section>
+
+    <!-- 4 KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div id="cardSignal" class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400 font-medium">Keputusan Sinyal AI</div>
+        <div id="kpiSignal" class="text-2xl font-black mt-1 text-white">—</div>
+        <div id="kpiEdge" class="text-xs text-slate-400 mt-1">Edge: —</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400 font-medium">Distribusi Probabilitas 3-Class</div>
+        <div id="kpiProbs" class="text-lg font-bold mt-1 text-slate-100">—</div>
+        <div id="kpiNoise" class="text-xs text-slate-400 mt-1">Noise: —</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400 font-medium">Manajemen Risiko B1 Zone-SL</div>
+        <div id="kpiRisk" class="text-lg font-bold mt-1 text-slate-100">—</div>
+        <div id="kpiPriceLvl" class="text-xs text-slate-400 mt-1">Entry: —</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400 font-medium">Validasi Forward (&le; 48 Bar / 12 Jam)</div>
+        <div id="kpiValidation" class="text-lg font-bold mt-1 text-sky-300">TERKUNCI</div>
+        <div id="kpiValSummary" class="text-xs text-slate-400 mt-1">Klik tombol "Buka Validasi 48 Bar Depan"</div>
+      </div>
+    </section>
+
+    <!-- Main Workspace: TradingView Chart + XAI Side Panel -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">TradingView Lightweight Charts — XAUUSD M15</h2>
+            <p id="chartMetaInfo" class="text-xs text-slate-400">—</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px]">
+            <span class="text-slate-300">● Garis Abu: Entry</span>
+            <span class="text-rose-400">--- Garis Merah: B1 SL</span>
+            <span class="text-emerald-400">--- Garis Hijau: Dyn TP</span>
+          </div>
+        </div>
+        <div id="tvChartContainer" class="w-full h-[430px] rounded-lg overflow-hidden border border-slate-800 bg-slate-950"></div>
+        <div id="reasonBar" class="mt-3 text-xs font-mono bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-300">—</div>
+      </div>
+
+      <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col space-y-4">
+        <div>
+          <h2 class="text-sm font-bold text-white mb-2">Softmax 3-Class Meter</h2>
+          <div class="space-y-2 text-xs">
+            <div>
+              <div class="flex justify-between mb-1"><span class="text-emerald-400 font-semibold">BUY (Kelas 1)</span><span id="txtBuyPct">0%</span></div>
+              <div class="w-full bg-slate-800 rounded-full h-2.5"><div id="barBuy" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span class="text-rose-400 font-semibold">SELL (Kelas 2)</span><span id="txtSellPct">0%</span></div>
+              <div class="w-full bg-slate-800 rounded-full h-2.5"><div id="barSell" class="bg-rose-500 h-2.5 rounded-full transition-all duration-300" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span class="text-slate-400 font-semibold">NOISE / HOLD (Kelas 0)</span><span id="txtNoisePct">0%</span></div>
+              <div class="w-full bg-slate-800 rounded-full h-2.5"><div id="barNoise" class="bg-slate-500 h-2.5 rounded-full transition-all duration-300" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-800 pt-3 flex-1">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-white">XAI — Top-10 Kontribusi Fitur</h2>
+            <span id="xaiTargetCls" class="text-[11px] text-indigo-300 font-semibold">—</span>
+          </div>
+          <div id="xaiList" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bab IV Scorecard -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-white">Bukti Empiris Bab IV — Benchmark &amp; Ablasi Model SKRIPSI `REF-31` (`Canonical 5K OOS`)</h2>
+        <span class="text-xs text-slate-400">Train 51.526 bar (90,92%) · Purge 96 · Canonical OOS 5.000 bar (06 Sep – 20 Nov 2026) · 20K WFA Sim C 4/4+ (+$1.663,93, p=0,0202)</span>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-1.5 pr-2">Model</th><th>Acc</th><th>Macro F1</th><th>OvR-AUC</th><th>Trades</th><th>WR</th><th>PnL (5K)</th><th>MaxDD</th>
+              </tr>
+            </thead>
+            <tbody id="tblBenchmark"></tbody>
+          </table>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-1.5 pr-2">Uji Ablasi Domain (LODO)</th><th>OvR-AUC</th><th>Macro F1</th><th>Trades</th><th>WR</th><th>PnL (5K)</th><th>MaxDD</th>
+              </tr>
+            </thead>
+            <tbody id="tblLodo"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+let _samples = [];
+let _lastResult = null;
+let _revealFuture = false;
+let _tvChart = null;
+let _candleSeries = null;
+let _priceLines = [];
+
+function toUnixSec(tsStr) {
+  return Math.floor(new Date(tsStr.replace(' ', 'T') + 'Z').getTime() / 1000);
+}
+
+function initChart() {
+  const container = document.getElementById('tvChartContainer');
+  container.innerHTML = '';
+  _tvChart = LightweightCharts.createChart(container, {
+    width: container.clientWidth,
+    height: 430,
+    layout: { background: { color: '#020617' }, textColor: '#94a3b8' },
+    grid: { vertLines: { color: '#0f172a' }, horzLines: { color: '#0f172a' } },
+    crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+    rightPriceScale: { borderColor: '#1e293b' },
+    timeScale: { borderColor: '#1e293b', timeVisible: true, secondsVisible: false },
+  });
+  _candleSeries = _tvChart.addCandlestickSeries({
+    upColor: '#10b981', downColor: '#ef4444',
+    borderVisible: false, wickUpColor: '#10b981', wickDownColor: '#ef4444',
+  });
+  window.addEventListener('resize', () => {
+    if (_tvChart) _tvChart.applyOptions({ width: container.clientWidth });
+  });
+}
+
+function renderResult(data) {
+  _lastResult = data;
+  const dec = data.decision;
+  const fwd = data.forward_validation;
+  const sig = dec.signal;
+
+  const sigColor = sig === 'BUY' ? 'text-emerald-400' : (sig === 'SELL' ? 'text-rose-400' : 'text-amber-400');
+  document.getElementById('kpiSignal').className = `text-2xl font-black mt-1 ${sigColor}`;
+  document.getElementById('kpiSignal').innerText = sig;
+  document.getElementById('kpiEdge').innerText = `Edge |Buy-Sell| = ${dec.edge_pct.toFixed(1)}% · GK=${dec.gk_vol_ratio}`;
+
+  document.getElementById('kpiProbs').innerText = `${dec.buy_pct.toFixed(1)}% / ${dec.sell_pct.toFixed(1)}%`;
+  document.getElementById('kpiNoise').innerText = `Noise: ${dec.noise_pct.toFixed(1)}% · DXY=${data.dxy_close ?? 'N/A'}`;
+
+  if (sig === 'BUY' || sig === 'SELL') {
+    document.getElementById('kpiRisk').innerText = `-$${dec.sl_usd.toFixed(2)} / +$${dec.tp_usd.toFixed(2)} (1:${dec.rr_ratio.toFixed(2)})`;
+    document.getElementById('kpiPriceLvl').innerText = `Entry $${data.close_price.toFixed(2)} · SL $${dec.sl_price.toFixed(2)} · TP $${dec.tp_price.toFixed(2)}`;
+  } else {
+    document.getElementById('kpiRisk').innerText = 'NO ENTRY (Filter Aktif)';
+    document.getElementById('kpiPriceLvl').innerText = `Close $${data.close_price.toFixed(2)} · Ref SL -$${dec.sl_usd.toFixed(2)}`;
+  }
+
+  document.getElementById('txtBuyPct').innerText = `${dec.buy_pct.toFixed(1)}%`;
+  document.getElementById('txtSellPct').innerText = `${dec.sell_pct.toFixed(1)}%`;
+  document.getElementById('txtNoisePct').innerText = `${dec.noise_pct.toFixed(1)}%`;
+  document.getElementById('barBuy').style.width = `${Math.min(100, dec.buy_pct)}%`;
+  document.getElementById('barSell').style.width = `${Math.min(100, dec.sell_pct)}%`;
+  document.getElementById('barNoise').style.width = `${Math.min(100, dec.noise_pct)}%`;
+
+  document.getElementById('chartMetaInfo').innerText = `${data.source_label} · Bar Tutup: ${data.signal_time} · ${data.model_label}`;
+  document.getElementById('causalStatusBadge').innerText = `Causal Cutoff: ${data.causal_bars_used} bar (Zero Lookahead)`;
+  document.getElementById('reasonBar').innerText = dec.reason;
+
+  // Validation KPI
+  const elVal = document.getElementById('kpiValidation');
+  const elValSub = document.getElementById('kpiValSummary');
+  if (!fwd.has_future) {
+    elVal.innerText = 'REAL-TIME BAR';
+    elVal.className = 'text-lg font-bold mt-1 text-slate-300';
+    elValSub.innerText = 'Menunggu 48 lilin berikutnya terbentuk di pasar';
+  } else if (!_revealFuture) {
+    elVal.innerText = 'TERKUNCI (ANTI-PEEK)';
+    elVal.className = 'text-lg font-bold mt-1 text-sky-300';
+    elValSub.innerText = 'Klik "Buka Validasi 48 Bar Depan" untuk menguji hasil';
+  } else {
+    elVal.innerText = `${fwd.status} ($${fwd.pnl_usd >= 0 ? '+' : ''}${fwd.pnl_usd.toFixed(2)})`;
+    elVal.className = `text-lg font-bold mt-1 ${fwd.status === 'TP_HIT' ? 'text-emerald-400' : (fwd.status === 'SL_HIT' ? 'text-rose-400' : 'text-amber-400')}`;
+    elValSub.innerText = fwd.summary;
+  }
+
+  // Render TradingView Candles
+  if (!_tvChart) initChart();
+  _priceLines.forEach(pl => _candleSeries.removePriceLine(pl));
+  _priceLines = [];
+
+  const combined = _revealFuture && data.future_candles.length
+    ? [...data.context_candles, ...data.future_candles]
+    : data.context_candles;
+
+  const tvBars = combined.map(c => ({
+    time: toUnixSec(c.time),
+    open: Number(c.open), high: Number(c.high), low: Number(c.low), close: Number(c.close),
+  }));
+  _candleSeries.setData(tvBars);
+
+  const markers = [{
+    time: toUnixSec(data.signal_time),
+    position: sig === 'SELL' ? 'aboveBar' : 'belowBar',
+    color: sig === 'BUY' ? '#10b981' : (sig === 'SELL' ? '#ef4444' : '#f59e0b'),
+    shape: sig === 'BUY' ? 'arrowUp' : (sig === 'SELL' ? 'arrowDown' : 'circle'),
+    text: `${sig} @ $${data.close_price}`,
+  }];
+
+  if (_revealFuture && fwd.has_future && fwd.exit_time) {
+    markers.push({
+      time: toUnixSec(fwd.exit_time),
+      position: 'aboveBar',
+      color: fwd.status === 'TP_HIT' ? '#10b981' : '#ef4444',
+      shape: 'circle',
+      text: `${fwd.status} ($${fwd.pnl_usd >= 0 ? '+' : ''}${fwd.pnl_usd.toFixed(2)})`,
+    });
+  }
+  _candleSeries.setMarkers(markers);
+
+  if (sig === 'BUY' || sig === 'SELL') {
+    _priceLines.push(_candleSeries.createPriceLine({ price: data.close_price, color: '#94a3b8', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Solid, title: 'Entry' }));
+    _priceLines.push(_candleSeries.createPriceLine({ price: dec.sl_price, color: '#ef4444', lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Dashed, title: 'B1 SL' }));
+    _priceLines.push(_candleSeries.createPriceLine({ price: dec.tp_price, color: '#10b981', lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Dashed, title: 'Dyn TP' }));
+  }
+  _tvChart.timeScale().fitContent();
+
+  // Render XAI Feature Contributions
+  const xaiBox = document.getElementById('xaiList');
+  if (!data.top_features || data.top_features.length === 0) {
+    document.getElementById('xaiTargetCls').innerText = 'N/A (Gunakan Canonical Mode)';
+    xaiBox.innerHTML = '<p class="text-slate-400">TreeSHAP detail aktif pada model Canonical 5K OOS (Booster).</p>';
+  } else {
+    document.getElementById('xaiTargetCls').innerText = data.top_features[0].target_class;
+    const maxAbs = Math.max(...data.top_features.map(f => f.abs_contribution), 0.001);
+    xaiBox.innerHTML = data.top_features.map(f => {
+      const w = Math.round((f.abs_contribution / maxAbs) * 100);
+      const isPos = f.contribution >= 0;
+      return `
+        <div class="bg-slate-950/70 border border-slate-800/80 rounded-lg px-2.5 py-1.5" title="${f.description}">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-slate-200">${f.rank}. ${f.feature} <span class="text-[10px] text-slate-400">[${f.domain}]</span></span>
+            <span class="font-mono font-bold ${isPos ? 'text-emerald-400' : 'text-rose-400'}">${f.contribution >= 0 ? '+' : ''}${f.contribution.toFixed(3)}</span>
+          </div>
+          <div class="flex items-center gap-2 mt-1">
+            <div class="flex-1 bg-slate-800 h-1.5 rounded-full overflow-hidden">
+              <div class="${isPos ? 'bg-emerald-500' : 'bg-rose-500'} h-1.5 rounded-full" style="width:${w}%"></div>
+            </div>
+            <span class="text-[10px] text-slate-400 font-mono">val=${f.value}</span>
+          </div>
+        </div>`;
+    }).join('');
+  }
+}
+
+function toggleFutureBars() {
+  _revealFuture = !_revealFuture;
+  const btn = document.getElementById('btnToggleFuture');
+  btn.innerText = _revealFuture ? '🔒 Tutup Validasi 48 Bar Depan' : '👁️ Buka Validasi 48 Bar Depan';
+  if (_lastResult) renderResult(_lastResult);
+}
+
+async function runSelectedSample() {
+  const fname = document.getElementById('sampleSelect').value;
+  const useProd = document.getElementById('modelMode').value === 'production';
+  const resp = await fetch('/api/demo/infer', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ source: 'sample', filename: fname, use_production_model: useProd }),
+  });
+  const data = await resp.json();
+  if (data.status === 'ok') renderResult(data);
+  else alert('Error: ' + data.message);
+}
+
+async function runRealtimeMt5() {
+  document.getElementById('modelMode').value = 'production';
+  const resp = await fetch('/api/demo/infer', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ source: 'mt5', use_production_model: true }),
+  });
+  const data = await resp.json();
+  if (data.status === 'ok') renderResult(data);
+  else alert('MT5 Offline / Error: ' + data.message);
+}
+
+async function uploadCustomCsv(input) {
+  if (!input.files || !input.files[0]) return;
+  const fd = new FormData();
+  fd.append('file', input.files[0]);
+  fd.append('use_production_model', document.getElementById('modelMode').value === 'production' ? 'true' : 'false');
+  const resp = await fetch('/api/demo/infer', { method: 'POST', body: fd });
+  const data = await resp.json();
+  if (data.status === 'ok') renderResult(data);
+  else alert('Error Upload CSV: ' + data.message);
+}
+
+function updateSampleMeta() {
+  const fname = document.getElementById('sampleSelect').value;
+  const item = _samples.find(s => s.filename === fname);
+  if (item) {
+    document.getElementById('sampleDescText').innerText = item.desc;
+    document.getElementById('btnDownloadCsv').href = `/api/demo/download/${encodeURIComponent(fname)}`;
+  }
+}
+
+async function boot() {
+  const resp = await fetch('/api/demo/samples');
+  const data = await resp.json();
+  _samples = data.samples || [];
+  const sel = document.getElementById('sampleSelect');
+  sel.innerHTML = _samples.map(s => `<option value="${s.filename}">[${s.badge}] ${s.title}</option>`).join('');
+  sel.addEventListener('change', () => { updateSampleMeta(); runSelectedSample(); });
+  updateSampleMeta();
+
+  const b4 = data.bab4_metrics;
+  document.getElementById('tblBenchmark').innerHTML = b4.benchmark_5k.map((r, idx) => `
+    <tr class="border-b border-slate-800/70 ${idx === 0 ? 'bg-emerald-500/10 text-emerald-200 font-semibold' : 'text-slate-300'}">
+      <td class="py-1.5 pr-2">${r.model}</td><td>${r.acc}%</td><td>${r.f1}%</td><td>${r.ovr_auc.toFixed(4)}</td>
+      <td>${r.trades}</td><td>${r.wr}%</td><td>$${r.pnl.toFixed(2)}</td><td>$${r.dd.toFixed(2)}</td>
+    </tr>`).join('');
+
+  document.getElementById('tblLodo').innerHTML = b4.lodo_ablation.map((r, idx) => `
+    <tr class="border-b border-slate-800/70 ${idx === 0 ? 'bg-indigo-500/10 text-indigo-200 font-semibold' : 'text-slate-300'}">
+      <td class="py-1.5 pr-2">${r.variant}</td><td>${r.ovr_auc.toFixed(4)}</td><td>${r.f1}%</td>
+      <td>${r.trades}</td><td>${r.wr}%</td><td>$${r.pnl.toFixed(2)}</td><td>$${r.dd.toFixed(2)}</td>
+    </tr>`).join('');
+
+  initChart();
+  if (_samples.length) await runSelectedSample();
+}
+boot();
+</script>
+</body>
+</html>

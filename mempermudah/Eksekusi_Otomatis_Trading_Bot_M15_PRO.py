@@ -92,20 +92,9 @@ TP_SNIPER_POINTS = 125.0  # Take Profit Sniper $12.50 (RRR 1:2.50)
 CONF_ENTRY_MIN  = 50.0    # Ambang batas eksekusi (50.0% Mayoritas Absolut 3-Class)
 CONF_SNIPER_MIN = 60.0    # Ambang batas target sniper (60.0%)
 
-# Parameter Trailing & Multi-Tier Exit PRO
-ENABLE_STEPPED_LOCK = False
-TIER1_TRIGGER_USD = 2.50
-TIER1_LOCK_USD    = 0.40
-TIER2_TRIGGER_USD = 4.00
-TIER2_LOCK_USD    = 2.00
-TIER3_TRIGGER_USD = 6.00
-TIER3_LOCK_USD    = 4.00
-TIER4_TRIGGER_USD = 10.00
-TIER4_TRAILING_BUFFER = 2.50
-ENABLE_HYBRID_SMART_EXIT = True
-ENABLE_75M_HORIZON_CLOSE = True
-ENABLE_AI_CUTLOSS        = True
-AI_CUTLOSS_REV_PROB      = 65.0
+# Parameter Exit PRO Murni: FIXED TP ($9.50) & FIXED SL ($5.00) ONLY
+# MUTLAK: ZERO BEP, ZERO TRAILING, ZERO HORIZON CLOSE, ZERO EARLY CUT-LOSS.
+# Posisi dibiarkan berjalan 100% sampai tersentuh Take Profit atau Stop Loss oleh server MT5.
 
 from canonical_65_pipeline import CANONICAL_65, extract_canonical_65_features
 import real_macro_pipeline as rmp
@@ -194,15 +183,14 @@ class NativeNumpyLGBMModel:
             raw = np.zeros(num_classes, dtype=np.float32)
             for t in range(num_trees):
                 c = t % num_classes
-                base = tree_starts[t]
-                curr = 0
-                while split_feat[base + curr] != -1:
-                    val = row[split_feat[base + curr]]
-                    if np.isnan(val) or val <= threshold[base + curr]:
-                        curr = left[base + curr]
+                curr = tree_starts[t]
+                while split_feat[curr] != -1:
+                    val = row[split_feat[curr]]
+                    if np.isnan(val) or val <= threshold[curr]:
+                        curr = left[curr]
                     else:
-                        curr = right[base + curr]
-                raw[c] += leaf[base + curr]
+                        curr = right[curr]
+                raw[c] += leaf[curr]
             
             # Softmax
             raw -= np.max(raw)
@@ -370,38 +358,17 @@ def connect_mt5_pro():
     mt5.symbol_select(SYMBOL, True)
     return True
 
-def close_position_market_pro(pos, reason="Market Close"):
-    tick = mt5.symbol_info_tick(SYMBOL)
-    if not tick: return False
-    is_buy = (pos.type == mt5.ORDER_TYPE_BUY)
-    price = tick.bid if is_buy else tick.ask
-    order_type = mt5.ORDER_TYPE_SELL if is_buy else mt5.ORDER_TYPE_BUY
-
-    req = {
-        "action": mt5.TRADE_ACTION_DEAL,
-        "position": pos.ticket,
-        "symbol": SYMBOL,
-        "volume": pos.volume,
-        "type": order_type,
-        "price": price,
-        "deviation": 20,
-        "magic": pos.magic,
-        "comment": f"Close_{reason[:20]}",
-        "type_time": mt5.ORDER_TIME_GTC,
-        "type_filling": get_best_filling_mode(),
-    }
-    res = mt5.order_send(req)
-    if res and res.retcode == mt5.TRADE_RETCODE_DONE:
-        log_pro(f"🎯 POSISI PRO #{pos.ticket} DITUTUP: {reason} | Harga: ${price:.2f}")
-        return True
-    return False
-
 _last_pro_auto_sync_ts = 0
 _last_pro_active_pos_count = 0
 
 def manage_active_positions_pro(prob_up, prob_down, current_excel_path=None, current_model_name=None, start_date=None):
-    """Manajemen Exit Real-Time: BEP Lock (+ $0.50), Tier 2 (+ $3.50), Trailing, & Horizon Close"""
-    global peak_profits_pro, _last_pro_auto_sync_ts, _last_pro_active_pos_count
+    """
+    Manajemen Posisi PRO: PURE FIXED TP & FIXED SL ONLY.
+    TIDAK ADA TRAILING STOP, TIDAK ADA BEP, TIDAK ADA HORIZON CLOSE, TIDAK ADA EARLY CUT-LOSS.
+    Posisi berjalan murni 100% sampai tersentuh Take Profit atau Stop Loss oleh server MT5.
+    Hanya memantau floating PnL untuk tampilan monitoring dan auto-sync riwayat transaksi MT5.
+    """
+    global _last_pro_auto_sync_ts, _last_pro_active_pos_count
     target_excel = current_excel_path or EXCEL_PRO_PATH
     target_label = current_model_name or "PRO 77F Master (Balanced Triple-Barrier)"
     now_ts = time.time()
@@ -426,7 +393,6 @@ def manage_active_positions_pro(prob_up, prob_down, current_excel_path=None, cur
     _last_pro_active_pos_count = len(my_positions)
 
     if not my_positions:
-        peak_profits_pro.clear()
         return 0, 0.0
 
     tick = mt5.symbol_info_tick(SYMBOL)
@@ -434,107 +400,16 @@ def manage_active_positions_pro(prob_up, prob_down, current_excel_path=None, cur
         return len(my_positions), 0.0
 
     total_float = 0.0
-    now_ts = time.time()
-
     for pos in my_positions:
         is_buy = (pos.type == mt5.ORDER_TYPE_BUY)
         cur_p = tick.bid if is_buy else tick.ask
         entry_p = pos.price_open
-        sl = pos.sl
-
         profit_usd = (cur_p - entry_p) * pos.volume * 100.0 if is_buy else (entry_p - cur_p) * pos.volume * 100.0
         total_float += profit_usd
 
-        # Update peak profit
-        if pos.ticket not in peak_profits_pro:
-            peak_profits_pro[pos.ticket] = profit_usd
-        else:
-            if profit_usd > peak_profits_pro[pos.ticket]:
-                peak_profits_pro[pos.ticket] = profit_usd
-
-        cur_peak = peak_profits_pro[pos.ticket]
-        age_min = (now_ts - pos.time) / 60.0
-
-        # 1. Stepped Profit Lock (Opsional, Default False agar posisi bebas bernapas)
-        if ENABLE_STEPPED_LOCK and cur_peak >= 6.50:
-            target_sl = (entry_p + 2.50) if is_buy else (entry_p - 2.50)
-            should_update = False
-            if is_buy and (sl < target_sl):
-                should_update = True
-            elif not is_buy and (sl == 0 or sl > target_sl):
-                should_update = True
-
-            if should_update:
-                req_sl = {
-                    "action": mt5.TRADE_ACTION_SLTP,
-                    "position": pos.ticket,
-                    "symbol": SYMBOL,
-                    "sl": round(target_sl, 2),
-                    "tp": pos.tp
-                }
-                res_sl = mt5.order_send(req_sl)
-                if res_sl and res_sl.retcode == mt5.TRADE_RETCODE_DONE:
-                    log_pro(f"[GUARD] [STEPPED-LOCK] Tiket PRO #{pos.ticket} dikunci profit +$2.50 @ ${target_sl:.2f} (Peak: +${cur_peak:.2f})")
-
-        # Multi-Tier Dynamic Trailing & BEP Lock (Opsional, Default OFF)
-        if ENABLE_HYBRID_SMART_EXIT:
-            target_sl = None
-            tier_label = ""
-
-            # Tier 4: Peak >= $10.00 (+100 pips) -> Trailing $2.50 Buffer di bawah peak
-            if cur_peak >= TIER4_TRIGGER_USD:
-                target_sl = (cur_p - TIER4_TRAILING_BUFFER) if is_buy else (cur_p + TIER4_TRAILING_BUFFER)
-                tier_label = f"Tier 4 Trailing ($2.50 Buffer) @ ${target_sl:.2f}"
-            # Tier 3: Peak >= $6.00 (+60 pips) -> Kunci profit minimal +$4.00 (+40 pips)
-            elif cur_peak >= TIER3_TRIGGER_USD:
-                target_sl = (entry_p + TIER3_LOCK_USD) if is_buy else (entry_p - TIER3_LOCK_USD)
-                tier_label = f"Tier 3 Lock (+${TIER3_LOCK_USD:.2f}) @ ${target_sl:.2f}"
-            # Tier 2: Peak >= $4.00 (+40 pips) -> Kunci profit minimal +$2.00 (+20 pips)
-            elif cur_peak >= TIER2_TRIGGER_USD:
-                target_sl = (entry_p + TIER2_LOCK_USD) if is_buy else (entry_p - TIER2_LOCK_USD)
-                tier_label = f"Tier 2 Lock (+${TIER2_LOCK_USD:.2f}) @ ${target_sl:.2f}"
-            # Tier 1: Peak >= $2.50 (+25 pips) -> Pindahkan ke BEP (+ $0.40 buffer penyelamat profit)
-            elif cur_peak >= TIER1_TRIGGER_USD:
-                target_sl = (entry_p + TIER1_LOCK_USD) if is_buy else (entry_p - TIER1_LOCK_USD)
-                tier_label = f"Tier 1 BEP (+${TIER1_LOCK_USD:.2f}) @ ${target_sl:.2f}"
-
-            if target_sl is not None:
-                should_update = False
-                if is_buy and (sl < target_sl):
-                    should_update = True
-                elif not is_buy and (sl == 0 or sl > target_sl):
-                    should_update = True
-
-                if should_update:
-                    req_sl = {
-                        "action": mt5.TRADE_ACTION_SLTP,
-                        "position": pos.ticket,
-                        "symbol": SYMBOL,
-                        "sl": round(target_sl, 2),
-                        "tp": pos.tp
-                    }
-                    res_sl = mt5.order_send(req_sl)
-                    if res_sl and res_sl.retcode == mt5.TRADE_RETCODE_DONE:
-                        log_pro(f"[GUARD] [SL-LOCK] Tiket PRO #{pos.ticket} diperbarui: {tier_label} | Floating: +${profit_usd:.2f}")
-
-        # 2. Protocol Horizon 75-Minute Auto-Close (5 Candle M15)
-        if ENABLE_75M_HORIZON_CLOSE and age_min >= 74.0 and profit_usd > 0.50:
-            if close_position_market_pro(pos, f"Master 75M Horizon Exit (+${profit_usd:.2f}) [Candle 5 ({int(age_min)}m)]"):
-                peak_profits_pro.pop(pos.ticket, None)
-                continue
-
-        # 3. Smart AI Early Cut-Loss (Sinyal Berbalik Tajam >= 65%)
-        if ENABLE_AI_CUTLOSS and profit_usd < -2.00:
-            if is_buy and prob_down >= AI_CUTLOSS_REV_PROB:
-                if close_position_market_pro(pos, f"AI Cut-Loss (Reversal SELL {prob_down:.1f}%)"):
-                    peak_profits_pro.pop(pos.ticket, None)
-                    continue
-            elif not is_buy and prob_up >= AI_CUTLOSS_REV_PROB:
-                if close_position_market_pro(pos, f"AI Cut-Loss (Reversal BUY {prob_up:.1f}%)"):
-                    peak_profits_pro.pop(pos.ticket, None)
-                    continue
-
     return len(my_positions), total_float
+
+
 
 def execute_market_order_pro(signal_type, tp_points, sl_points, reason_desc, current_excel_path=None, current_model_name=None, start_date=None):
     target_excel = current_excel_path or EXCEL_PRO_PATH
@@ -719,7 +594,10 @@ def run_m15_pro_loop():
             df_x = pd.DataFrame(rates_dxy) if rates_dxy is not None else None
             if df_x is not None: df_x['time'] = pd.to_datetime(df_x['time'], unit='s'); df_x.set_index('time', inplace=True)
 
-            if current_model_id in ["PRO-79F-V21", "PRO-79F-SLANTED"] or "79F" in current_model_id or "V21" in current_model_id:
+            if current_model_id in ["PRO-79F-V23", "PRO-79F-QUANT"] or "V23" in current_model_id:
+                df_feats = rmp.extract_real_macro_features(df_m, df_1, df_4, df_x, df_d)
+                feats_to_use = getattr(rmp, 'FEATS_REF_23', rmp.FEATS_PRO_79)
+            elif current_model_id in ["PRO-79F-V21", "PRO-79F-SLANTED"] or "79F" in current_model_id or "V21" in current_model_id:
                 df_feats = rmp.extract_real_macro_features(df_m, df_1, df_4, df_x, df_d)
                 feats_to_use = rmp.FEATS_PRO_79
             elif current_model_id in ["PRO-73F-V20", "PRO-73F-REALMACRO"] or "V18" in current_model_id:
@@ -824,38 +702,8 @@ def run_m15_pro_loop():
                 log_pro(f"Lilin M15 Tertutup: Close ${closed_bar_close:.2f} | AI 3-Class -> Buy: {prob_up_closed:.1f}%, Sell: {prob_down_closed:.1f}%, Noise: {p_noise_closed:.1f}% | Pola: {p_desc_closed} | {status_str}")
 
                 if signal_candidate in ["BUY", "SELL"]:
-                    # PRICE ACTION & CANDLE PATTERN GUARD (Anti-Suicide Entry)
-                    c_open = float(df_feats['open'].iloc[-2])
-                    c_close = float(df_feats['close'].iloc[-2])
-                    c_high = float(df_feats['high'].iloc[-2])
-                    c_low = float(df_feats['low'].iloc[-2])
-                    c_range = max(c_high - c_low, 0.01)
-                    c_body = abs(c_close - c_open)
-                    
-                    pa_blocked = False
-                    pa_reason = ""
-                    
-                    # 1. Anti-Marubozu Rocket Sell: Dilarang SELL jika candle M15 roket hijau marubozu tanpa sumbu atas
-                    if signal_candidate == "SELL":
-                        if (c_close > c_open) and (c_body >= 0.70 * c_range) and ((c_high - c_close) <= 0.15 * c_range) and (c_range >= 2.5):
-                            pa_blocked = True
-                            pa_reason = f"Lilin M15 terakhir adalah Bullish Rocket (+${c_range:.2f}). Hindari counter-trend sell pucuk tanpa konfirmasi rejection wick!"
-                        elif abs(c_close - m15_sup) < 0.8 and (c_close > c_open):
-                            pa_blocked = True
-                            pa_reason = f"Harga baru saja memantul di Support M15 (${m15_sup:.2f}). Hindari sell di lantai support!"
-
-                    # 2. Anti-Marubozu Waterfall Buy: Dilarang BUY jika candle M15 dump merah marubozu tanpa sumbu bawah
-                    elif signal_candidate == "BUY":
-                        if (c_close < c_open) and (c_body >= 0.70 * c_range) and ((c_close - c_low) <= 0.15 * c_range) and (c_range >= 2.5):
-                            pa_blocked = True
-                            pa_reason = f"Lilin M15 terakhir adalah Bearish Dump (-${c_range:.2f}). Hindari buy pisau jatuh tanpa konfirmasi rejection wick!"
-                        elif abs(c_close - m15_res) < 0.8 and (c_close < c_open):
-                            pa_blocked = True
-                            pa_reason = f"Harga baru saja tertolak di Resisten M15 (${m15_res:.2f}). Hindari buy di atap resisten!"
-
-                    if pa_blocked:
-                        log_pro(f"[GUARD] [PRICE ACTION GUARD] Signal PRO {signal_candidate} DIBATALKAN: {pa_reason}")
-                    elif holding_trades == 0:
+                    # Pure Machine Learning Execution (Zero Outer Heuristics / Bebas Filter Manual)
+                    if holding_trades == 0:
                         execute_market_order_pro(
                             signal_candidate, tp_pts, sl_pts, status_str,
                             current_excel_path=current_excel_path,
@@ -875,16 +723,17 @@ def run_m15_pro_loop():
                 except Exception:
                     pass
 
+            active_head_label = "PRO 79F QUANT-TRADER" if "V23" in current_model_id else ("PRO 79F SLANTED-RAY" if "V21" in current_model_id else "PRO 73F MULTI-ZONE")
             # Tulis Telemetri Real-Time ke Dashboard PRO
             telemetry_data = {
-                "timeframe": "M15 PRO (79F Slanted Ray)",
+                "timeframe": f"M15 PRO ({len(feats_to_use)}F Hybrid)",
                 "engine_version": current_model_name,
                 "active_model_id": current_model_id,
                 "model_file": os.path.basename(current_model_path),
                 "excel_target": os.path.basename(current_excel_path),
                 "is_real_new_model": False,
                 "features_count": len(feats_to_use),
-                "active_head": "PRO 79F SLANTED-RAY",
+                "active_head": active_head_label,
                 "regime_name": "TRIPLE-BARRIER BALANCED",
                 "prob_buy": prob_up_live,
                 "prob_sell": prob_down_live,

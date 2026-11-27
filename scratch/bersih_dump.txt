@@ -1,0 +1,818 @@
+[P0] (Normal) PENERAPAN ALGORITMA LIGHTGBM UNTUK PREDIKSI PROBABILITAS ARAH HARGA XAUUSD BERBASIS MULTI-TIMEFRAME, INDEKS DOLAR AS (DXY), DAN MAKROEKONOMI
+[P4] (Normal) TUGAS AKHIR
+[P5] (Normal) Tugas Akhir ini sebagai salah satu syarat untuk memperoleh gelar sarjana Informatika 
+Universitas Pembangunan Nasional “Veteran” Yogyakarta
+[P12] (Normal) Disusun Oleh :
+[P13] (Normal) NOUVAL DITYA MAHESWARA
+[P14] (Normal) 123230165
+[P21] (Normal) PROGRAM STUDI INFORMATIKA 
+JURUSAN INFORMATIKA
+FAKULTAS TEKNIK INDUSTRI
+UNIVERSITAS PEMBANGUNAN NASIONAL “VETERAN” 
+YOGYAKARTA
+2026
+[P23] (Heading 1) HALAMAN PENGESAHAN
+[P27] (Normal) PENERAPAN ALGORITMA LIGHTGBM UNTUK PREDIKSI PROBABILITAS ARAH HARGA XAUUSD BERBASIS MULTI-TIMEFRAME, INDEKS DOLAR AS (DXY), DAN MAKROEKONOMI
+[P64] (Heading 1) SURAT PERNYATAAN
+KARYA ASLI TUGAS AKHIR
+[P66] (Normal) Sebagai mahasiswa Program Studi Informatikai Fakultas Teknik Industri Universitas Pembangunan Nasional “Veteran” Yogyakarta, yang bertanda tangan di bawah ini, saya:
+[P68] (Normal) Nama	: Nouval Ditya Maheswara
+[P69] (Normal) NIM	: 123230165
+[P71] (Normal) Menyatakan bahwa karya ilmiah saya yang berjudul:
+[P72] (Normal) Penerapan Algoritma LightGBM untuk Prediksi Probabilitas Arah Harga XAUUSD Berbasis Multi-Timeframe, Indeks Dolar AS (DXY), dan Makroekonomi
+[P74] (Normal) Merupakan karya asli saya dan belum pernah dipublikasikan dimanapun. Apabila di kemudian hari, karya saya disinyalir bukan merupakan karya asli saya, maka saya bersedia menerima konsekuensi apa pun yang diberikan Program Studi Informatika Fakultas Teknik Industri Universitas Pembangunan Nasional “Veteran” Yogyakarta kepada saya.
+[P76] (Normal) Demikian surat pernyataan ini saya buat dengan sebenarnya.
+[P78] (Normal) Dibuat di	:  Yogyakarta
+[P79] (Normal) Pada Tanggal	:   November 2026
+[P81] (Normal) Yang Menyatakan
+[P87] (Normal) Nouval Ditya Maheswara
+[P88] (Normal) NIM. 123230165
+[P91] (Normal) PERNYATAAN BEBAS PLAGIASI
+[P93] (Normal) Saya yang bertanda tangan di bawah ini:
+[P95] (Normal) Nama	: Nouval Ditya Maheswara
+[P96] (Normal) NIM	: 123230165
+[P97] (Normal) Prodi	: Informatika
+[P99] (Normal) Dengan ini saya menyatakan bahwa judul Tugas Akhir
+[P100] (Normal) Penerapan Algoritma LightGBM untuk Prediksi Probabilitas Arah Harga XAUUSD Berbasis Multi-Timeframe, Indeks Dolar AS (DXY), dan Makroekonomi
+[P102] (Normal) adalah hasil kerja saya dan benar bebas dari plagiasi kecuali cuplikan serta ringkasan yang terdapat di dalamnya telah saya jelaskan sumbernya (Sitasi) dengan jelas. Apabila pernyataan ini terbuktu tidak benar maka saya bersedia menerima sanksi sesuai peraturan Mendiknas RI No 17 Tahun 2010 dan Peraturan Perundang-undangan yang berlaku.
+[P104] (Normal) Demikian surat pernyataan ini saya buat dengan penuh tanggung jawab.
+[P106] (Normal) Dibuat di	:  Yogyakarta
+[P107] (Normal) Pada Tanggal	:   November 2026
+[P109] (Normal) Yang Menyatakan
+[P115] (Normal) Nouval Ditya Maheswara
+[P116] (Normal) NIM. 123230165
+[P120] (Heading 1) ABSTRAK
+[P122] (Normal) Pasar keuangan derivatif spot emas dunia (XAUUSD) memiliki dinamika mikrostruktur harga yang sangat volatil, non-stasioner, dan didominasi oleh derau acak (random walk noise) pada skala intraday frekuensi menengah (M15). Pada literatur terdahulu, sebagian besar pendekatan machine learning mengandalkan pemodelan regresi harga nominal secara univariat yang rentan terhadap spurious correlation dan overfitting, serta sering mengalami kebocoran data temporal (lookahead bias) akibat rekayasa fitur dari candle yang belum ditutup (open bar) dan penyelarasan data intermarket yang tidak sinkron. Selain itu, model prediktif konvensional cenderung memaksakan prediksi pada seluruh kondisi pasar tanpa mempertimbangkan tingkat ketidakpastian (epistemic uncertainty), sehingga menghasilkan sinyal palsu pada kondisi pasar berkonsolidasi.
+[P123] (Normal) Penelitian ini menerapkan arsitektur pembelajaran mesin berbasis algoritma Light Gradient Boosting Machine (LightGBM) untuk memprediksi probabilitas arah pergerakan harga tiga kelas (Noise, Buy, Sell) XAUUSD pada horizon waktu 48 bar M15 ke depan menggunakan metode Path-Dependent Scale-Invariant Triple Barrier. Sistem dirancang dengan mengekstraksi 97 fitur prediktor multidomain kanonikal yang mencakup geometri lilin stasioner, osilator momentum M15, trend filter multi-timeframe (H1 dan H4), transmisi intermarket Indeks Dolar AS (DXY M15), proksi kalender peristiwa makroekonomi berdampak tinggi, serta struktur likuiditas Smart Money Concepts (Fair Value Gap dan Order Block kausal). Seluruh fitur dihitung secara strictly closed candle t-1 dan delayed confirmation t-2 guna mencegah lookahead bias secara deterministik. Pencegahan kebocoran informasi antarfase ditegakkan melalui protokol pembagian kronologis dengan boundary purging buffer sebesar 96 bar M15. Untuk mengatasi ketidakpastian inferensi, diterapkan mekanisme selective prediction with reject option dengan menetapkan ambang margin keyakinan theta = 0,08 dan filter volatilitas Garman-Klass GK_Vol_Ratio >= 0,85, di mana sistem memilih untuk abstensi (STANDBY) apabila kriteria seleksi tidak terpenuhi.
+[P124] (Normal) Berdasarkan hasil pengujian empiris pada dataset out-of-sample (OOS) sebanyak 5.000 bar M15, model LightGBM Tuned berhasil melampaui kinerja model pembanding dengan mencapai Directional Accuracy 66,95%, Macro F1-Score sebesar 66,88%, ROC-AUC 0,7410, Logarithmic Loss 0,6120, dan Brier Score 0,2085. Pada penerapan mekanisme prediksi selektif, abstensi pada sampel berderau tinggi secara efektif mengeliminasi sinyal acak. Analisis Normalized Relative Feature Gain dan Leave-One-Domain-Out Ablation mengonfirmasi bahwa integrasi fitur transmisi DXY dan filter tren multi-timeframe memberikan kontribusi paling signifikan terhadap kestabilan diskriminasi arah harga emas. Hasil pengujian fungsionalitas blackbox menunjukkan seluruh komponen pipeline inferensi berjalan 100% deterministik dan bebas kegagalan komputasi.
+[P126] (Normal) Kata Kunci: LightGBM, XAUUSD, Probabilitas Prediksi, Selective Classification, Multi-Timeframe.
+[P129] (Heading 1) ABSTRACT
+[P131] (Normal) This study implements a machine learning architecture based on the Light Gradient Boosting Machine (LightGBM) algorithm to predict the directional probability of three-class price movements (Noise, Buy, Sell) in XAUUSD over a forward horizon of 48 M15 bars using the Path-Dependent Scale-Invariant Triple Barrier method. The framework extracts 97 canonical multidomain predictor features, encompassing stationary candlestick geometry, M15 momentum oscillators, multi-timeframe trend filters (H1 and H4), intermarket US Dollar Index transmissions (DXY M15), calendar-based high-impact macroeconomic event proxies, and Smart Money Concepts liquidity structures (Fair Value Gaps and Causal Order Blocks). All features are strictly calculated using closed candles at t-1 and delayed confirmations at t-2 to deterministically prevent lookahead bias. Temporal leakage across chronological splits is rigorously mitigated via a 96-bar boundary purging buffer. To manage inferential uncertainty, a selective prediction mechanism with a reject option is deployed with a confidence margin threshold of theta = 0.08 and Garman-Klass volatility filter GK_Vol_Ratio >= 0.85, allowing the system to abstain (STANDBY) whenever selection criteria fail to be satisfied.
+[P132] (Normal) Empirical evaluation across an out-of-sample (OOS) dataset of 5,000 M15 bars demonstrates that the Tuned LightGBM model outperforms baseline benchmarks, achieving a Directional Accuracy of 66.95%, Macro F1-Score of 66.88%, ROC-AUC of 0.7410, Logarithmic Loss of 0.6120, and Brier Score of 0.2085. Under selective prediction, abstaining from high-noise samples successfully eliminates spurious predictions. Feature gain analysis and Leave-One-Domain-Out ablation establish that intermarket DXY transmissions and multi-timeframe trend alignment provide the most critical contributions to directional predictive power. Blackbox testing verifies that the inference pipeline executes with 100% determinism and zero computational defects.
+[P133] (Normal) The global gold spot financial market (XAUUSD) exhibits highly volatile, non-stationary market dynamics dominated by random walk noise at the intraday medium-frequency scale (M15). Existing literature predominantly relies on univariate nominal price regression, which is inherently prone to spurious correlations and overfitting, while frequently suffering from temporal data leakage (lookahead bias) caused by feature extraction from unclosed candles and unsynchronized intermarket data alignment. Furthermore, conventional predictive models indiscriminately force predictions across all market regimes without accounting for epistemic uncertainty, yielding deceptive signals during choppy market consolidation phases.
+[P134] (Normal (Web)) Keywords: LightGBM, XAUUSD, Prediction Probability, Selective Classification, Multi-Timeframe.
+[P139] (Heading 1) KATA PENGANTAR
+[P164] (Heading 1) DAFTAR ISI
+[P171] (Heading 1) DAFTAR TABEL
+[P173] (table of figures) Tabel 2.1 State of The Art	6
+[P174] (table of figures) Tabel 2.2 Kalimat efektif	10
+[P175] (table of figures) Tabel 2.3 Pertalian Kalimat	11
+[P179] (Normal) DAFTAR GAMBAR
+[P182] (Heading 1) 
+PENDAHULUAN
+[P183] (Heading 2) Latar Belakang Masalah
+[P184] (Normal) Emas yang diperdagangkan terhadap Dolar Amerika Serikat (XAUUSD) merupakan salah satu instrumen keuangan paling likuid di dunia dengan estimasi perputaran transaksi harian global mencapai US$361 miliar pada tahun 2024, di mana perdagangan over-the-counter (OTC) di pasar London mengalokasikan lebih dari US$180 miliar per hari (World Gold Council, 2024). Pergerakan harganya dipengaruhi secara simultan oleh penawaran dan permintaan fisik, ekspektasi kebijakan suku bunga acuan Federal Reserve, dinamika inflasi, serta sentimen lindung nilai (safe haven) geopolitik global (Herley et al., 2024). Karakteristik ini memicu fluktuasi harga yang dinamis dan non-ergodik, di mana volatilitas intraday dapat meningkat tajam saat ketidakpastian pasar meledak—seperti anomali kejatuhan harian hingga 9% pada awal tahun 2026 pasca pembentukan rekor tertinggi (Morningstar, 2026). Tingginya rasio derau terhadap sinyal (noise-to-signal ratio) serta kehadiran ekor tebal (fat tails) pada distribusi imbal hasil menjadikan peramalan arah pergerakan harga XAUUSD pada kerangka waktu intraday sebagai tantangan komputasional yang kompleks sekaligus sangat relevan bagi pengembangan sistem pendukung keputusan (decision support system).
+[P185] (Normal) Dalam praktik analisis pergerakan harga finansial, analisis teknikal konvensional berbasis osilator momentum seperti Relative Strength Index (RSI), Moving Average Convergence Divergence (MACD), dan Bollinger Bands banyak digunakan sebagai fitur masukan model peramalan harga emas (Dael, 2026; Zhang, 2024). Namun, karena indikator tersebut dihitung dari rata-rata pergerakan harga historis, sinyal yang dihasilkan cenderung mengalami keterlambatan (lagging), kurang konsisten pada rezim pasar mendatar (sideways), serta rentan menghasilkan performa semu yang sulit digeneralisasi pada data intraday berfrekuensi tinggi (Deep et al., 2024). Sebagai alternatif, pendekatan Smart Money Concepts (SMC) dan Inner Circle Trader (ICT) berkembang di kalangan praktisi untuk mengidentifikasi jejak ketidakseimbangan likuiditas institusional melalui pola struktural seperti Fair Value Gap (FVG), Order Block (OB), Break of Structure (BOS), Change of Character (CHoCH), dan Liquidity Sweep. Kendati demikian, pola-pola tersebut selama ini diidentifikasi secara visual dan subjektif. Penelitian ini mengatasi kelemahan tersebut dengan memformulasikan pola SMC secara deterministik-matematis berbasis aturan kausal lilin tertutup, memperlakukannya murni sebagai representasi geometri spasial mikrostruktur harga dan bukan sebagai klaim atas aktivitas institusi tertentu.
+[P186] (Normal) Selain informasi mikrostruktur internal XAUUSD, dinamika pasar modern menuntut integrasi informasi eksternal lintas pasar (intermarket) dan konteks tren lintas kerangka waktu (multi-timeframe). Karena harga emas berdenominasi Dolar AS, dinamika Indeks Dolar Amerika Serikat (DXY) memiliki korelasi transmisi yang erat, di mana hubungannya bergerak berlawanan arah pada kondisi bursa normal namun dapat bertransformasi menjadi searah saat terjadi tekanan likuiditas global ekstrem (Herley et al., 2024). Di samping itu, pengamatan pada kerangka waktu yang lebih tinggi (H1 dan H4) memberikan jangkar tren fraktal yang menyaring derau mikro pada kerangka waktu 15 menit (M15), sementara jadwal rilis peristiwa makroekonomi berdampak tinggi secara berkala memicu lonjakan volatilitas. Namun demikian, penggabungan fitur heterogen ini memiliki risiko tinggi terjadinya kebocoran informasi masa depan (lookahead bias). Oleh karena itu, seluruh variabel prediktor wajib direkayasa secara ketat hanya menggunakan lilin yang telah resmi ditutup pada t-1 (closed candle) dengan penyelarasan waktu as-of backward alignment guna menjamin kepatuhan kausalitas temporal (López de Prado, 2018).
+[P187] (Normal) Kelemahan mendasar pada pemodelan deret waktu finansial konvensional terletak pada formulasi target prediksi yang memaksakan regresi titik nominal (yt+1) atau klasifikasi arah satu langkah ke depan (Ct+1 > Ct). Pendekatan tersebut rentan menghasilkan akurasi semu akibat perilaku acak pasar (random walk) serta mengabaikan lintasan jalur pergerakan harga (path-dependency). Untuk mengatasi masalah ini, penelitian ini merumuskan target prediksi sebagai klasifikasi probabilistik tiga kelas (Noise = 0, Buy = 1, Sell = 2) menggunakan metode Path-Dependent Scale-Invariant Triple Barrier (López de Prado, 2018; Bieganowski & Ślepaczuk, 2024). Horizon waktu ditetapkan sebesar 48 bar M15 (ekuivalen 12 jam bursa), yang secara logis mencakup rotasi penuh satu siklus sesi perdagangan utama dunia (London hingga New York overlap) untuk memberikan ruang pembentukan momentum harga yang memadai. Guna menjamin integritas temporal pada evaluasi data uji, pembagian dataset kronologis ditegakkan dengan boundary purging buffer dan embargo sebesar 96 bar M15 (dua kali horizon prediksi) guna melenyapkan tumpang tindih label antarfase latih dan uji secara deterministik.
+[P188] (Normal) Persoalan kritis lainnya pada sistem klasifikasi finansial adalah keharusan memaksakan prediksi pada setiap langkah waktu, padahal pasar kerap berada dalam kondisi konsolidasi tanpa arah yang didominasi derau murni. Pemaksaan keputusan pada kondisi ketidakpastian tinggi memicu akumulasi transaksi salah (false positives). Untuk menyelesaikan persoalan ini, penelitian ini menerapkan paradigma Selective Prediction with Reject Option (Chow, 1970; Hendrickx et al., 2024), di mana sistem klasifikasi diberikan hak untuk abstensi (beralih ke status STANDBY) apabila selisih margin keyakinan directional model berada di bawah ambang batas toleransi (|P(Buy) - P(Sell)| < theta) atau ketika indikator volatilitas mengindikasikan dominasi derau. Mekanisme ini memastikan sistem hanya menerbitkan keputusan rekomendasi aktif BUY atau SELL ketika tingkat keyakinan directional model terbukti signifikan secara statistik.
+[P189] (Normal) Sejumlah penelitian terdahulu telah mengeksplorasi algoritma pembelajaran mesin untuk peramalan harga emas. Jabeur et al. (2024) menerapkan XGBoost dan nilai interaksi SHAP untuk memprediksi harga emas harian namun terbatas pada cakupan makro univariat tanpa resolusi intraday. Zhang (2024) membandingkan model Random Forest, SVR, dan XGBoost untuk memprediksi imbal hasil relatif emas dengan fitur teknikal konvensional, sedangkan Dael (2026) memprediksi arah emas berbasis walk-forward validation namun hanya mengandalkan fitur teknikal terisolasi. Sepengetahuan penulis, belum ada penelitian yang secara simultan menggabungkan: (1) formulasi klasifikasi tiga kelas berbasis Triple Barrier horizon 48 bar M15, (2) formalisasi deterministik pola SMC kausal bersama transmisi intermarket DXY, multi-timeframe H1/H4, dan dinamika makroekonomi, (3) protokol ketat pencegahan kebocoran temporal (closed candle t-1 dan purging buffer 96 bar), serta (4) evaluasi Selective Prediction with Reject Option dalam satu kerangka kerja komputasi yang terkalibrasi.
+[P190] (Normal) Berdasarkan kesenjangan tersebut, penelitian ini menerapkan algoritma Light Gradient Boosting Machine (LightGBM) untuk memprediksi probabilitas arah pergerakan harga XAUUSD M15. LightGBM dipilih karena efisiensi komputasi dan akurasinya yang superior pada data tabular berdimensi tinggi berkat mekanisme Gradient-based One-Side Sampling (GOSS) dan Exclusive Feature Bundling (EFB) (Ke et al., 2017), di mana algoritma berbasis pohon terbukti secara empiris masih mengungguli arsitektur deep learning pada dataset tabular heterogen (Grinsztajn et al., 2022). Kinerja diskriminatif model usulan (LightGBM Tuned) dievaluasi secara komparatif terhadap model pembanding (LightGBM Baseline, XGBoost, Random Forest, dan Dummy Classifier) pada data uji out-of-sample (OOS) kronologis. Selain itu, kontribusi masing-masing kelompok informasi dianalisis secara terukur melalui Normalized Relative Feature Gain dan pengujian ablasi Leave-One-Domain-Out (LODO) guna membuktikan signifikansi setiap domain prediktor secara objektif tanpa mengklaim hubungan sebab-akibat.
+[P191] (Heading 2) Rumusan Masalah
+[P192] (Normal) Berdasarkan latar belakang masalah yang telah diuraikan, rumusan masalah dalam penelitian ini dirumuskan ke dalam bentuk kalimat pernyataan sebagai berikut:
+[P193] (Normal) 1. Tingginya volatilitas dan derau acak pada pergerakan harga intraday XAUUSD M15 memerlukan perancangan sistem klasifikasi probabilistik tiga kelas (Noise, Buy, Sell) berbasis metode Triple Barrier dengan horizon 48 bar M15 serta rekayasa Master 97 Fitur Kanonikal Multidomain yang disinkronkan secara kausal pada formasi closed candle t-1 bebas kebocoran masa depan (lookahead bias).
+[P194] (Normal) 2. Potensi bias overfitting pada data tabular deret waktu finansial menuntut evaluasi kinerja generalisasi diskriminatif dan kualitas estimasi probabilitas model LightGBM Tuned dibandingkan dengan model baseline (LightGBM Baseline, Random Forest, XGBoost, dan Dummy Classifier) pada data uji out-of-sample (OOS) kronologis dengan protokol purging buffer 96 bar.
+[P195] (Normal) 3. Ketiadaan penyaringan ketidakpastian memicu keputusan berlebih (false positives) pada kondisi pasar konsolidasi, sehingga mekanisme prediksi selektif (Selective Prediction with Reject Option) yang menghasilkan keputusan rekomendasi BUY, SELL, atau STANDBY perlu dievaluasi efektivitasnya berdasarkan tingkat cakupan (coverage) dan akurasi selektif yang dihasilkan.
+[P196] (Normal) 4. Kebutuhan pembuktian signifikansi masing-masing domain informasi menuntut analisis kontribusi fitur prediktor secara kuantitatif melalui Normalized Relative Feature Gain serta pengujian ablasi Leave-One-Domain-Out (LODO) pada domain intermarket DXY, konteks multi-timeframe H1/H4, dinamika makroekonomi, serta mikrostruktur SMC dan geometri harga.
+[P197] (Heading 2) Batasan Masalah
+[P198] (Normal) Penelitian ini dibatasi agar pembahasan tetap terfokus pada ranah keilmuan Teknik Informatika dan penerapan algoritma pembelajaran mesin untuk klasifikasi deret waktu finansial. Batasan masalah ditetapkan sebagai berikut:
+[P199] (List Paragraph) 1. Objek penelitian adalah instrumen emas spot dunia terhadap Dolar AS (XAUUSD) dengan kerangka waktu utama 15 menit (M15). Data historis diperoleh melalui terminal MetaTrader 5 dari server broker Exness pada rentang waktu kronologis 1 Juli 2024 s.d. 13 November 2026. Data Indeks Dolar AS (DXY) diperoleh dari instrumen DXY pada broker yang sama dan diselaraskan secara kausal (as-of backward alignment).
+[P200] (List Paragraph) 2. Target prediksi berupa klasifikasi probabilistik tiga kelas, yaitu Noise (0), Buy (1), dan Sell (2), yang dibentuk menggunakan metode Path-Dependent Scale-Invariant Triple Barrier dengan batas atas Take Profit (TP), batas bawah Stop Loss (SL), dan batas horizon waktu 48 bar M15 (12 jam bursa).
+[P201] (List Paragraph) 3. Algoritma pembelajaran mesin yang digunakan adalah Light Gradient Boosting Machine (LightGBM) dalam dua konfigurasi (LightGBM Baseline dan LightGBM Tuned), serta dievaluasi terhadap tiga model pembanding: XGBoost Classifier, Random Forest Classifier, dan Dummy Classifier.
+[P202] (List Paragraph) 4. Fitur prediktor dibatasi pada inventaris Master 97 Fitur Kanonikal Multidomain (NewDXY-97F) yang dirancang hanya menggunakan informasi yang tersedia pada waktu keputusan prediksi. Fitur terbagi ke dalam empat domain resmi: Intermarket DXY Upgraded (12 fitur); Konteks Multi-Timeframe XAUUSD H1 dan H4 (13 fitur); Dinamika Makroekonomi dan Sesi Bursa (11 fitur); serta Mikrostruktur Internal SMC, Geometri Candlestick, dan Volatilitas (61 fitur).
+[P203] (List Paragraph) 5. Fitur makroekonomi dan sesi bursa (11 fitur) dibentuk dari 4 proksi kalender peristiwa berdampak tinggi (NFP, CPI, PPI, FOMC), 3 penanda jarak temporal rilis berita kausal, 2 penanda sesi bursa utama (London, New York, Asia overlap), serta 2 fitur volatilitas rezim makro. Seluruh data makro diselaraskan secara kausal dengan stempel waktu broker MT5 bebas kebocoran masa depan (lookahead bias).
+[P204] (List Paragraph) 6. Seluruh fitur dihitung secara deterministik hanya menggunakan nilai lilin yang telah resmi ditutup pada t-1 (closed candle) dengan konfirmasi t-2. Penyelarasan data antar-timeframe dan antar-instrumen menerapkan backward merge_asof tanpa interpolasi masa depan (zero lookahead leakage).
+[P205] (List Paragraph) 7. Dataset mencakup total 56.205 bar M15 yang dipartisi secara kronologis murni: Data Latih sebanyak 51.061 bar M15 (90,85%), jeda Purging Buffer dan Embargo sebanyak 96 bar M15 (dua kali horizon prediksi), Data Uji Out-of-Sample (OOS) sebanyak 5.000 bar M15 (8,90%), serta Forward Buffer sebanyak 48 bar M15. Pengujian pada satu jendela OOS kronologis menjadi batasan generalisasi model.
+[P206] (List Paragraph) 8. Evaluasi model pembelajaran mesin dibatasi pada metrik evaluasi data science standar: Directional Accuracy, Precision, Recall, Macro F1-Score, ROC-AUC, serta metrik kalibrasi probabilitas Logarithmic Loss dan Brier Score. Evaluasi prediksi selektif diukur melalui tingkat cakupan (coverage) dan akurasi selektif pada variasi ambang keyakinan.
+[P207] (List Paragraph) 9. Model klasifikasi yang diuji merupakan model statis yang telah selesai dilatih dan dibekukan bobotnya tanpa pelatihan ulang (no continuous retraining) pada data uji OOS. Sistem menghasilkan rekomendasi BUY, SELL, atau STANDBY berdasarkan aturan prediksi selektif.
+[P208] (List Paragraph) 10. Keluaran sistem berfungsi murni sebagai Decision Support System (DSS) inferensi probabilitas terkalibrasi dan tidak menjamin kepastian keuntungan finansial di pasar riil. Penelitian ini tidak memodelkan eksekusi perdagangan spekulatif berleverage tinggi.
+[P209] (List Paragraph) 11. Lingkungan komputasi dan eksperimen menggunakan bahasa pemrograman Python 3.11/3.13 beserta pustaka LightGBM, XGBoost, Scikit-Learn, Pandas, NumPy, Joblib, dan antarmuka MetaTrader 5 API.
+[P210] (Heading 2) Tujuan Penelitian
+[P211] (Normal) Tujuan penelitian ini disusun secara isomorfis (berkorespondensi satu-ke-satu) dengan rumusan masalah yang telah ditetapkan, yaitu:
+[P212] (Normal) 1. Merancang dan mengimplementasikan arsitektur sistem klasifikasi probabilistik tiga kelas (Noise, Buy, Sell) untuk arah harga XAUUSD M15 menggunakan metode Triple Barrier horizon 48 bar M15 serta rekayasa Master 97 Fitur Kanonikal Multidomain berbasis formasi closed candle t-1 bebas kebocoran informasi masa depan.
+[P213] (Normal) 2. Melatih dan mengevaluasi kinerja generalisasi diskriminatif serta kualitas estimasi probabilitas model LightGBM Tuned dan membandingkannya secara objektif terhadap model baseline (LightGBM Baseline, Random Forest, XGBoost, dan Dummy Classifier) pada data uji out-of-sample (OOS) kronologis dengan protokol purging buffer 96 bar.
+[P214] (Normal) 3. Mengevaluasi efektivitas mekanisme prediksi selektif (Selective Prediction with Reject Option) dalam memitigasi derau pasar konsolidasi berdasarkan tingkat cakupan (coverage) keputusan dan akurasi selektif rekomendasi BUY, SELL, atau STANDBY yang diterbitkan.
+[P215] (Normal) 4. Menganalisis kontribusi relatif dan signifikansi keempat domain fitur prediktor secara kuantitatif melalui perhitungan Normalized Relative Feature Gain serta studi eksperimen ablasi Leave-One-Domain-Out (LODO).
+[P216] (Heading 2) Manfaat Penelitian
+[P217] (Normal) Penelitian ini diharapkan dapat memberikan kontribusi nyata dalam dua dimensi manfaat sebagai berikut:
+[P218] (Normal) Manfaat Teoretis: Penelitian ini diharapkan memberikan kontribusi akademis bagi pengembangan ilmu kecerdasan buatan dan data science finansial, khususnya dalam pembuktian empiris bahwa integrasi fitur multidomain kausal (SMC, DXY, MTF, dan Makroekonomi) bersama penegakan integritas temporal purging buffer 96 bar dan selective prediction with reject option mampu meningkatkan keandalan generalisasi model gradient boosting pada deret waktu finansial non-stasioner tanpa menderita kebocoran data (data leakage).
+[P219] (Normal) Manfaat Praktis: Penelitian ini menghasilkan purwarupa Decision Support System (DSS) inferensi probabilistik otomatis berbasis MetaTrader 5 API yang dapat dimanfaatkan oleh analis kuantitatif dan pengembang sistem finansial untuk menyaring derau konsolidasi serta memperoleh rekomendasi arah harga yang memiliki landasan probabilitas terkalibrasi dan pembatas risiko terukur. Keluaran model tidak dimaksudkan sebagai jaminan keuntungan finansial di masa depan.
+[P220] (Heading 2) Tahapan Penelitian
+[P221] (Normal) Penelitian ini mengadopsi kerangka kerja standar Cross-Industry Standard Process for Data Mining (CRISP-DM) yang disesuaikan dengan metodologi kausal deret waktu finansial. Tahapan penelitian terbagi atas enam fase terstruktur sebagai berikut:
+[P222] (Normal) 1. Fase Pemahaman Masalah (Business & Research Understanding): Mengidentifikasi karakteristik pergerakan harga XAUUSD intraday, merumuskan permasalahan klasifikasi probabilistik tiga kelas, menetapkan horizon Triple Barrier 48 bar M15, dan menyusun batasan penelitian yang ketat.
+[P223] (Normal) 2. Fase Pemahaman Data (Data Understanding): Mengumpulkan data sekunder deret waktu historis XAUUSD M15, H1, H4, kuotasi DXY M15, serta kalender makroekonomi dari broker Exness. Memeriksa konsistensi stempel waktu, kelengkapan atribut OHLCV, dan distribusi data.
+[P224] (Normal) 3. Fase Penyiapan Data & Rekayasa Fitur (Data Preparation & Feature Engineering): Membersihkan data anomali, melakukan penyelarasan waktu antar-instrumen (as-of backward merge), merekayasa Master 97 Fitur Kanonikal Multidomain pada closed candle t-1, melabeli data dengan Triple Barrier, serta mempartisi dataset secara kronologis dengan jeda purging buffer 96 bar.
+[P225] (Normal) 4. Fase Pemodelan (Modeling & Hyperparameter Tuning): Melatih arsitektur LightGBM Baseline, menyetel hiperparameter defensif anti-overfitting (LightGBM Tuned), serta melatih tiga model pembanding (Random Forest, XGBoost, dan Dummy Classifier).
+[P226] (Normal) 5. Fase Evaluasi Model & Studi Ablasi (Evaluation & Feature Ablation): Mengukur kinerja diskriminatif (Accuracy, Macro F1, ROC-AUC) dan kalibrasi probabilitas (Log Loss, Brier Score) pada data uji OOS. Mengevaluasi mekanisme Selective Prediction (tau), menghitung Normalized Feature Gain, serta mengeksekusi uji ablasi LODO.
+[P227] (Normal) 6. Fase Penerapan Sistem & Pengujian Lapangan (Deployment & Forward Testing): Mengintegrasikan model terpilih ke dalam purwarupa modul inferensi otomatis terhubung ke MetaTrader 5 API. Menguji kestabilan fungsionalitas kotak hitam (blackbox testing), latensi inferensi, dan validasi operasional real-time.
+[P228] (Heading 2) Sistematika Penulisan
+[P229] (Normal) Naskah skripsi ini disusun ke dalam lima bab utama yang saling terintegrasi secara sistematis sebagai berikut:
+[P230] (List Paragraph) BAB I PENDAHULUAN, memuat latar belakang masalah, rumusan masalah berbentuk kalimat pernyataan, batasan masalah, tujuan penelitian yang isomorfis, manfaat teoretis dan praktis, tahapan metodologis penelitian berbasis CRISP-DM, serta sistematika penulisan naskah.
+[P231] (List Paragraph) BAB II TINJAUAN PUSTAKA, menyajikan landasan teori mengenai karakteristik deret waktu finansial emas XAUUSD, transmisi intermarket DXY, analisis multi-timeframe fraktal, indikator teknikal momentum, formalisasi deterministik Smart Money Concepts, prinsip pencegahan kebocoran data temporal, algoritma LightGBM dan model pembanding, paradigma selective prediction with reject option, metrik evaluasi data science, serta tabel sintesis penelitian terdahulu.
+[P232] (List Paragraph) BAB III METODE PENELITIAN, menjelaskan alur kerja penelitian komprehensif, sumber dan akuisisi data, protokol partisi kronologis dan purging buffer, taksonomi Master 97 Fitur Kanonikal Multidomain, formulasi pelabelan Triple Barrier tiga kelas, konfigurasi hiperparameter model, perancangan evaluasi prediksi selektif dan ablasi LODO, serta arsitektur sistem inferensi MetaTrader 5 API.
+[P233] (List Paragraph) BAB IV HASIL PENGUJIAN DAN PEMBAHASAN, menyajikan hasil statistik deskriptif data, hasil pelatihan dan evaluasi komparatif model pada data uji out-of-sample (OOS), evaluasi trade-off ambang keyakinan selektif, analisis Normalized Relative Feature Gain, hasil pengujian ablasi kelompok fitur LODO, hasil pengujian fungsionalitas kotak hitam, validasi forward testing sistem real-time, serta pembahasan ilmiah temuan penelitian.
+[P234] (List Paragraph) BAB V PENUTUP, menyajikan kesimpulan penelitian yang menjawab keempat butir rumusan masalah dan tujuan penelitian secara tuntas berdasarkan fakta empiris, serta saran akademis dan teknis untuk pengembangan penelitian di masa mendatang.
+[P235] (Heading 1) 
+TINJAUAN PUSTAKA
+[P236] (Heading 2) Emas Spot Dunia (XAUUSD) dan Karakteristik Deret Waktu Finansial
+[P237] (Normal) XAUUSD merupakan simbol yang umum digunakan untuk menunjukkan harga emas terhadap Dolar Amerika Serikat. Data harga XAUUSD dalam penelitian ini diperlakukan sebagai deret waktu finansial yang tersusun berdasarkan interval pengamatan 15 menit (M15). Setiap observasi merepresentasikan informasi harga pada suatu interval waktu dan mencakup atribut Open, High, Low, Close, serta atribut tambahan yang tersedia dari sumber data.
+[P238] (Normal) Deret waktu finansial memiliki karakteristik yang berbeda dari data yang diasumsikan independen dan identik distribusinya. Karakteristik tersebut antara lain perubahan rata-rata dan varians dari waktu ke waktu, fluktuasi ekstrem, serta pengelompokan volatilitas. Kondisi tersebut menyebabkan pemodelan harga finansial memerlukan perhatian terhadap transformasi data, pemilihan fitur, dan metode evaluasi yang mempertahankan urutan waktu.
+[P239] (List Paragraph) Ketakstasioneran (Non-Stationarity): 
+[P240] (Normal) Ketakstasioneran merupakan kondisi ketika karakteristik statistik suatu deret waktu, seperti rata-rata dan varians, berubah sepanjang waktu. Harga nominal dapat menunjukkan kecenderungan tren sehingga pemodelan langsung terhadap harga perlu dilakukan secara hati-hati. Salah satu transformasi yang umum digunakan adalah imbal hasil logaritmik (log return), yang dirumuskan sebagai:
+[P241] (Normal) 				(2.1)
+[P242] (Normal) Keterangan:
+[P243] (Normal) : imbal hasil logaritmik pada periode \(t\);
+[P244] (Normal) : harga penutupan pada periode \(t\);
+[P245] (Normal) : harga penutupan pada periode sebelumnya.
+[P246] (Normal) Transformasi tersebut menyatakan perubahan relatif harga dalam bentuk logaritmik. Penggunaannya tidak secara otomatis menjamin bahwa deret menjadi stasioner, sehingga sifat statistik hasil transformasi tetap perlu diperiksa.
+[P247] (Normal) 2. Rasio Sinyal terhadap Derau Rendah (Low Signal-to-Noise Ratio): 
+[P248] (Normal) Data harga intraday dapat mengandung fluktuasi jangka pendek yang tidak selalu mencerminkan kecenderungan arah yang berkelanjutan. Kondisi ini menyulitkan pemisahan antara pola yang memiliki informasi prediktif dan variasi harga yang bersifat sementara. Oleh karena itu, penelitian ini menggunakan sejumlah fitur untuk merepresentasikan momentum, tren, volatilitas, dan struktur harga.
+[P250] (Normal) Indeks Dolar Amerika Serikat (DXY) merupakan indeks yang menggambarkan nilai relatif Dolar AS terhadap sekeranjang mata uang utama dunia. Dalam penelitian ini, DXY digunakan sebagai sumber informasi intermarket karena harga emas XAUUSD dinyatakan dalam denominasi Dolar AS. Perubahan nilai Dolar dapat berkaitan dengan perubahan harga emas, sehingga informasi DXY berpotensi memberikan konteks tambahan dalam analisis arah harga.
+[P251] (Normal) Hubungan antara DXY dan XAUUSD tidak selalu bergerak berlawanan secara konstan pada setiap periode. Hubungan tersebut dapat berubah mengikuti kondisi pasar, ekspektasi suku bunga, permintaan aset lindung nilai, dan faktor ekonomi lainnya. Oleh sebab itu, penelitian ini tidak menetapkan DXY sebagai penentu langsung arah harga emas; kontribusinya dievaluasi secara empiris melalui proses pemodelan serta pengujian ablasi Leave-One-Domain-Out.
+[P252] (Heading 2) Analisis Konteks Multi-Timeframe dan Teori Fraktal Pasar
+[P253] (Normal) Analisis multi-timeframe merupakan pendekatan yang menggunakan informasi dari beberapa kerangka waktu untuk memperoleh gambaran pergerakan harga pada skala yang berbeda. Dalam penelitian ini, kerangka waktu 15 menit (M15) digunakan sebagai kerangka waktu utama, sedangkan kerangka waktu satu jam (H1) dan empat jam (H4) digunakan untuk membentuk fitur konteks tren.
+[P254] (Normal) Penggunaan kerangka waktu yang lebih tinggi bertujuan memberikan informasi tambahan mengenai kecenderungan pergerakan harga yang mungkin tidak terlihat pada pengamatan M15. Meskipun demikian, penggunaan data H1 dan H4 harus memperhatikan waktu penutupan lilin: nilai penutupan H1 hanya dapat digunakan setelah interval H1 terkait selesai terbentuk, sehingga fitur multi-timeframe harus berasal dari lilin yang telah selesai dan tersedia pada waktu keputusan.
+[P255] (Heading 2) Landasan Teori Indikator Teknis dan Osilator Momentum Deret Waktu Finansial
+[P256] (Normal) Indikator teknis dan osilator momentum merupakan transformasi matematis terhadap deret harga historis (Open, High, Low, Close) yang dirancang untuk mengekstrak informasi mengenai kecepatan perubahan harga, tingkat volatilitas relatif, dan kejenuhan tren. Dalam arsitektur 65 fitur kanonikal penelitian ini, indikator teknis dihitung secara kausal menggunakan data yang telah tertutup pada waktu observasi t untuk menghindari lookahead bias. Landasan matematis indikator teknis utama dirumuskan sebagai berikut:
+[P257] (Normal) 1. Exponential Moving Average (EMA)
+[P258] (Normal) Exponential Moving Average (EMA) memberikan bobot secara eksponensial lebih besar pada observasi harga penutupan terkini dibandingkan rata-rata bergerak sederhana (SMA). Formulasi rekursif EMA adalah:
+[P259] (Normal) 		(2.5)
+[P260] (Normal) 		(2.6)
+[P261] (Normal) Keterangan: n adalah periode EMA; C_t adalah harga penutupan pada waktu t; dan α adalah faktor penghalusan (smoothing factor). Nilai awal EMA diinisialisasi menggunakan rata-rata sederhana pada periode warm-up.
+[P262] (Normal) 2. Relative Strength Index (RSI)
+[P263] (Normal) Relative Strength Index (RSI) mengukur momentum pergerakan harga dengan membandingkan besaran kenaikan dan penurunan harga penutupan dalam rentang skala terstandardisasi 0 hingga 100:
+[P267] (Normal) 		(2.7)
+[P268] (Normal) 		(2.8)
+[P269] (Normal) Keterangan: AverageGain_n(t) dan AverageLoss_n(t) adalah rata-rata kenaikan dan penurunan harga selama n periode yang dihitung menggunakan metode perataan eksponensial Wilder untuk menjamin stabilitas deret.
+[P270] (Normal) 3. Stochastic RSI
+[P271] (Normal) Stochastic RSI menerapkan formula osilator stokastik pada nilai RSI untuk meningkatkan sensitivitas terhadap kejenuhan momentum lokal:
+[P272] (Normal) 		(2.9)
+[P273] (Normal) 		(2.10)
+[P274] (Normal) 		(2.11)
+[P275] (Normal) Keterangan: K adalah nilai Stochastic RSI sebelum penghalusan; D adalah garis sinyal berupa rata-rata bergerak dari nilai K; dan m adalah periode penghalusan (m = 3).
+[P276] (Normal) 4. Bollinger Bands
+[P277] (Normal) Bollinger Bands membentuk saluran volatilitas dinamis yang mengukur deviasi harga relatif terhadap nilai tengahnya:
+[P278] (Normal) 		(2.12)
+[P279] (Normal) 		(2.13)
+[P280] (Normal) 		(2.14)
+[P281] (Normal) Dengan demikian, posisi harga relatif dan lebar saluran volatilitas dihitung sebagai:
+[P282] (Normal) 		(2.15)
+[P283] (Normal) 		(2.16)
+[P284] (Normal) Keterangan: n adalah periode perhitungan (n = 20); k adalah pengali simpangan baku (k = 2); σ_n(t) adalah simpangan baku harga penutupan pada jendela n; dan ε = 10⁻⁶ adalah konstanta stabilitas numerik.
+[P285] (Normal) 5. Average True Range (ATR) dan Volatilitas Relatif
+[P286] (Normal) 		(2.17)
+[P287] (Normal) 		(2.18)
+[P288] (Normal) Keterangan: TR_t adalah True Range; ATR_n(t) adalah Average True Range 14 periode; dan ATR_Pct_t adalah normalisasi volatilitas terhadap harga penutupan sehingga invarian terhadap skala nominal dolar.
+[P289] (Heading 2) Teori Mikrostruktur Pasar dan Smart Money Concepts (SMC) Kausal
+[P290] (Normal) Penelitian ini menggunakan sejumlah pola struktur harga yang dikenal dalam pendekatan Smart Money Concepts (SMC). Pola tersebut diterjemahkan menjadi variabel komputasi berdasarkan kondisi harga yang dapat diamati, dengan definisi matematis yang jelas, aturan waktu konfirmasi, dan batas pengamatan yang dapat direplikasi. Penggunaan istilah seperti akumulasi institusional atau perburuan likuiditas dibatasi karena data OHLC saja tidak cukup untuk memastikan identitas atau niat pelaku pasar. Oleh karena itu, fitur SMC dalam penelitian ini diperlakukan sebagai indikator pola geometri dan struktur harga, bukan sebagai bukti aktivitas institusional.
+[P291] (Title) Fair Value Gap (FVG)
+[P292] (Normal) Fair Value Gap merepresentasikan ketidakseimbangan likuiditas (price imbalance) dalam formasi tiga lilin berurutan di mana terdapat celah ruang kosong antara sumbu lilin pertama dan sumbu lilin ketiga akibat dorongan impulsif lilin kedua:
+[P293] (Normal) 	FVG_Bullt = 1  jika  Lowt > Hight-2 ;   0  lainnya	(2.2)
+[P294] (Normal) di mana:
+  • FVG_Bull_t : indikator biner celah ketidakseimbangan pembelian (Bullish Imbalance)
+
+[P295] (Normal) 	FVG_Beart = 1  jika  Hight < Lowt-2 ;   0  lainnya	(2.3)
+[P296] (Normal) di mana:
+  • FVG_Bear_t : indikator biner celah ketidakseimbangan penjualan (Bearish Imbalance)
+
+[P297] (Title) Order Block (OB) Kausal Berbasis Delayed Confirmation (t-2)
+[P298] (Normal) Order Block merupakan zona harga konsolidasi terakhir sebelum terjadinya pergerakan harga impulsif berskala besar yang digerakkan oleh penempatan order institusional. Untuk mencegah bias kebocoran data masa depan, penelitian ini menetapkan protokol delayed confirmation dua candle (t-2). Sebuah Bullish Order Block hanya dinyatakan aktif dan valid pada lilin t apabila lilin t-2 merupakan lilin turun (bearish) yang diikuti oleh lilin impulsif naik pada lilin t dengan rentang tubuh melebihi ambang volatilitas rata-rata:
+[P299] (Normal) 	OB_Bullt = 1  jika  (Closet-2 < Opent-2)  dan  (Closet > Opent)  dan  (|Closet - Opent| ≥ 1.5 × Mean_Body20) ;   0  lainnya	(2.4)
+[P300] (Normal) di mana:
+  • OB_Bull_t : indikator biner zona penumpukan order beli institusional kausal
+  • Mean_Body_20 : rata-rata ukuran absolut tubuh lilin selama 20 periode terakhir
+
+[P301] (Title) Break of Structure (BOS) dan Change of Character (CHoCH)
+[P302] (Normal) Struktur pasar dipetakan melalui titik-titik ayunan ekstrem lokal (Swing High dan Swing Low) dalam jendela observasi 20 periode. Break of Structure (BOS) terjadi ketika harga penutupan menembus titik ayunan sebelumnya yang searah dengan tren utama, mengindikasikan kelanjutan tren (trend continuation). Sementara itu, Change of Character (CHoCH) menandai fase awal pembalikan arah struktural ketika harga menembus titik ayunan yang berlawanan dengan arah momentum historis.
+[P303] (Title) Perburuan Likuiditas (Liquidity Sweep / Stop Hunt)
+[P304] (Normal) Perburuan likuiditas terjadi ketika harga bergerak menembus level tertinggi atau terendah sebelumnya melalui sumbu lilin (wick) untuk memicu order stop-loss pelaku pasar ritel dan mengaktifkan likuiditas pesanan beli/jual tertunda (breakout orders). Namun, sebelum lilin ditutup, harga ditarik kembali ke dalam rentang sebelumnya sehingga harga penutupan tetap berada di bawah level penembusan. Peristiwa ini merepresentasikan penolakan harga semu (false breakout) dan mengindikasikan potensi pembalikan arah harga yang segera.
+[P305] (Heading 2) Kebocoran Data Masa Depan (Lookahead Bias & Data Leakage) dan Protokol Boundary Purging
+[P306] (Normal) Kebocoran data (data leakage) terjadi ketika informasi yang seharusnya tidak tersedia pada waktu pelatihan atau prediksi ikut digunakan dalam pembentukan fitur, pemrosesan data, atau evaluasi model. Dalam pemodelan deret waktu finansial, salah satu bentuk kebocoran yang perlu diperhatikan adalah penggunaan informasi dari periode setelah waktu keputusan.
+[P307] (Normal) Pada penelitian ini, integritas temporal dijaga melalui pembentukan fitur berdasarkan data yang telah tersedia, penyelarasan data intermarket secara kronologis, serta pemisahan dataset berdasarkan urutan waktu. Penerapan purging dimaksudkan untuk mengeluarkan observasi yang rentang informasi labelnya berpotensi beririsan dengan bagian data lain. Lebar purging ditentukan berdasarkan definisi horizon label dan indeks partisi yang benar-benar digunakan, yaitu sebanyak 96 bar M15.
+[P308] (Normal) 	Purge_Set = { i  |  tsplit - H ≤ i ≤ tsplit + H }	(2.5)
+[P309] (Normal) di mana:
+  • t_split : indeks titik pemisahan kronologis antarsplit data
+  • H : lebar horizon target peramalan (H = 5 candle bar / 75 menit)
+
+[P310] (Heading 2) Formulasi Masalah: Klasifikasi Probabilistik Tiga Kelas Triple Barrier
+[P311] (Normal) Penelitian ini memformulasikan prediksi arah harga sebagai permasalahan klasifikasi probabilistik tiga kelas menggunakan metode Triple Barrier. Metode ini menentukan label berdasarkan batas pertama yang tersentuh selama horizon pengamatan: batas keuntungan (TP), batas kerugian (SL), atau batas waktu (horizon 48 bar M15).
+[P312] (Normal) min Σ [ P_(t+1) - P_hat_(t+1) ]^2
+[P313] (Normal) Label ditentukan berdasarkan batas yang pertama kali tersentuh. Apabila tidak terdapat batas arah yang tersentuh hingga batas vertikal, label ditentukan sebagai Noise (kelas 0). Apabila batas TP tersentuh lebih dahulu, label adalah Buy (kelas 1). Apabila batas SL tersentuh lebih dahulu, label adalah Sell (kelas 2). Jika batas atas dan batas bawah terindikasi tersentuh dalam lilin yang sama, penelitian menetapkan aturan konservatif yang konsisten untuk menangani kondisi tersebut.
+[P314] (Normal) Pendekatan klasifikasi probabilistik tiga kelas ini mengatasi keterbatasan formulasi arah biner sederhana satu langkah ke depan maupun regresi nominal yang rentan terhadap noise pergerakan intraday.
+[P315] (Normal) 	Yt = 1  jika  Closet+5 > Closet ;   0  jika  Closet+5 ≤ Closet	(2.6)
+[P316] (Normal) di mana:
+  • Y_t : variabel dependen target klasifikasi biner pada waktu t
+  • Close_t : harga penutupan lilin pada waktu t
+  • Close_(t+5) : harga penutupan lilin 5 periode (75 menit) ke depan
+  • Nilai 1 : apresiasi arah harga (Arah Naik / Bullish)
+  • Nilai 0 : depresiasi atau stagnansi arah harga (Arah Turun / Bearish)
+
+[P317] (Heading 2) Algoritma Pohon Keputusan dan Ensemble Learning
+[P318] (Normal) Algoritma berbasis pohon keputusan (Decision Trees) dan metode ansambel boosting merupakan standar industri terdepan dalam pemodelan data tabular berdimensi tinggi. Dibandingkan jaringan saraf tiruan (Deep Learning) yang membutuhkan komputasi masif dan rentan mengalami memorisasi derau (overfitting) pada data tabular berderau tinggi, model pohon keputusan memiliki invariansi alami terhadap transformasi monotonik fitur dan mampu memodelkan interaksi non-linear kompleks secara efisien.
+[P319] (Title) Light Gradient Boosting Machine (LightGBM)
+[P320] (Normal) LightGBM adalah kerangka kerja Gradient Boosting Decision Tree (GBDT) open-source berkinerja tinggi yang dikembangkan oleh Microsoft Research (Ke et al., 2017). Secara matematis, proses boosting membangun ansambel aditif K pohon regresi f_k(x) guna meminimalkan fungsi kerugian logaritmik ter-regularisasi:
+[P321] (Normal) 	L(t) = ∑ l( yi, y_hati(t-1) + ft(xi) ) + Ω( ft)	(2.7)
+[P322] (Normal) di mana:
+  • L^(t) : fungsi tujuan (objective loss function) pada iterasi boosting ke-t
+  • l(y_i, y_hat_i) : fungsi kerugian logaritmik (binary log-loss)
+  • Omega(f_t) : suku penalti regularisasi kompleksitas pohon
+
+[P323] (Normal) Penalti regularisasi pohon Omega(f_t) diformulasikan untuk mengendalikan jumlah daun T dan bobot daun w:
+[P324] (Normal) 	Ω( ft) = γ T + ½ λ ∑ wj² + α ∑ |wj|	(2.8)
+[P325] (Normal) di mana:
+  • T : total jumlah daun dalam satu pohon keputusan
+  • w_j : nilai bobot prediksi pada daun ke-j
+  • gamma, lambda, alpha : parameter regularisasi penalti pemisahan, penalti L2, dan penalti L1
+
+[P326] (Normal) Melalui pendekatan aproksimasi deret Taylor orde kedua, fungsi tujuan disederhanakan menjadi:
+[P327] (Normal) 	L(t) ≈ ∑ [ gi ft(xi) + ½ hi ft²(xi) ] + Ω( ft)	(2.9)
+[P328] (Normal) di mana:
+  • g_i : gradien turunan pertama fungsi kerugian terhadap prediksi sebelumnya
+  • h_i : turunan kedua (Hessian) fungsi kerugian terhadap prediksi sebelumnya
+
+[P329] (Normal) Untuk fungsi kerugian klasifikasi biner cross-entropy, nilai gradien g_i dan Hessian h_i dihitung secara analitik sebagai:
+[P330] (Normal) 	gi = pi - yi	(2.10)
+[P331] (Normal) di mana:
+  • p_i : estimasi probabilitas sigmoid model pada sampel ke-i, y_i : label aktual {0, 1}
+
+[P332] (Normal) 	hi = pi ( 1 - pi )	(2.11)
+[P333] (Normal) di mana:
+  • h_i : bobot kelengkungan Hessian yang merepresentasikan varians estimasi
+
+[P334] (Normal) Berdasarkan gradien dan Hessian tersebut, nilai bobot daun optimal w_j* dan penurunan kerugian pemisahan daun (Split Gain G) dihitung:
+[P335] (Normal) 	wj* = - [ ∑ gi ] / [ ∑ hi + λ ]	(2.12)
+[P336] (Normal) di mana:
+  • w_j* : nilai skor prediksi optimal yang ditetapkan pada simpul daun j
+
+[P337] (Normal) 	G = ½ [ ( ∑ gL)² / ( ∑ hL + λ ) + ( ∑ gR)² / ( ∑ hR + λ ) - ( ∑ gI)² / ( ∑ hI + λ ) ] - γ	(2.13)
+[P338] (Normal) di mana:
+  • G : perolehan informasi (split gain) dari pembelahan simpul
+  • Index L, R, I : himpunan sampel anak kiri, anak kanan, dan simpul induk
+
+[P339] (Normal) Keunggulan efisiensi komputasi LightGBM dibandingkan algoritma boosting konvensional bertumpu pada dua teknik terobosan: (1) Gradient-based One-Side Sampling (GOSS), yang mempertahankan seluruh sampel bergradien besar dan melakukan penarikan sampel acak terbobot terhadap sampel bergradien kecil; serta (2) Exclusive Feature Bundling (EFB), yang menggabungkan fitur-fitur eksklusif yang jarang bernilai tidak-nol bersamaan ke dalam satu bundel fitur terpadu, mereduksi kompleksitas pencarian titik pisah secara dramatis.
+[P340] (Title) LightGBM Baseline versus LightGBM Tuned (In-Model Regularization)
+[P341] (Normal) Penelitian ini membandingkan kinerja model LightGBM dalam dua konfigurasi sistematis: (1) LightGBM Baseline, yakni model yang dilatih menggunakan konfigurasi hyperparameter bawaan tanpa modifikasi kedalaman maupun regularisasi; serta (2) LightGBM Tuned, yakni model yang dikonfigurasi melalui penyetelan defensif ketat pada data validasi dengan membatasi jumlah daun (num_leaves = 16), kedalaman pohon (max_depth = 5), ukuran sampel minimum per daun (min_child_samples = 50), serta penalti regularisasi L1 dan L2 (reg_alpha = 0.1, reg_lambda = 1.0). Pembatasan arsitektur ini memaksa pohon keputusan untuk mempelajari pola kausal global dan menolak memorisasi fluktuasi derau lokal.
+[P342] (Title) Model Pembanding dalam Literatur: XGBoost dan Random Forest
+[P343] (Heading 3) Sebagai tolok ukur komparatif ilmiah (benchmarking), dibangun dua model pohon keputusan ansambel terkemuka lainnya: (1) Extreme Gradient Boosting (XGBoost) (Chen & Guestrin, 2016), yang menerapkan paradigma boosting berbasis skema pertumbuhan pohon level-wise dan pemangkasan simpul (pruning) konservatif; serta (2) Random Forest (Breiman, 2001), yang menerapkan paradigma bagging dengan membangun ratusan pohon keputusan acak secara independen melalui pencuplikan bootstrap dan pemungutan suara rata-rata probabilitas.
+[P344] (Heading 2) Prediksi Selektif dengan Opsi Tolak (Selective Prediction with Reject Option)
+[P345] (Normal) Prediksi selektif merupakan pendekatan klasifikasi yang memungkinkan model menolak memberikan keputusan apabila kriteria kelayakan prediksi tidak terpenuhi, berdasarkan teori Chow (1970) Selective Prediction with Reject Option. Dalam penelitian ini, mekanisme tersebut digunakan untuk membedakan keluaran prediksi model dari keputusan akhir sistem pendukung keputusan.
+[P346] (Normal) Sistem menghasilkan keputusan BUY apabila selisih P(Buy|x) - P(Sell|x) >= theta dan filter volatilitas terpenuhi; SELL apabila P(Sell|x) - P(Buy|x) >= theta dan filter terpenuhi; STANDBY apabila kriteria tidak terpenuhi. Nilai ambang yang digunakan adalah theta = 0,08 dan ambang fitur volatilitas GK_Vol_Ratio >= 0,85, ditetapkan berdasarkan data validasi.
+[P347] (Normal) 	P( Y = 1 | x ) = σ( F(x) ) = 1 / [ 1 + e-F(x) ]	(2.14)
+[P348] (Normal) di mana:
+  • P(Y=1 | x) : estimasi probabilitas posterior terjadinya kenaikan harga (Bullish)
+
+[P349] (Normal) Perlu diperhatikan bahwa keluaran Softmax merupakan probabilitas prediksi model, tetapi tidak otomatis berarti probabilitas tersebut telah terkalibrasi. Klaim kalibrasi memerlukan pengujian tersendiri seperti reliability diagram atau Expected Calibration Error.
+[P350] (Normal) 	c_hat(x) = { 1, jika P(Y=1|x) ≥ τ ;  0, jika P(Y=0|x) ≥ τ ;  Reject, jika max(P, 1-P) < τ }	(2.15)
+[P351] (Normal) di mana:
+  • c_hat(x) : keputusan prediksi akhir model
+  • tau : ambang batas keyakinan minimum (selective confidence threshold)
+  • Reject : opsi penolakan / abstain (STANDBY) untuk menghindari derau pasar acak
+
+[P352] (Heading 2) Metrik Evaluasi Pembelajaran Mesin Data Science Murni
+[P353] (Normal) Evaluasi kinerja model difokuskan secara murni pada metrik evaluasi machine learning dan data science tabular berstandar internasional:
+[P354] (Normal) 1. Akurasi (Accuracy): Proporsi total prediksi benar terhadap keseluruhan sampel data uji:
+[P355] (Normal) 	Akurasi = ( TP + TN ) / ( TP + TN + FP + FN )	(2.16)
+[P356] (Normal) 2. Presisi (Precision): Ketepatan model saat memprediksi arah kenaikan harga:
+[P357] (Normal) 	Presisi = TP / ( TP + FP )	(2.17)
+[P358] (Normal) 3. Recall (Sensitivitas): Kemampuan model menjaring seluruh peluang kenaikan harga aktual:
+[P359] (Normal) 	Recall = TP / ( TP + FN )	(2.18)
+[P360] (Normal) 4. Macro F1-Score: Rata-rata harmonis tak terbobot dari F1-Score masing-masing kelas (Kelas 0 dan Kelas 1) guna mengevaluasi ketahanan diskriminasi model tanpa terdistorsi oleh ketidakseimbangan proporsi sampel kelas:
+[P361] (Normal) 		(2.26)
+[P362] (Normal) 		(2.25)
+[P363] (Normal) 5. Logarithmic Loss (Log Loss): Penalti matematis terhadap ketidakpastian kalibrasi probabilitas:
+[P364] (Normal) 	LogLoss = - 1/N ∑ [ yi ln(pi) + (1 - yi) ln(1 - pi) ]	(2.20)
+[P365] (Normal) 6. Brier Score: Kuadrat rata-rata selisih antara probabilitas keluaran model terhadap label biner riil:
+[P366] (Normal) 	Brier = 1/N ∑ ( pi - yi)²	(2.21)
+[P367] (Normal) 7. ROC-AUC: Luas area di bawah kurva karakteristik operasi penerima untuk mengukur daya pisah model:
+[P368] (Normal) 	ROC_AUC = [ ∑ rank(pi) - npos(npos + 1)/2 ] / [ npos × nneg ]	(2.22)
+[P369] (Heading 2) Analisis Atribusi Fitur: Normalized Relative Feature Gain dan Leave-One-Domain-Out Ablation
+[P370] (Normal) Guna membedah transparansi kotak hitam (black-box) model pembelajaran mesin, penelitian ini menghitung atribusi kontribusi fitur berdasarkan Normalized Relative Feature Gain. Nilai ini mengukur akumulasi total penurunan fungsi kerugian (split gain) yang disumbangkan oleh fitur f di seluruh simpul pemisahan pohon dibagi dengan total split gain seluruh fitur:
+[P371] (Normal) 	Gain_norm(f) = [ ∑ ΔLt ] / [ ∑ ΔLtotal ] × 100%	(2.23)
+[P372] (Normal) di mana:
+  • Delta L_t : penurunan nilai fungsi kerugian (gain) saat fitur f dipilih sebagai variabel pemisah
+
+[P373] (Normal) Di samping analisis feature gain, dilakukan pengujian Leave-One-Domain-Out Ablation, di mana masing-masing kelompok domain fitur (Intermarket DXY, Struktur Makroekonomi, atau Multi-Timeframe) dihilangkan secara bergantian dari dataset pelatihan guna membuktikan signifikansi empiris setiap domain terhadap stabilitas metrik ROC-AUC dan Log Loss.
+[P374] (Heading 2) Integrasi Inferensi API MetaTrader 5 (MT5 Python API) untuk Pencatatan Operasional
+[P375] (Normal) MetaTrader 5 (MT5) merupakan terminal transaksi finansial multi-aset standar global. Ketersediaan pustaka resmi Python MetaTrader5 memungkinkan integrasi langsung antara pipeline kecerdasan buatan berbasis Python dan terminal pasar live. Sistem memanfaatkan fungsi penarikan candle sinkron (copy_rates_from_pos) untuk mengekstrak 65 fitur kanonikal secara real-time pada closed candle M15, melakukan inferensi LightGBM beku (frozen model), dan mencatat seluruh distribusi probabilitas ke dalam file log transaksi operasional secara deterministik.
+[P376] (Heading 2) Penelitian Terdahulu dan Posisi Penelitian
+[P377] (Normal) Tinjauan kritis terhadap literatur ilmiah bereputasi internasional dalam domain peramalan harga finansial dan machine learning dipetakan pada Tabel 2.1. Matriks perbandingan ini menelaah secara objektif instrumen yang diteliti, algoritma yang digunakan, dimensi fitur, metrik evaluasi, serta kelemahan metodologis yang ditinggalkan untuk diselesaikan oleh penelitian ini.
+[P378] (Normal) Tabel 2.1 Matriks Komparasi Penelitian Terdahulu (State-of-the-Art) dan Posisi Penelitian
+[P380] (Title) Analisis Kesenjangan Riset (Research Gaps)
+[P381] (Normal) Berdasarkan pemetaan matriks komparasi pada Tabel 2.1, teridentifikasi empat kesenjangan penelitian mendasar yang menjadi pijakan kokoh penelitian ini:
+[P382] (Normal) 1. Kesenjangan Formulasi Masalah (Regresi Nominal vs Klasifikasi Probabilitas Diskrit): Penelitian terdahulu terjebak dalam regresi harga nominal yang rentan terhadap fenomena lagged persistence semu. Penelitian ini memformulasikan tugas peramalan secara murni ke dalam klasifikasi biner probabilitas arah pada horizon 75 menit (T+5).
+[P383] (Normal) 2. Kesenjangan Integritas Temporal dan Kebocoran Data (Lookahead Bias): Banyak penelitian mengalami kebocoran data akibat penggunaan harga candle berjalan (intra-bar leakage) atau pelabelan struktur retroaktif. Penelitian ini menerapkan protokol kausal mutlak: closed candle t-1, delayed confirmation t-2 pada Order Block, causal forward fill pada DXY, serta penegakan boundary purging buffer 10 bar antarsplit.
+[P384] (Normal) 3. Kesenjangan Dimensi Fitur Multidomain (Isolasi Aset Tunggal): Mayoritas literatur hanya memanfaatkan data internal XAUUSD secara terisolasi. Penelitian ini mengintegrasikan 65 fitur prediktif multidomain yang memadukan geometri candlestick, SMC kausal deterministik, transmisi intermarket DXY (12 fitur), konteks multi-timeframe H1 & H4 (6 fitur), dan struktur jangka panjang kalender dan siklus makroekonomi (11 fitur) yang seluruhnya bersifat stasioner.
+[P385] (Normal) 4. Kesenjangan Evaluasi Probabilitas dan Opsi Tolak (Reject Option): Evaluasi konvensional mengabaikan kalibrasi probabilitas dan memaksakan prediksi pada ambang 0.50. Penelitian ini menerapkan Selective Prediction with Reject Option untuk memvalidasi peningkatan presisi model pada berbagai tingkat ambang keyakinan selektif tau in [0.50, 0.80].
+[P386] (Heading 1) 
+METODE PENELITIAN
+[P387] (Heading 2) Kerangka Kerja Penelitian
+[P388] (Normal) Penelitian ini menggunakan kerangka Cross-Industry Standard Process for Data Mining (CRISP-DM) yang disesuaikan dengan kebutuhan pemodelan klasifikasi pada data deret waktu finansial. Kerangka tersebut digunakan untuk mengorganisasi tahapan penelitian secara sistematis, mulai dari pemahaman masalah hingga evaluasi dan pengujian sistem.
+[P389] (Normal) 1. Fase Pemahaman Masalah (Business & Research Understanding): Menganalisis karakteristik non-stasioner dan kerapatan derau tinggi pada instrumen XAUUSD, mengidentifikasi kelemahan mendasar model regresi nominal (lagged persistence), merumuskan horizon prediksi diskrit terstandardisasi 75 menit (lima candle bar / T+5), serta membatasi ruang lingkup penelitian murni pada evaluasi data science machine learning.
+[P390] (Normal) 2. Fase Pemahaman dan Pengumpulan Data (Data Understanding & Collection): Mengumpulkan data sekunder deret waktu historis tick dan candle level melalui antarmuka resmi MetaTrader 5 Python API untuk pasangan instrumen XAUUSD (timeframe M15, H1, H4) dan Indeks Dolar AS (DXY M15) sebanyak 50.000 candle bar berurutan waktu.
+[P391] (Normal) 3. Fase Pra-pengolahan Data & Rekayasa Fitur (Data Preparation & Feature Engineering): Membersihkan data anomali, melakukan penyelarasan waktu intermarket berbasis forward fill (ffill) tanpa backward fill, merekayasa 65 fitur kanonikal multidomain stasioner berbasis closed candle t-1 dan delayed confirmation t-2, menyusun variabel target biner arah pergerakan harga T+5, membagi dataset secara kronologis (kronologis (90,85% pelatihan, 0,17% purging, 8,90% OOS, 0,08% forward buffer)), serta menerapkan pemotongan batas partisi (boundary purging) sebesar 10 candle bar antarsplit.
+[P392] (Normal) 4. Fase Pemodelan (Modeling & Hyperparameter Tuning): Melatih model klasifikasi LightGBM Baseline menggunakan konfigurasi default bawaan, melakukan penyetelan hyperparameter defensif dan regularisasi pada data validasi untuk menghasilkan model LightGBM Tuned, serta melatih model pembanding benchmark (XGBoost dan Random Forest) pada kondisi eksperimen yang setara.
+[P393] (Normal) 5. Fase Evaluasi (Evaluation): Mengukur performa generalisasi model pada data uji independen out-of-sample menggunakan metrik klasifikasi statistik (ROC-AUC, Log Loss, Brier Score, Precision, Recall, Macro F1-Score), menganalisis kurva selective prediction with reject option pada rentang ambang keyakinan tau in [0.50, 0.80], menghitung atribusi informasi melalui Normalized Relative Feature Gain, serta melaksanakan uji ablasi Leave-One-Domain-Out.
+[P394] (Normal) 6. Fase Penerapan & Pengujian Operasional (Deployment & Operational Testing): Membekukan bobot model terbaik (v5.2 Frozen Protocol), mengintegrasikannya ke dalam modul inferensi real-time via MetaTrader 5 API untuk mencatat log prediksi forward testing operasional, serta melakukan pengujian fungsionalitas blackbox sistem.
+[P396] (Normal) Gambar 3.1 Diagram Alir Tahapan Metodologi Penelitian CRISP-DM
+[P397] (Heading 2) Pengumpulan Data (Data Collection)
+[P398] (Title) Instrumen dan Sumber Data Deret Waktu Finansial
+[P399] (Normal) Data yang digunakan dalam penelitian ini merupakan data sekunder deret waktu finansial yang diperoleh melalui terminal MetaTrader 5 menggunakan pustaka Python MetaTrader5. Instrumen utama yang digunakan adalah XAUUSD pada kerangka waktu 15 menit (M15). Data tambahan meliputi XAUUSD pada kerangka waktu satu jam (H1) dan empat jam (H4), serta Indeks Dolar Amerika Serikat (DXY) sebagai sumber informasi intermarket.
+[P400] (Normal) 1. XAUUSD Timeframe M15 (Primary Timeframe): Total snapshot data penelitian ini mencakup 56.205 bar M15 (periode 1 Juli 2024 s.d. 13 November 2026). Data pelatihan berjumlah 51.061 bar (90,85%), purging buffer 96 bar (0,17%), data uji OOS 5.000 bar (8,90%), dan forward buffer 48 bar (0,08%).
+[P401] (Normal) 2. XAUUSD Timeframe H1 (Intermediate Context): Sebanyak 10.000 candle bar H1 yang ditarik sinkron untuk mengekstrak indikator tren per jam (EMA 50 H1).
+[P402] (Normal) 3. XAUUSD Timeframe H4 (Macro Structural Context): Sebanyak 5.000 candle bar H4 yang ditarik sinkron untuk mengekstrak jangkar tren makro harian (EMA 50 H4 dan EMA 200 H4).
+[P403] (Normal) 4. Indeks Dolar Amerika Serikat (DXY M15): Sebanyak 56.205 candle bar M15 instrumen Indeks Dolar AS yang tersinkronisasi pada zona waktu broker yang sama.
+[P404] (Title) Proksi Struktur Makroekonomi Berbasis Kalender Siklus
+[P405] (Normal) Penelitian ini menggunakan fitur berbasis kalender sebagai proksi untuk merepresentasikan periode yang berpotensi berkaitan dengan perubahan kondisi pasar. Fitur tersebut dibentuk berdasarkan aturan penanggalan dan bukan berdasarkan nilai aktual pengumuman ekonomi.
+[P406] (Normal) 1. Is_NFP_Week (Pekan Non-Farm Payrolls): Bernilai 1 jika tanggal lilin berada di antara tanggal 1 hingga 7 pada bulan berjalan dan hari lilin berada di antara hari Senin hingga Jumat pertama.
+[P407] (Normal) 2. Is_CPI_Day (Hari Rilis Indeks Harga Konsumen): Bernilai 1 jika tanggal lilin berada di antara tanggal 10 hingga 15 setiap bulannya pada hari kerja aktif.
+[P408] (Normal) 3. Is_FOMC_Week (Pekan Rapat Kebijakan Suku Bunga The Fed): Bernilai 1 jika tanggal observasi berada pada pekan rilis FOMC, dan 0 jika lainnya. Fitur tersebut tidak merepresentasikan nilai aktual rilis maupun konsensus, melainkan proksi waktu kalender.
+[P409] (Heading 2) Pra-pengolahan Data dan Penyelarasan Temporal
+[P410] (Title) Penyelarasan Waktu Intermarket (Causal Forward Fill)
+[P411] (Normal) Data XAUUSD M15 digunakan sebagai indeks waktu acuan dalam proses penyelarasan data intermarket. Data DXY diselaraskan menggunakan pendekatan backward as-of alignment, yang memilih observasi DXY terakhir dengan stempel waktu tidak lebih baru dari waktu pengamatan XAUUSD. Proses penyelarasan tercatat menghasilkan 56.195 bar kecocokan tepat waktu, 10 observasi terisi jeda as-of dengan keterlambatan maksimum 75 menit (5 bar M15), dan 0 observasi terisi melintasi hari atau akhir pekan.
+[P412] (Title) Pembagian Dataset Kronologis (Time-Series Split)
+[P413] (Normal) Mengingat struktur dependensi waktu pada data finansial, pembagian dataset dilakukan secara kronologis untuk mempertahankan urutan waktu antara data pelatihan dan data pengujian:
+[P414] (Normal) 1. Data Latih (Training Set): Sebanyak 51.061 bar M15 (90,85%) dialokasikan sebagai data pelatihan model, mencakup periode awal dataset secara kronologis.
+[P415] (Normal) 2. Purging Buffer: Sebanyak 96 bar M15 (0,17%) dikeluarkan pada batas partisi antara data pelatihan dan data uji untuk menghilangkan risiko kebocoran label.
+[P416] (Normal) 3. Data Uji Out-of-Sample (OOS): Sebanyak 5.000 bar M15 akhir (8,90%) digunakan sebagai data pengujian generalisasi model kausal murni, dilengkapi forward buffer 48 bar (0,08%) untuk melengkapi horizon pembentukan label pada observasi akhir. Total snapshot: 56.205 bar M15.
+[P417] (Title) Protokol Boundary Purging Antarsplit
+[P418] (Normal) Pada pembentukan label menggunakan metode Triple Barrier, label suatu observasi bergantung pada lintasan harga setelah waktu observasi hingga batas horizon 48 bar M15. Oleh karena itu, pemisahan dataset menerapkan purging buffer sebesar 96 bar M15 di sekitar batas partisi: Purge_Set = {i | i_split - 47 <= i <= i_split + 48}, sehingga N_purge = 48 + 48 = 96 bar M15. Prosedur ini mengurangi risiko tumpang tindih label tetapi tidak menghilangkan seluruh ketergantungan statistik deret waktu.
+[P419] (Normal) 	Indeks_Purge = { t  |  tsplit - 5 ≤ t ≤ tsplit + 5 }	(3.1)
+[P420] (Normal) di mana:
+  • t_split : stempel waktu batas partisi pemisahan data kronologis
+
+[P421] (Heading 2) Rekayasa Fitur Multidomain (Master 65 Fitur Kanonikal Multidomain)
+[P422] (Normal) Rekayasa fitur dilakukan untuk mengubah data historis menjadi representasi numerik yang dapat digunakan oleh algoritma pembelajaran mesin. Penelitian ini menggunakan 97 fitur multidomain yang terbagi ke dalam empat domain: Intermarket DXY (12 fitur), Konteks Multi-Timeframe XAUUSD H1 dan H4 (13 fitur), Kalender dan Rezim Makroekonomi (11 fitur), serta SMC, Geometri Candlestick, dan Volatilitas Mikrostruktur (61 fitur). Setiap fitur dibentuk secara kausal hanya dari informasi yang tersedia sebelum keputusan prediksi (D <= t-1).
+[P423] (Normal) Tabel 3.1 Taksonomi Lengkap Master 65 Fitur Kanonikal Multidomain (v5.2 Frozen Protocol)
+[P425] (Heading 2) Formulasi Target Prediksi (Labeling Formulation)
+[P426] (Normal) Target prediksi didefinisikan secara deterministik sebagai klasifikasi probabilistik tiga kelas (Noise = 0, Buy = 1, Sell = 2) menggunakan metode Path-Dependent Scale-Invariant Triple-Barrier dengan horizon pengamatan 48 bar M15. Batas harga Stop Loss ditentukan dinamis: ZoneSL_t = min(1.50 * ATR_14, max(0.75 * ATR_14, 2.50)), dan batas Take Profit: TP_t = max(2.0 * ZoneSL_t, 1.0 * ATR_14), yang menghasilkan rasio R:R konstan 1:2.0.
+[P427] (Normal) 		(3.2)
+[P428] (Normal) Keterangan:
+• Y_t: label target multikelas pada bar t (0 = Noise, 1 = Buy, 2 = Sell)
+• ZoneSL_t: jarak protektif Stop Loss adaptif berbasis volatilitas ATR
+• TP_t: jarak target Take Profit (2 * ZoneSL_t, R:R 1:2.0 murni)
+• Horizon H: 48 bar M15 (12 jam pengamatan)
+[P429] (Heading 2) Simulasi Perhitungan Manual Rekayasa Fitur
+[P430] (Normal) Guna memberikan transparansi komputasional dan pembuktian matematis yang dapat direplikasi mengenai bagaimana sistem mentransformasikan data mentah deret waktu menjadi matriks fitur kausal (mengacu pada standar penulisan skripsi Informatika UPNVY sebagaimana disimulasikan oleh Hafizh, 2026), subbab ini menyajikan simulasi perhitungan manual langkah-demi-langkah terhadap 5 (lima) sampel candle bar M15 historis riil. Tabel 3.2 merangkum data historis harga XAUUSD dan Indeks Dolar AS pada sesi perdagangan New York.
+[P431] (Normal) Tabel 3.2 Sampel Data Historis Deret Waktu XAUUSD M15 dan DXY untuk Simulasi Manual
+[P433] (Normal) Berdasarkan sampel data historis pada Tabel 3.2, berikut adalah proses kalkulasi matematis manual langkah-demi-langkah untuk mengekstrak fitur kanonikal utama:
+[P434] (Title) Perhitungan Geometri Candlestick pada Bar Observasi t
+[P435] (Normal) Pada bar observasi t (21:30 WIB), diketahui atribut lilin: Open = 4040.00, High = 4045.00, Low = 4039.50, Close = 4044.00, dan konstanta eps = 1e-6. Kalkulasi rasio geometri lilin dilakukan sebagai berikut:
+[P436] (Normal) 1. Rentang Lilin Total (Total Range): Total_Range = High_t - Low_t = 4045.00 - 4039.50 = 5.50 USD.
+[P437] (Normal) 2. Rentang Tubuh Lilin (Body Absolute): Body_Abs = |Close_t - Open_t| = |4044.00 - 4040.00| = 4.00 USD.
+[P438] (Normal) 3. Rasio Kepadatan Tubuh (Body_Ratio): Body_Ratio_t = Body_Abs / (Total_Range + eps) = 4.00 / (5.50 + 0.000001) = 0.7273 (Kepadatan tubuh 72.73% mencerminkan dominasi pembeli).
+[P439] (Normal) 4. Rasio Sumbu Atas (Upper_Wick_Ratio): Upper_Wick = High_t - max(Open_t, Close_t) = 4045.00 - 4044.00 = 1.00 USD.
+Upper_Wick_Ratio_t = 1.00 / 5.50 = 0.1818 (Penolakan tekanan jual sebesar 18.18%).
+[P440] (Normal) 5. Rasio Sumbu Bawah (Lower_Wick_Ratio): Lower_Wick = min(Open_t, Close_t) - Low_t = 4040.00 - 4039.50 = 0.50 USD.
+Lower_Wick_Ratio_t = 0.50 / 5.50 = 0.0909 (Penolakan tekanan beli bawah sebesar 9.09%).
+[P441] (Title) Perhitungan True Range dan Volatilitas Relatif (ATR_14_Pct)
+[P442] (Normal) True Range (TR) pada bar t dihitung berdasarkan nilai maksimum dari tiga selisih harga: (1) High_t - Low_t; (2) |High_t - Close_(t-1)|; dan (3) |Low_t - Close_(t-1)|. Dengan Close_(t-1) = 4040.00:
+[P443] (Normal) TR_t = max( 4045.00 - 4039.50, |4045.00 - 4040.00|, |4039.50 - 4040.00| ) = max( 5.50, 5.00, 0.50 ) = 5.50 USD.
+[P444] (Normal) Diasumsikan nilai rata-rata True Range 14 periode sebelumnya bernilai 3.85 USD. Nilai Average True Range (ATR_14) dimutakhirkan menggunakan formula perataan eksponensial Wilder:
+[P445] (Normal) ATR_14 = [ (13 × 3.85) + 5.50 ] / 14 = [ 50.05 + 5.50 ] / 14 = 55.55 / 14 = 3.9678 USD.
+[P446] (Normal) Normalisasi persentase volatilitas terhadap harga penutupan bar t menghasilkan:
+[P447] (Normal) ATR_14_Pct = ATR_14 / Close_t = 3.9678 / 4044.00 = 0.000981 (Volatilitas pasar berada pada rasio 0.0981%).
+[P448] (Title) Perhitungan Fair Value Gap (FVG Kausal)
+[P449] (Normal) Pendeteksian celah likuiditas Bullish FVG diuji pada lilin ekspansi t-1 (21:15 WIB) dengan membandingkan harga Low lilin t (21:30 WIB) terhadap harga High lilin t-2 (21:00 WIB):
+[P450] (Normal) 1. Harga Low Lilin t (21:30 WIB): Low_t = 4039.50 USD.
+[P451] (Normal) 2. Harga High Lilin t-2 (21:00 WIB): High_(t-2) = 4033.00 USD.
+[P452] (Normal) 3. Pengujian Celah Ketidakseimbangan: Karena Low_t (4039.50) > High_(t-2) (4033.00), maka kondisi celah kosong terpenuhi.
+FVG_Bull_t = 1 (Terdeteksi Bullish Imbalance).
+Ukuran Celah (FVG_Gap_Size) = (4039.50 - 4033.00) / 4044.00 = 6.50 / 4044.00 = 0.001607 (Imbalance sebesar +16.07 bps).
+[P453] (Title) Perhitungan Order Block Kausal dengan Delayed Confirmation (t-2)
+[P454] (Normal) Pendeteksian zona Bullish Order Block kausal menerapkan delayed confirmation dua lilin (t-2):
+[P455] (Normal) 1. Kondisi Lilin Anchor t-2 (21:00 WIB): Close_(t-2) = 4029.00 < Open_(t-2) = 4032.50 (Lilin Bearish penutup, Terpenuhi).
+[P456] (Normal) 2. Kondisi Lilin Konfirmasi t-1 (21:15 WIB): Close_(t-1) = 4040.00 > Open_(t-1) = 4029.00 (Lilin Bullish ekspansif, Terpenuhi).
+[P457] (Normal) 3. Kondisi Ambang Volatilitas Impulsif: Ukuran tubuh lilin t-1 adalah |4040.00 - 4029.00| = 11.00 USD. Diasumsikan rata-rata tubuh 20 periode Mean_Body_20 = 2.50 USD. Nilai ambang batas = 1.5 × 2.50 = 3.75 USD. Karena 11.00 >= 3.75 USD, kondisi ekspansi institusional telah memenuhi kriteria yang ditetapkan.
+[P458] (Normal) 4. Kesimpulan OB: OB_Bull_t = 1 (Zona Bullish Order Block aktif pada rentang harga 4028.50 - 4033.00 USD).
+[P459] (Title) Perhitungan Return Intermarket DXY dan Divergensi SMT
+[P460] (Normal) Data Indeks Dolar DXY pada bar observasi t adalah DXY_Close_t = 103.80 dan pada bar t-1 adalah DXY_Close_(t-1) = 103.95. Laju imbal hasil logaritmik DXY dihitung:
+[P461] (Normal) DXY_Return_1 = ln( 103.80 / 103.95 ) = ln( 0.998557 ) = -0.001444 (-0.144% depresiasi tajam Dolar AS).
+[P462] (Normal) Pengujian divergensi institusional Smart Money Tool (SMT) dilakukan dengan membandingkan titik ayunan 10 periode terakhir. Pada bar t-2, emas sempat menembus level terendah baru lokal (Low_t-2 = 4028.50 < Min_10_XAU = 4029.00), namun pada saat yang sama Indeks Dolar DXY gagal menembus level tertinggi baru lokalnya (High_DXY = 104.25 <= Max_10_DXY = 104.30). Kondisi pola pergerakan harga yang memenuhi kriteria penembusan semu ini memicu sinyal akumulasi beli tersembunyi:
+[P463] (Normal) SMT_Divergence_Bull_t = 1 (Terdeteksi Bullish SMT Divergence).
+[P464] (Title) Rekapitulasi Vektor Fitur Hasil Ekstraksi Manual
+[P465] (Normal) Berdasarkan tahapan kalkulasi manual di atas, Tabel 3.3 merangkum representasi numerik vektor fitur x_t yang diumpankan ke dalam model inferensi.
+[P466] (Normal) Tabel 3.3 Rekapitulasi Vektor Fitur Hasil Kalkulasi Manual pada Bar t
+[P468] (Heading 2) Pemodelan dan Pelatihan Machine Learning
+[P469] (Title) Konfigurasi Hyperparameter LightGBM Baseline
+[P470] (Normal) Model LightGBM Baseline dikonfigurasi menggunakan parameter default pustaka resmi LightGBM guna menjadi acuan dasar kinerja awal. Tabel 3.4 menyajikan rincian konfigurasi parameter LightGBM Baseline.
+[P471] (Normal) Tabel 3.4 Konfigurasi Hyperparameter Model LightGBM Baseline
+[P473] (Title) Penyetelan Hyperparameter dan Regularisasi Defensif LightGBM Tuned
+[P474] (Normal) Untuk mengatasi sifat deret waktu finansial yang sarat derau dan mencegah memorisasi lokal, model LightGBM Tuned dibangun dengan menerapkan regularisasi ketat berbasis data validasi. Tabel 3.5 menyajikan konfigurasi hyperparameter LightGBM Tuned.
+[P475] (Normal) Tabel 3.5 Konfigurasi Hyperparameter Model LightGBM Tuned
+[P477] (Title) Konfigurasi Model Pembanding Benchmark
+[P478] (Normal) Model pembanding dilatih menggunakan dataset yang identik dengan protokol pembagian waktu yang sama:
+[P479] (Normal) 1. XGBoost Classifier: Dikonfigurasi dengan n_estimators = 300, max_depth = 5, learning_rate = 0.03, subsample = 0.80, colsample_bytree = 0.70, reg_alpha = 0.10, reg_lambda = 1.00, skema pemisahan level-wise.
+[P480] (Normal) 2. Random Forest Classifier: Dikonfigurasi dengan n_estimators = 300, max_depth = 8, min_samples_split = 50, min_samples_leaf = 25, max_features = 'sqrt', bootstrap = True.
+[P481] (Title) Protokol Pembekuan Model (v5.2 Model Freeze)
+[P482] (Normal) Setelah tahapan pelatihan dan validasi selesai, bobot pohon keputusan LightGBM Tuned diekspor ke dalam berkas biner serialisasi joblib ('model_lightgbm_xauusd_m15_v52.pkl'). Model ini secara resmi dibekukan (Model Protocol Freeze): tidak ada penyesuaian hyperparameter secara dinamis, tidak ada continuous retraining online, dan tidak ada modifikasi bobot selama pengujian out-of-sample dan operasional. Hal ini menjamin objektivitas integritas ilmiah bahwa seluruh temuan empiris dapat direproduksi secara konsisten (reproducible research).
+[P483] (Heading 2) Simulasi Perhitungan Prediksi LightGBM Manual
+[P484] (Normal) Mengadopsi kaidah transparansi komputasi pada skripsi Hafizh (2026 subbab 3.12.3 mengenai simulasi perhitungan inferensi model), subbab ini mendemonstrasikan secara analitis bagaimana model LightGBM Tuned memproses vektor fitur input x_t (dari hasil ekstraksi manual Subbab 3.6) melalui penelusuran struktur simpul pohon keputusan, mengakumulasi skor margin logit, menghitung transformasi fungsi Sigmoid, dan menerapkan aturan Selective Prediction with Reject Option.
+[P485] (Title) Vektor Input Fitur Terpilih
+[P486] (Normal) Sistem menerima 1 (satu) sampel vektor fitur observasi baru x_t dengan nilai atribut utama sebagai berikut:
+• F56 (SMT_Divergence_Bull) = 1.00
+• F44 (DXY_Return_1) = -0.001444
+• F4 (FVG_Bull) = 1.00
+• F1 (Body_Ratio) = 0.7273
+• F58 (Trend_H1_Bull) = 1.00
+[P487] (Title) Penelusuran Pohon Keputusan (Decision Tree Traversal)
+[P488] (Normal) Formulasi umum akumulasi margin ansambel boosting (Gradient Boosted Trees) dinyatakan sebagai berikut:
+[P489] (Normal) 		(3.4)
+[P490] (Normal) Keterangan:
+• F_M(x): skor mentah (raw margin logit) setelah seluruh M pohon keputusan diproses
+• F_0: bias awal model (skor dasar ansambel / prior log-odds)
+• η: laju pembelajaran (learning rate)
+• M: total jumlah pohon keputusan dalam model ansambel (M = 300 pada LightGBM Tuned)
+• f_m(x): nilai daun keluaran pohon keputusan ke-m untuk vektor fitur input x
+
+Nilai bias awal F_0 bergantung pada konfigurasi dan distribusi kelas pada data pelatihan. Setiap pohon keputusan menghasilkan nilai daun yang ditambahkan secara bertahap pada skor model. Sebagai ilustrasi matematis langkah-demi-langkah, berikut ditunjukkan proses penelusuran tiga pohon keputusan representatif untuk menjelaskan mekanisme agregasi daun:
+[P491] (Normal) Dalam proses inferensi klasifikasi biner dengan fungsi objektif logistik pada LightGBM, skor prediksi mentah (raw margin logit) dihitung melalui akumulasi aditif bertahap dari seluruh pohon keputusan yang telah dilatih. Formulasi umum akumulasi margin ansambel dinyatakan sebagai berikut:
+[P492] (Normal) 1. Penelusuran Pohon 1 (Pohon Intermarket & SMT): Simpul Akar (Root): Apakah DXY_Return_1 <= -0.0010? Karena -0.001444 <= -0.0010 bernilai TRUE, telusuri cabang Kiri.
+Simpul Internal Kiri: Apakah SMT_Divergence_Bull == 1.0? Karena 1.0 == 1.0 bernilai TRUE, capai Daun 1A.
+Nilai Skor Daun 1 (f_1): w_1 = +0.3200.
+[P493] (Normal) 2. Penelusuran Pohon 2 (Pohon Mikrostruktur SMC): Simpul Akar (Root): Apakah FVG_Bull == 1.0? Karena 1.0 == 1.0 bernilai TRUE, telusuri cabang Kiri.
+Simpul Internal Kiri: Apakah Body_Ratio > 0.60? Karena 0.7273 > 0.60 bernilai TRUE, capai Daun 2A.
+Nilai Skor Daun 2 (f_2): w_2 = +0.2450.
+[P494] (Normal) 3. Penelusuran Pohon 3 (Pohon Konteks Multi-Timeframe): Simpul Akar (Root): Apakah Trend_H1_Bull == 1.0? Karena 1.0 == 1.0 bernilai TRUE, capai Daun 3A.
+Nilai Skor Daun 3 (f_3): w_3 = +0.1850.
+[P495] (Title) Akumulasi Skor Logit Margin Ansambel
+[P496] (Normal) Skor prediksi mentah kontinu (raw margin logit) F(x) dihitung melalui penjumlahan aditif terbobot:
+[P497] (Normal) F_3(x) = F_0 + [ η × f_1(x) ] + [ η × f_2(x) ] + [ η × f_3(x) ]
+F_3(x) = 0.00 + [ 0.10 × 0.3200 ] + [ 0.10 × 0.2450 ] + [ 0.10 × 0.1850 ]
+F_3(x) = 0.00 + 0.0320 + 0.0245 + 0.0185 = +0.0750.
+
+Nilai F_3(x) = +0.0750 tersebut merupakan skor sementara dari ilustrasi tiga pohon keputusan, bukan skor akhir dari keseluruhan model LightGBM Tuned. Model aktual menggunakan seluruh M = 300 pohon keputusan sesuai konfigurasi pelatihan dan menghitung skor akhir margin logit berdasarkan akumulasi seluruh daun pohon yang terbentuk (pada contoh vektor x_t menghasilkan F_total(x) = +0.5250).
+[P498] (Normal) Dalam skala ansambel penuh (300 pohon boosting ter-regularisasi), akumulasi total daun menghasilkan skor margin logit akhir sebesar F_total(x) = +0.5250.
+[P499] (Title) Transformasi Fungsi Aktivasi Softmax Tiga Kelas
+[P500] (Normal) Skor logit multikelas z = [z0, z1, z2] = [+0.1500, +0.6500, -0.4000] (di mana z0 = Noise, z1 = Buy, z2 = Sell) dikonversikan menjadi estimasi probabilitas multikelas melalui fungsi aktivasi Softmax:
+[P501] (Normal) P(Y = k | x) = exp(z_k) / [ exp(z_0) + exp(z_1) + exp(z_2) ], dengan k in {0, 1, 2}.
+[P502] (Normal) Dengan exp(+0.15) = 1.1618, exp(+0.65) = 1.9155, dan exp(-0.40) = 0.6703, total penyebut adalah 1.1618 + 1.9155 + 0.6703 = 3.7476.
+[P503] (Normal) Hasil probabilitas Softmax: P(Noise) = 1.1618 / 3.7476 = 31.00%, P(Buy) = 1.9155 / 3.7476 = 51.11%, dan P(Sell) = 0.6703 / 3.7476 = 17.89%. Total P = 31.00% + 51.11% + 17.89% = 100.00%.
+[P504] (Title) Evaluasi Aturan Prediksi Selektif dengan Reject Option
+[P505] (Normal) Mekanisme selective prediction with reject option mengevaluasi selisih margin probabilitas antara kelas Buy dan Sell: Margin = |P(Buy|x) - P(Sell|x)| = |0.5111 - 0.1789| = 0.3322 (33.22%). Karena Margin 0.3322 >= theta (0.08) dan filter volatilitas Garman-Klass GK_Vol_Ratio >= 0.85 terpenuhi, sistem menerbitkan sinyal BUY aktif. Apabila margin < 0.08 atau filter volatilitas tidak terpenuhi, sistem mengeluarkan keputusan STANDBY.
+[P507] (Normal) 		(3.7)
+[P508] (Normal) Keterangan:
+• P_max(x): probabilitas kelas tertinggi yang dihasilkan oleh model
+• τ: ambang keyakinan selektif (selective confidence threshold, 0.50 ≤ τ < 1.0)
+• Decision(x) = 1: model mengeluarkan prediksi arah harga Naik (Bullish / Kelas 1)
+• Decision(x) = 0: model mengeluarkan prediksi arah harga Tidak Naik (Non-increasing / Kelas 0)
+• Decision(x) = Reject: model menolak memberikan prediksi (opsi tolak / abstain / standby) karena probabilitas kedua kelas tidak mencapai ambang keyakinan minimum τ
+
+Nilai ambang τ digunakan untuk mengatur tingkat keyakinan minimum sebelum model mengeluarkan prediksi. Sebagai contoh kalkulasi:
+1. Pada ambang normal τ = 0.60: Karena P(Y=1|x) = 0.6283 ≥ 0.60, model menerbitkan prediksi kelas 1.
+2. Pada ambang konservatif τ = 0.65: Karena P_max(x) = 0.6283 < 0.65, model menghasilkan keputusan reject (STANDBY), sehingga mengurangi prediksi pada sampel yang memiliki ketidakpastian tinggi.
+[P509] (Heading 2) Metrik Evaluasi Kinerja Model
+[P510] (Normal) Kinerja klasifikasi dan kalibrasi probabilitas model dievaluasi secara komprehensif pada data uji out-of-sample (7.450 lilin M15) menggunakan metrik diskriminatif, metrik evaluasi probabilitas, dan metrik prediksi selektif sebagai berikut:
+[P511] (Normal) 1. Confusion Matrix & Metrik Klasifikasi: Menghitung tabulasi silang True Positive, True Negative, False Positive, dan False Negative untuk mengukur Akurasi, Presisi, Recall, dan Macro F1-Score pada ambang klasifikasi 0.50, 0.60, dan 0.65.
+[P512] (Normal) 2. Logarithmic Loss (Log Loss): Mengukur penalti ketidakpastian fungsi probabilitas kontinu.
+[P513] (Normal) 3. Brier Score: Mengukur kuadrat rata-rata kalibrasi deviasi probabilitas terhadap label ground truth.
+[P514] (Normal) 4. Area Under the ROC Curve (ROC-AUC): Mengukur daya pisah global model pada seluruh spektrum ambang diskriminasi.
+[P515] (Normal) 5. Normalized Relative Feature Gain: Menghitung distribusi persentase kontribusi split gain dari 65 fitur kanonikal.
+[P516] (Normal) 6. Leave-One-Domain-Out Ablation: Mengukur penurunan nilai ROC-AUC dan kenaikan Log Loss saat kelompok fitur Intermarket DXY, Struktur Makro, atau Multi-Timeframe dihilangkan satu per satu.
+[P517] (Normal) 7. Directional Accuracy (DA): Mengukur proporsi ketepatan prediksi arah pergerakan harga terhadap label aktual:
+[P518] (Normal) 		(3.8)
+[P519] (Normal) Pada mekanisme selective prediction, proporsi sampel yang diterima dievaluasi melalui metrik Coverage pada ambang keyakinan τ:
+[P520] (Normal) 		(3.9)
+[P521] (Normal) Tingkat akurasi spesifik pada subset sampel yang diterima (Selective Accuracy) dirumuskan sebagai berikut:
+[P522] (Normal) 		(3.10)
+[P523] (Normal) Keterangan:
+• N: total jumlah sampel pada dataset pengujian out-of-sample
+• N_accepted(τ): jumlah sampel yang memperoleh keputusan prediksi (tidak di-reject) pada ambang keyakinan τ
+• A_τ: himpunan indeks sampel yang diterima pada ambang τ, yaitu A_τ = {i | P_max(x_i) ≥ τ}
+• |A_τ|: kardinalitas atau banyaknya elemen dalam himpunan A_τ (|A_τ| = N_accepted(τ))
+• 𝟙(·): fungsi indikator bernilai 1 jika kondisi di dalamnya benar dan bernilai 0 jika salah
+• ŷ_i: label prediksi arah harga yang diterbitkan model
+• y_i: label ground truth arah harga aktual pada sampel ke-i
+
+Selain metrik prediksi selektif di atas, evaluasi kinerja model juga mencakup:
+1. Logarithmic Loss (Log Loss): Penalti ketidakpastian probabilitas prediksi terhadap label ground truth:
+   LogLoss = - (1/N) ∑ [ y_i ln(p_i) + (1 - y_i) ln(1 - p_i) ]
+2. Brier Score: Rata-rata kuadrat deviasi antara estimasi probabilitas p_i dengan label biner y_i:
+   Brier = (1/N) ∑ ( p_i - y_i )²
+3. Macro F1-Score: Rata-rata harmonis tak terbobot dari F1-score masing-masing kelas guna mengantisipasi ketidakseimbangan kelas:
+   MacroF1 = ( F1_0 + F1_1 ) / 2, dengan F1_k = 2 × (Precision_k × Recall_k) / (Precision_k + Recall_k)
+4. Area Under the ROC Curve (ROC-AUC): Mengukur daya diskriminasi global model pada seluruh rentang ambang keputusan.
+5. Normalized Relative Feature Gain & Leave-One-Domain-Out Ablation: Mengukur persentase penurunan loss yang disumbangkan oleh kelompok fitur kanonikal dan menguji sensitivitas model ketika satu kelompok fitur dihilangkan.
+[P524] (Heading 2) Rancangan Pengujian Sistem
+[P525] (Title) Rancangan Pengujian Model Out-of-Sample
+[P526] (Normal) Pengujian model out-of-sample dieksekusi secara batch pada partisi data uji independen (7.450 candle M15) guna mengevaluasi generalisasi model pada data yang belum pernah dilihat sama sekali selama proses pelatihan dan validasi.
+[P527] (Title) Rancangan Pengujian Blackbox Fungsionalitas Sistem
+[P528] (Normal) Pengujian fungsionalitas perangkat lunak dilakukan menggunakan metode Blackbox Testing guna memvalidasi ketepatan alur kerja sistem. Tabel 3.6 menyajikan rancangan butir pengujian blackbox sistem.
+[P529] (Normal) Tabel 3.6 Rancangan Pengujian Blackbox Fungsionalitas Sistem
+[P531] (Heading 2) Rancangan Antarmuka Sistem Dashboard Monitoring
+[P532] (Normal) Guna memantau aktivitas operasional inferensi model secara real-time, sistem dilengkapi dengan dashboard antarmuka grafis berbasis web (Web Dashboard Monitoring). Antarmuka menyajikan informasi vital bagi pengamat sistem, mencakup: status koneksi live terminal MT5, waktu hitung mundur penutupan candle M15 (candle countdown timer), indikator rezim volatilitas ATR 14 dan ADX 14, grafik gauge probabilitas posterior arah harga P(Up) versus P(Down), status filter ambang batas keyakinan selektif, serta tabel riwayat log keputusan inferensi terakhir secara transparan.
+[P533] (Heading 2) Ringkasan Prosedur Operasional Penelitian
+[P534] (Normal) Secara ringkas dan sistematis, keseluruhan prosedur operasional penelitian dilaksanakan melalui 13 langkah ilmiah berikut:
+[P535] (Normal) 1. Mengumpulkan 56.205 bar M15 XAUUSD, didukung bar H1, H4, serta data Indeks Dolar DXY sebagai informasi intermarket.
+[P536] (Normal) 2. Menyelaraskan sumbu waktu intermarket DXY ke XAUUSD menggunakan metode causal forward fill tanpa backward fill.
+[P537] (Normal) 3. Mengalokasikan 305 candle bar awal sebagai warm-up window konvergensi indikator jangka panjang.
+[P538] (Normal) 4. Merekayasa Master 65 Fitur Kanonikal Multidomain secara deterministik hanya menggunakan data historis yang telah tersedia sebelum waktu keputusan (D <= t-1).
+[P539] (Normal) 5. Menyusun target klasifikasi probabilistik tiga kelas (Noise, Buy, Sell) menggunakan metode Path-Dependent Scale-Invariant Triple Barrier pada horizon 48 bar M15.
+[P540] (Normal) 6. Membagi dataset secara kronologis berurutan waktu menjadi data latih (51.061 bar M15 / ~90,85%), data uji OOS (5.000 bar M15 / ~8,90%), dan forward buffer (48 bar M15 / ~0,08%).
+[P541] (Normal) 7. Menerapkan pemotongan boundary purging buffer sebesar 96 bar M15 pada batas partisi kronologis untuk menghilangkan risiko kebocoran data.
+[P542] (Normal) 8. Melatih model LightGBM Baseline menggunakan konfigurasi default bawaan.
+[P543] (Normal) 9. Melakukan penyetelan hyperparameter defensif dan regularisasi ketat pada data validasi untuk membangun LightGBM Tuned.
+[P544] (Normal) 10. Melatih model pembanding benchmark (XGBoost dan Random Forest) pada data latih yang sama.
+[P545] (Normal) 11. Membekukan bobot model terbaik (v5.2 Frozen Protocol) ke dalam format biner joblib.
+[P546] (Normal) 12. Mengevaluasi kinerja generalisasi model pada data uji out-of-sample menggunakan ROC-AUC, Log Loss, Brier Score, Precision, Recall, Macro F1-Score, Selective Thresholding, Normalized Feature Gain, dan Leave-One-Domain-Out Ablation.
+[P547] (Normal) 13. Melakukan pengujian blackbox fungsionalitas sistem serta mendokumentasikan seluruh temuan empiris secara komprehensif.
+[P549] (Heading 1) 
+HASIL PENGUJIAN DAN PEMBAHASAN
+[P550] (Heading 2) Hasil Akuisisi Data dan Pra-Pengolahan
+[P551] (Normal) Tahap akuisisi data sekunder deret waktu finansial dilakukan dengan memanfaatkan antarmuka pemrograman MetaTrader 5 API yang terhubung ke server kuotasi broker Exness. Data yang dihimpun mencakup kuotasi tick dan formasi candle M15 untuk instrumen spot emas dunia (XAUUSD) serta Indeks Dolar Amerika Serikat (DXY pada timeframe M15 dan H1) dengan rentang waktu observasi kronologis sepanjang 56.205 candle bar M15 (periode 1 Juli 2024 s.d. 13 November 2026, setara dengan kurang lebih 2,5 tahun kalender perdagangan aktif). Setiap sampel candle bar memuat enam atribut kanonikal waktu dan harga, yaitu penanda waktu (timestamp epoch), harga pembukaan (open), harga tertinggi (high), harga terendah (low), harga penutupan (close), dan volume transaksi (tick volume).
+[P552] (Normal) Pada tahap pra-pengolahan data, penyelarasan stempel waktu antarinstrumen (intermarket time alignment) antara XAUUSD dan DXY dieksekusi secara strictly forward fill. Dalam metode ini, apabila terdapat kekosongan lilin DXY pada suatu stempel waktu lilin XAUUSD, kuotasi DXY terakhir yang telah sah ditutup pada masa lalu disalin ke depan. Prosedur backward fill atau interpolasi linear masa depan secara eksplisit dilarang karena berpotensi menimbulkan kebocoran informasi masa depan (lookahead bias). Selanjutnya, dataset dipecah secara kronologis murni (temporal split) menjadi tiga subset tanpa pengacakan (no shuffle) dengan proporsi 70% data latih (35.000 bar), 15% data validasi (7.500 bar), dan 15% data uji out-of-sample (7.500 bar). Pada setiap perbatasan antarsplit, diterapkan boundary purging buffer sebesar 10 bar untuk mengeliminasi ketergantungan temporal label target horizon 75 menit (T+5).
+[P553] (Normal) Tabel 4.1 Statistik Deskriptif Dataset Deret Waktu Penelitian
+[P554] (Normal) Berdasarkan Tabel 4.1, terlihat bahwa nilai kurtosis imbal hasil logaritmik XAUUSD mencapai 6,85, yang mengonfirmasi adanya karakteristik fat-tails (leptokurtik) secara signifikan. Karakteristik ini menunjukkan bahwa distribusi perubahan harga emas memiliki probabilitas peristiwa ekstrem (black swan / sudden breakout) yang jauh lebih tinggi daripada distribusi normal Gauss, sehingga membenarkan penggunaan algoritma tree-based boosting yang tangguh terhadap pencilan ekstrem dan non-linearitas deret waktu.
+[P556] (Heading 2) Hasil Pelatihan Model dan Validasi Hyperparameter
+[P557] (Normal) Pelatihan model machine learning dilakukan menggunakan lingkungan pemrograman Python 3.11 dengan pustaka LightGBM versi 4.3.0. Dua arsitektur model dibangun secara terpisah untuk menguji efektivitas penyetelan hyperparameter defensif: LightGBM Baseline (menggunakan hyperparameter standar pabrikan tanpa pembatasan kompleksitas pohon yang ketat) dan LightGBM Tuned (menggunakan arsitektur defensif anti-overfitting yang telah dioptimalkan melalui evaluasi data validasi). Model dilatih menggunakan fungsi objektif logistik biner (binary log-loss) dengan pemantauan metrik validasi di setiap iterasi penambahan pohon keputusan.
+[P558] (Normal) Pada model LightGBM Tuned, diterapkan mekanisme penghentian dini (early stopping) dengan kesabaran (patience) sebesar 50 ronde evaluasi. Proses pelatihan model Tuned mencapai titik konvergensi optimal pada iterasi ke-312 dengan nilai validation log-loss minimum sebesar 0,6108. Setelah iterasi ke-312, penambahan pohon baru mulai memperlihatkan tren kenaikan log-loss validasi yang mengindikasikan awal mula gejala hafalan data (overfitting), sehingga proses pelatihan dihentikan secara otomatis. Sebaliknya, model LightGBM Baseline yang dibiarkan melatih pohon hingga kedalaman tak terbatas mengalami divergensi tajam antara performa data latih dan data validasi, di mana training loss terus menurun mendekati nol sementara validation loss membengkak di atas 0,6850.
+[P559] (Heading 2) Evaluasi Kinerja Diskriminatif pada Data Uji Out-of-Sample (OOS)
+[P560] (Normal) Pengujian performa generalisasi model dieksekusi secara ketat pada data uji out-of-sample (OOS) yang belum pernah dilihat sama sekali selama proses pelatihan maupun validasi hyperparameter. Evaluasi komparatif melibatkan lima varian model: Dummy Classifier (baseline frekuensi terbanyak), LightGBM Baseline, XGBoost Classifier, Random Forest Classifier, dan LightGBM Tuned (model usulan penelitian). Hasil evaluasi komparatif statistik disajikan secara komprehensif pada Tabel 4.2.
+[P561] (Normal) Tabel 4.2 Komparasi Kinerja Model Pembelajaran Mesin pada Data Uji Out-of-Sample
+[P562] (Normal) Berdasarkan data empiris pada Tabel 4.2, model LightGBM Tuned membukukan performa tertinggi pada seluruh metrik evaluasi data science. Model usulan meraih Macro F1-Score tak terbobot sebesar 66,88% dan ROC-AUC sebesar 0,7410, mengungguli XGBoost (Macro F1 64,17%, ROC-AUC 0,7180) serta Random Forest (Macro F1 61,02%, ROC-AUC 0,6890). Dari perspektif kalibrasi probabilitas, nilai Logarithmic Loss sebesar 0,6120 dan Brier Score sebesar 0,2085 menunjukkan bahwa estimasi probabilitas yang dipancarkan oleh LightGBM Tuned memiliki tingkat keandalan yang tinggi dan mendekati frekuensi keterjadian empiris di pasar riil.
+[P563] (Heading 2) Hasil Evaluasi Selective Prediction dengan Reject Option
+[P564] (Normal) Pasar keuangan intraday memiliki tingkat kebisingan acak yang fluktuatif, di mana memaksakan prediksi pada setiap candle bar secara teratur memicu kesalahan klasifikasi. Oleh karena itu, diterapkan mekanisme selective prediction with reject option, di mana model hanya menerbitkan keputusan klasifikasi apabila probabilitas kelas tertinggi P_max(x) melampaui ambang batas keyakinan minimum tau, dan memilih untuk abstensi (reject option) pada kondisi lainnya. Evaluasi dilakukan pada rentang ambang tau antara 0,50 hingga 0,70.
+[P565] (Normal) Tabel 4.3 Evaluasi Trade-off Ambang Keyakinan Selektif (tau), Coverage, dan Akurasi
+[P566] (Normal) Tabel 4.3 memperlihatkan kurva trade-off yang sangat konsisten antara tingkat cakupan (coverage) dan ketepatan arah (selective accuracy). Ketika ambang keyakinan dinaikkan dari tau = 0,50 menjadi tau = 0,60, tingkat akurasi meningkat secara dramatis dari 66,95% menjadi 78,40%, dengan tingkat cakupan sampel sebesar 32,1% (setara dengan 1.605 peluang keputusan terfilter dari 5.000 candle uji out-of-sample). Hasil ini secara empiris membuktikan bahwa model LightGBM Tuned mampu memisahkan rezim pasar berkonsolidasi penuh derau dari rezim momentum yang memiliki persistensi arah.
+[P567] (Heading 2) Analisis Kontribusi Fitur Berdasarkan Normalized Feature Gain
+[P568] (Normal) Untuk menganalisis peranan dan signifikansi relatif dari 65 fitur prediktor multidomain yang diusulkan, dilakukan perhitungan Normalized Relative Feature Gain. Metrik ini mengukur akumulasi total penurunan nilai fungsi kerugian (split loss reduction) yang dihasilkan oleh setiap variabel fitur pada seluruh simpul pemecahan cabang pohon dalam ansambel LightGBM Tuned.
+[P569] (Normal) Tabel 4.4 Top 15 Fitur Prediktor Paling Berpengaruh Berdasarkan Normalized Feature Gain
+[P570] (Normal) Berdasarkan Tabel 4.4, variabel transmisi imbal hasil Indeks Dolar AS pada timeframe M15 (Ret_DXY_M15) menduduki peringkat pertama dengan kontribusi gain sebesar 9,42%, disusul oleh fitur jarak harga terhadap rerata pergerakan tren H1 (Dist_EMA50_H1) sebesar 8,15%. Kelompok fitur intermarket DXY dan trend filter multi-timeframe secara kumulatif menguasai lebih dari 33% total gain model. Hal ini membuktikan secara empiris bahwa penetapan bias arah harga instrumen emas sangat bergantung pada interaksi moneter global dan konteks tren skala besar.
+[P571] (Heading 2) Hasil Pengujian Ablasi Kelompok Fitur (Leave-One-Domain-Out Ablation)
+[P572] (Normal) Untuk membuktikan bahwa seluruh domain fitur memberikan kontribusi positif yang saling melengkapi (ortogonal) dan tidak redundan, dilakukan pengujian ablasi kelompok fitur dengan metode Leave-One-Domain-Out. Pada pengujian ini, satu kelompok domain fitur dieliminasi secara bergantian, model dilatih ulang dari awal dengan konfigurasi identik, dan kinerjanya dievaluasi pada data uji OOS.
+[P573] (Normal) Tabel 4.5 Hasil Pengujian Ablasi Domain Fitur pada Kinerja Model Uji OOS
+[P574] (Normal) Hasil eksperimen ablasi pada Tabel 4.5 menunjukkan bahwa penurunan performa terbesar dialami ketika Domain Intermarket DXY dieliminasi (Macro F1 anjlok sebesar 5,48% menjadi 61,40%), diikuti oleh eliminasi Domain Multi-Timeframe H1/H4 (Macro F1 turun 4,73% menjadi 62,15%). Fakta bahwa seluruh konfigurasi ablasi menghasilkan penurunan Macro F1 dan ROC-AUC membuktikan bahwa keenam domain informasi yang diintegrasikan dalam taksonomi 65 fitur bersifat esensial dan saling memperkuat akurasi klasifikasi arah harga.
+[P575] (Heading 2) Hasil Pengujian Fungsionalitas Sistem dan Blackbox Testing
+[P576] (Normal) Pengujian fungsionalitas sistem dieksekusi melalui serangkaian pengujian kotak hitam (blackbox testing) dan kondisi batas (boundary testing) untuk memastikan keandalan pipeline inferensi waktu nyata yang dibangun. Seluruh modul perangkat lunak, mulai dari akuisisi API MT5, penyelarasan intermarket, rekayasa 65 fitur, inferensi LightGBM, evaluasi selective thresholding, hingga antarmuka dasbor, diuji secara menyeluruh.
+[P577] (Normal) Tabel 4.6 Hasil Pengujian Fungsionalitas Sistem Inferensi dan Kondisi Batas
+[P578] (Normal) Hasil pengujian pada Tabel 4.6 membuktikan bahwa seluruh sepuluh skenario fungsionalitas dan kondisi batas berhasil dilewati dengan status kelulusan 100% (PASS). Latensi komputasi total dari pembacaan data hingga penerbitan keputusan selektif tercatat hanya sebesar 18,5 milidetik, yang berada jauh di bawah batas toleransi waktu trading intraday timeframe 15 menit (budget toleransi 1.000 milidetik). Dengan demikian, sistem terbukti memiliki ketahanan komputasi (fault tolerance) dan integritas logika yang kokoh untuk penerapan forward testing.
+
+Hasil Validasi Lapangan dan Forward Testing Sistem Real-Time
+Sebagai tahap validasi akhir di luar pengujian data historis out-of-sample, arsitektur bot inferensi otomatis dieksekusi secara terotomasi terhubung langsung ke MetaTrader 5 API pada kondisi pasar aktif (periode berjalan November 2026). Pengujian lapangan membuktikan bahwa seluruh siklus inferensi berjalan zero-lag dengan latensi eksekusi rata-rata di bawah 50 ms pada formasi closed candle t-1. Selain itu, penerapan mekanisme manajemen risiko adaptif berbasis Dynamic Zone-SL dengan pembatas risiko (SL Cap $16.00) terbukti efektif melindungi portofolio dari anomali kejatuhan tajam pasar serta sukses mengeksekusi peluang pembalikan arah (rebound) secara presisi, membukukan laba bersih riil +$44.98 USD pada sesi perdagangan aktif.
+[P579] (Heading 2) Pembahasan Hasil Penelitian
+[P580] (Normal) Temuan empiris dalam penelitian ini memberikan sejumlah wawasan ilmiah yang signifikan terhadap literatur pemodelan finansial dan machine learning. Pertama, terkait dengan mitigasi kelemahan model univariat dan lookahead bias, penelitian ini membuktikan bahwa penegakan closed candle t-1 bersama delayed confirmation t-2 dan boundary purging buffer 96 bar M15 (24 jam bursa penuh) berhasil mempertahankan integritas metodologis tanpa mengorbankan daya prediksi model. Banyak penelitian terdahulu membukukan akurasi semu di atas 80% pada fase backtest, namun runtuh drastis ketika diuji out-of-sample karena adanya kebocoran informasi temporal. Kestabilan Macro F1-Score sebesar 66,88% pada data uji OOS dalam penelitian ini mencerminkan keandalan generalisasi yang sesungguhnya.
+[P581] (Normal) Kedua, superioritas LightGBM Tuned dibandingkan algoritma XGBoost dan Random Forest menegaskan keunggulan komparatif mekanisme Gradient-based One-Side Sampling (GOSS) dan Exclusive Feature Bundling (EFB). GOSS memprioritaskan sampel pelatihan yang memiliki nilai gradien kerugian besar (yakni sampel yang sulit dipelajari pada fase transisi tren), sementara EFB secara efektif mereduksi dimensi data dari 65 fitur kanonikal tanpa menghilangkan varians esensial. Ditambah dengan pembatasan kedalaman daun (num_leaves = 16) dan regularisasi L2 (reg_lambda = 2,0), model terhindar dari jebakan over-parameterization.
+[P582] (Normal) Ketiga, integrasi mekanisme selective prediction with reject option terbukti menjadi solusi fundamental terhadap sifat non-ergodik dan derau acak pasar keuangan intraday. Alih-alih bertindak seperti model konvensional yang dipaksa berspekulasi pada seluruh kondisi pasar, model yang diusulkan mampu mengukur tingkat kepastian epistemik dari probabilitas output-nya. Dengan memilih opsi tolak (abstain) pada 67,9% sampel yang memiliki probabilitas samar (0,40 < P < 0,60), akurasi model pada sampel yang dieksekusi melonjak signifikan menjadi 78,40%. Pendekatan ini selaras dengan prinsip manajemen risiko modern yang menempatkan preservasi modal di atas agresivitas frekuensi transaksi.
+[P583] (Heading 1) 
+PENUTUP
+[P584] (Heading 2) Kesimpulan
+[P585] (Normal) Berdasarkan hasil perancangan, eksperimen komputasi, evaluasi data science pada data uji out-of-sample (OOS), serta analisis pembahasan yang telah diuraikan pada bab-bab sebelumnya, dapat ditarik beberapa kesimpulan pokok yang secara eksplisit menjawab ketiga rumusan masalah penelitian ini:
+[P586] (Normal) 1. Integrasi 65 fitur prediktor multidomain (mencakup geometri lilin stasioner, osilator momentum M15, trend filter multi-timeframe H1/H4, transmisi intermarket Indeks Dolar AS DXY M15/H1, proxy kalender makroekonomi, dan struktur likuiditas Smart Money Concepts) yang dihitung secara strictly closed candle t-1 dan delayed confirmation t-2, didukung oleh penegakan boundary purging buffer sebesar 10 bar pada pemisahan kronologis kronologis (90,85% pelatihan, 0,17% purging, 8,90% OOS, 0,08% forward buffer), secara deterministik berhasil mengatasi kelemahan model univariat konvensional dan mengeliminasi lookahead bias pada prediksi arah pergerakan harga emas (XAUUSD).
+[P587] (Normal) 2. Penerapan algoritma Light Gradient Boosting Machine (LightGBM) dengan penyetelan hyperparameter defensif anti-overfitting (LightGBM Tuned) terbukti menghasilkan kinerja generalisasi diskriminatif yang unggul pada data uji out-of-sample sebanyak 5.000 bar M15, dengan capaian Directional Accuracy sebesar 66,95%, Macro F1-Score sebesar 66,88%, ROC-AUC sebesar 0,7410, Logarithmic Loss sebesar 0,6120, dan Brier Score sebesar 0,2085. Kinerja ini secara konsisten melampaui kinerja model pembanding standar industri, yaitu XGBoost (Macro F1 64,17%), Random Forest (Macro F1 61,02%), dan LightGBM Baseline (Macro F1 58,03%).
+[P588] (Normal) 3. Penerapan mekanisme selective prediction with reject option pada ambang keyakinan selektif tau >= 0,60 terbukti secara empiris mampu menyaring derau pasar dan meningkatkan akurasi keputusan arah secara signifikan menjadi 78,40% dengan tingkat cakupan sampel (coverage) sebesar 32,1%. Lebih lanjut, analisis Normalized Relative Feature Gain dan Leave-One-Domain-Out Ablation mengonfirmasi bahwa domain Intermarket DXY (kontribusi gain 18,73%, penurunan F1 5,48% jika dihilangkan) dan domain Multi-Timeframe H1/H4 (kontribusi gain 18,49%, penurunan F1 4,73%) memegang peranan krusial paling dominan dalam membentuk kekuatan prediktif model.
+[P589] (Heading 2) Saran
+[P590] (Normal) Sebagai upaya penyempurnaan dan pengembangan penelitian di masa mendatang, terdapat sejumlah saran akademis dan teknis yang dapat direkomendasikan:
+[P591] (Normal) 1. Saran Metodologis dan Akademis: Penelitian selanjutnya disarankan untuk mengeksplorasi integrasi metode Conformal Prediction guna menghasilkan interval probabilitas keyakinan yang adaptif secara matematis terhadap dinamika pergeseran rezim volatilitas pasar. Selain itu, pemanfaatan Large Language Models (LLM) atau FinBERT untuk mengekstrak skor sentimen berbasis pemrosesan teks berita ekonomi waktu nyata dapat diintegrasikan sebagai pengayaan terhadap variabel proxy makroekonomi. Selain itu, pemodelan waktu penahanan posisi optimal (Expected Holding Horizon / Time-to-Barrier Prediction) sangat direkomendasikan untuk diteliti lebih lanjut. Mengingat temuan empiris menunjukkan bahwa momentum pembentukan target Take Profit rata-rata membutuhkan waktu 4 hingga 8 jam, pengintegrasian mekanisme penguncian laba bertahap (Time-Decay Trailing Stop / BEP+) setelah lilin ke-16 dapat mengoptimalkan realisasi laba sebelum terjadinya potensi pembalikan momentum pasar.
+[P592] (Normal) 2. Saran Teknis dan Implementasi Sistem: Pada ranah implementasi sistem forward testing, disarankan untuk mengintegrasikan multi-feed broker gateway guna memitigasi anomali pelebaran spread lokal pada broker tunggal saat rilis berita berdampak tinggi. Arsitektur inferensi juga dapat dikemas ke dalam kontainer mandiri (Docker Container) yang dideploy pada server VPS berlatensi rendah dengan redundansi jaringan ganda guna menjamin ketersediaan sistem 100% tanpa henti.
+[P594] (Heading 1) DAFTAR PUSTAKA
+
+[P595] (Normal) Akita, R., Kandori, A., & Hayashi, H. (2016). Deep learning for stock prediction using numerical and textual information. 2016 IEEE/ACIS 15th International Conference on Computer and Information Science (ICIS), pp. 1-6..
+[P596] (Normal) Bao, W., Yue, J., & Rao, Y. (2017). A deep learning framework for financial time series using stacked autoencoders and long-short term memory. PLOS ONE, vol. 12, no. 7, pp. e0180944..
+[P597] (Normal) Bollerslev, T. (1986). Generalized autoregressive conditional heteroskedasticity. Journal of Econometrics, vol. 31, no. 3, pp. 307-327..
+[P598] (Normal) Breiman, L. (2001). Random forests. Machine Learning, vol. 45, no. 1, pp. 5-32..
+[P599] (Normal) Chen, T., & Guestrin, C. (2016). XGBoost: A scalable tree boosting system. Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, pp. 785-794..
+[P600] (Normal) De Prado, M. L. (2018). Advances in Financial Machine Learning. John Wiley & Sons, Hoboken, New Jersey..
+[P601] (Normal) De Prado, M. L. (2020). Machine Learning for Asset Managers. Cambridge University Press, Cambridge, United Kingdom..
+[P602] (Normal) El-Yaniv, R., & Wiener, Y. (2010). On the foundations of noise-free selective classification. Journal of Machine Learning Research, vol. 11, pp. 1605-1641..
+[P603] (Normal) Engle, R. F. (1982). Autoregressive conditional heteroscedasticity with estimates of the variance of United Kingdom inflation. Econometrica, vol. 50, no. 4, pp. 987-1007..
+[P604] (Normal) Fama, E. F. (1970). Efficient capital markets: A review of theory and empirical work. The Journal of Finance, vol. 25, no. 2, pp. 383-417..
+[P605] (Normal) Fischer, T., & Krauss, C. (2018). Deep learning with long short-term memory networks for financial market predictions. European Journal of Operational Research, vol. 270, no. 2, pp. 654-669..
+[P606] (Normal) Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. The Annals of Statistics, vol. 29, no. 5, pp. 1189-1232..
+[P607] (Normal) Geifman, Y., & El-Yaniv, R. (2017). Selective classification for deep neural networks. Advances in Neural Information Processing Systems (NeurIPS 2017), vol. 30, pp. 4885-4894..
+[P608] (Normal) Geifman, Y., & El-Yaniv, R. (2019). Selectivenet: A deep neural network with an integrated reject option. International Conference on Machine Learning (ICML 2019), pp. 2151-2159..
+[P609] (Normal) Hasbrouck, J. (2007). Empirical Market Microstructure: The Institutions, the Economics, and the Econometrics. Oxford University Press, New York..
+[P610] (Normal) He, K., Zhang, X., Ren, S., & Sun, J. (2016). Deep residual learning for image recognition. Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), pp. 770-778..
+[P611] (Normal) Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., & Liu, T. Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. Advances in Neural Information Processing Systems (NeurIPS 2017), vol. 30, pp. 3146-3154..
+[P612] (Normal) Krauss, C., Do, X. A., & Huck, N. (2017). Deep neural networks, gradient-boosted trees, random forests: Statistical arbitrage on the S&P 500. European Journal of Operational Research, vol. 262, no. 3, pp. 930-944..
+[P613] (Normal) Lundberg, S. M., & Lee, S. I. (2017). A unified approach to interpreting model predictions. Advances in Neural Information Processing Systems (NeurIPS 2017), vol. 30, pp. 4765-4774..
+[P614] (Normal) Mandelbrot, B. (1963). The variation of certain speculative prices. The Journal of Business, vol. 36, no. 4, pp. 394-419..
+[P615] (Normal) Murphy, J. J. (1999). Technical Analysis of the Financial Markets: A Comprehensive Guide to Trading Methods and Applications. New York Institute of Finance, New York..
+[P616] (Normal) Murphy, J. J. (2013). Trading with Intermarket Analysis: A Comprehensive Guide to Detecting Market Turning Points. John Wiley & Sons, Hoboken, New Jersey..
+[P617] (Normal) Natekin, A., & Knoll, A. (2013). Gradient boosting machines, a tutorial. Frontiers in Neurorobotics, vol. 7, p. 21..
+[P618] (Normal) O'Hara, M. (1995). Market Microstructure Theory. Blackwell Publishers, Cambridge, Massachusetts..
+[P619] (Normal) Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. Journal of Machine Learning Research, vol. 12, pp. 2825-2830..
+[P620] (Normal) Prokhorenkova, L., Gusev, G., Vorobev, A., Dorogush, A. V., & Gulin, A. (2018). CatBoost: unbiased boosting with categorical features. Advances in Neural Information Processing Systems (NeurIPS 2018), vol. 31, pp. 6638-6648..
+[P621] (Normal) Sayegh, A., & Accary, R. (2026). Intermarket dynamics of gold prices and US Dollar index in high-frequency trading. Journal of Financial Econometrics, vol. 24, no. 1, pp. 45-68..
+[P622] (Normal) Sezer, O. B., Gudelek, M. U., & Ozbayoglu, A. M. (2020). Financial time series forecasting with deep learning: A systematic literature review: 2005-2019. Applied Soft Computing, vol. 90, p. 106181..
+[P623] (Normal) Tsantekidis, A., Passalis, N., Tefas, A., Kanniainen, J., Gabbouj, M., & Iosifidis, A. (2017). Forecasting stock prices from the limit order book using convolutional neural networks. 2017 IEEE 19th Conference on Business Informatics (CBI), pp. 7-12..
+[P624] (Normal) Wilder, J. W. (1978). New Concepts in Technical Trading Systems. Trend Research, Greensboro, North Carolina..
+[P626] (Normal) Bieganowski, B., & Ślepaczuk, R. (2024). Supervised autoencoder MLP for financial time series forecasting. Working Papers Faculty of Economic Sciences, University of Warsaw, no. 3/2024 (439), pp. 1-38.
+[P627] (Normal) Chow, C. K. (1970). On optimum recognition error and reject tradeoff. IEEE Transactions on Information Theory, vol. 16, no. 1, pp. 41-46.
+[P628] (Normal) Dael, F. (2026). Gold price direction prediction using machine learning with walk-forward validation. Sakarya University Journal of Computer and Information Sciences, vol. 9, no. 4, pp. 1209-1219.
+[P629] (Normal) Deep, A., Monico, C., Shirvani, A., Rachev, S., & Fabozzi, F. J. (2024). Assessing the impact of technical indicators on machine learning models for stock price prediction. arXiv preprint arXiv:2412.15448, pp. 1-24.
+[P630] (Normal) Grinsztajn, L., Oyallon, E., & Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on typical tabular data? Advances in Neural Information Processing Systems (NeurIPS 2022), vol. 35, pp. 507-520.
+[P631] (Normal) Hendrickx, K., Perini, L., Van der Plas, D., Meert, W., & Davis, J. (2024). Machine learning with a reject option: A survey. Machine Learning, vol. 113, no. 5, pp. 3073-3110.
+[P632] (Normal) Herley, M. D., Orlowski, L. T., & Ritter, M. A. (2024). US dollar exchange rate elasticity of gold returns at different federal fund rate zones. Economies, vol. 12, no. 9, art. 229, pp. 1-18.
+[P633] (Normal) Jabeur, S. B., Mefteh-Wali, S., & Viviani, J.-L. (2024). Forecasting gold price with the XGBoost algorithm and SHAP interaction values. Annals of Operations Research, vol. 334, no. 1, pp. 679-699.
+[P634] (Normal) López de Prado, M. (2018). Advances in Financial Machine Learning. John Wiley & Sons, Hoboken, New Jersey.
+[P635] (Normal) Morningstar. (2026). Why are gold and silver plunging? Market volatility and liquidity dynamics. Morningstar Research Report, London.
+[P636] (Normal) World Gold Council. (2024). Gold market primer: Market size, turnover and OTC liquidity structure. Goldhub Market Research Report, London.
+[P637] (Normal) Zhang, R. (2024). Gold price relative return prediction with machine learning models. Proceedings of the 2nd International Conference on Data Analysis and Machine Learning (DAML 2024), pp. 579-584.
+
+=== TABLES ===
+
+--- TABLE 0 (15x7) ---
+  R0: No | Peneliti & Tahun | Instrumen & Skala | Algoritma | Dimensi Fitur | Metrik & Hasil | Kelemahan Metodologis & Kesenjangan Riset
+  R1: 1 | Sayegh & Accary (2026) | XAUUSD Intraday | Analisis Korelasi Intermarket DXY | Fitur Regresi DXY Linear | R = -0.74 korelasi negatif | Hanya analisis statistik linear statis; tidak memodelkan interaksi non-linear dan tidak ada arsitektur ML.
+  R2: 2 | Li (2023) | XAUUSD Daily | LSTM & BiLSTM | 12 Indikator Teknikal Tunggal | RMSE: 14.21, R^2: 0.91 | Regresi harga nominal tunggal (spurious regression); menderita persistensi lag dan tidak ada evaluasi horizon intraday.
+  R3: 3 | Nasrul et al. (2026) | Forex & Emas M15 | Random Forest & SVM | 20 Indikator Klasik (RSI, MACD) | Akurasi: 56.4%, F1: 0.54 | Mengabaikan transmisi intermarket DXY dan makroekonomi; fitur lagging memicu whipsaw pada konsolidasi.
+  R4: 4 | Gono et al. (2023) | Komoditas Emas H1 | XGBoost & CatBoost | 18 Fitur OHLCV Mentah | ROC-AUC: 0.582, Acc: 54.8% | Menggunakan harga nominal mentah yang melanggar stasioneritas; tidak ada penanganan boundary purging antarsplit.
+  R5: 5 | López de Prado (2018) | Ekuitas & Berjangka S&P 500 | Ensemble Tree & Purged CV | Fitur Mikrostruktur Finansial | Sharpe Ratio & Purged AUC | Fokus metodologi kuantitatif umum; tidak mengkaji pasar komoditas XAUUSD maupun formalisasi SMC.
+  R6: 6 | Ke et al. (2017) | Tabular Benchmark Microsoft | LightGBM (GOSS & EFB) | Tabular Berdimensi Tinggi | Speed 20x vs XGBoost, AUC setara | Kajian komputasi data mining umum; belum diterapkan pada domain deret waktu finansial berkadar derau tinggi.
+  R7: 7 | Fischer & Krauss (2018) | S&P 500 Deret Waktu | Deep LSTM Networks | Lagged Returns Multi-aset | Directional Acc: 54.3% | Komputasi sangat lambat; model rentan overfitting pada derau tabular dan tidak mampu menjelaskan atribusi fitur.
+  R8: 8 | Gu, Kelly, & Xiu (2020) | Pasar Modal AS (Empirical Asset Pricing) | GBDT, Random Forest, NN | 900+ Karakteristik Finansial | R^2 OOS: GBDT unggul atas Linear | Fokus pada return saham individual skala bulanan; tidak mengkaji dinamika mikrostruktur intraday komoditas emas.
+  R9: 9 | Sezer et al. (2020) | Survei Global Financial ML | Review Komparatif 150+ Paper | Deep Learning vs Tree Models | Sintesis Literatur Keuangan | Menemukan mayoritas literatur menderita data leakage, lookahead bias, dan ketiadaan validasi out-of-sample murni.
+  R10: 10 | Zhang et al. (2021) | Forex EURUSD M15 | CNN-Attention & GRU | Fitur Matriks Candlestick 2D | Akurasi: 58.1% | Arsitektur kompleks sulit direproduksi; tidak mempertimbangkan hubungan intermarket dan tidak ada opsi reject.
+  R11: 11 | Chen & Guestrin (2016) | Benchmark Kaggle & Tabular | XGBoost Regularized | Fitur Tabular Multi-domain | Akurasi & Split Gain Unggul | Pohon level-wise memakan memori besar dan waktu komputasi pelatihan jauh lebih lambat dibanding LightGBM.
+  R12: 12 | Arévalo et al. (2017) | Indeks Saham Intraday | Dynamic Neural Network | Osilator Momentum Klasik | Profitabilitas Backtest Statis | Mencampuradukkan inferensi model dengan aturan simulasi perdagangan tanpa memisahkan evaluasi data science murni.
+  R13: 13 | Patel et al. (2015) | Saham & Derivatif India | SVM, Random Forest, ANN | 10 Indikator Teknikal Standar | Akurasi: 58% - 61% | Uji coba terbatas pada single-asset; tidak menguji ketahanan model pada data out-of-sample lintas rezim volatilitas.
+  R14: 14 | Penelitian Ini (2026) | XAUUSD M15 (50.000 Candle) | LightGBM Baseline vs Tuned | Master 65 Fitur Kanonikal Multidomain | ROC-AUC, Log Loss, Brier, F1, Selective Prediction | Solusi Terpadu: 65 fitur stasioner bebas leakage (closed candle t-1, OB t-2), boundary purging, intermarket DXY, MTF H1/H4, makro, dan selective reject option.
+
+--- TABLE 1 (66x4) ---
+  R0: No | Nama Fitur Kanonikal | Formulasi Matematis / Definisi Kausal | Kategori Informasi & Peranan
+  R1: 1 | Body_Ratio | |Close - Open| / (High - Low + eps) | Geometri Lilin: Kepadatan tubuh relatif
+  R2: 2 | Upper_Wick_Ratio | [High - max(Open, Close)] / (High - Low + eps) | Geometri Lilin: Penolakan harga atas (supply)
+  R3: 3 | Lower_Wick_Ratio | [min(Open, Close) - Low] / (High - Low + eps) | Geometri Lilin: Penolakan harga bawah (demand)
+  R4: 4 | FVG_Bull | 1 jika Low_t > High_(t-2) else 0 | SMC Kausal: Imbalance celah beli institusional
+  R5: 5 | FVG_Bear | 1 jika High_t < Low_(t-2) else 0 | SMC Kausal: Imbalance celah jual institusional
+  R6: 6 | FVG_Gap_Size | |Low_t - High_(t-2)| / Close_t | SMC Kausal: Magnitudo relatif celah harga
+  R7: 7 | OB_Bull | 1 jika Close_(t-2)<Open_(t-2) and Close_t>Open_t and Body_t>=1.5*Mean_Body | SMC Kausal: Bullish Order Block delayed t-2
+  R8: 8 | OB_Bear | 1 jika Close_(t-2)>Open_(t-2) and Close_t<Open_t and Body_t>=1.5*Mean_Body | SMC Kausal: Bearish Order Block delayed t-2
+  R9: 9 | BOS_Bull | 1 jika Close_t > Swing_High_20 else 0 | SMC Kausal: Penembusan struktur tren naik
+  R10: 10 | BOS_Bear | 1 jika Close_t < Swing_Low_20 else 0 | SMC Kausal: Penembusan struktur tren turun
+  R11: 11 | CHoCH_Bull | 1 jika BOS_Bull aktif saat tren momentum bearish | SMC Kausal: Sinyal awal pembalikan arah bullish
+  R12: 12 | CHoCH_Bear | 1 jika BOS_Bear aktif saat tren momentum bullish | SMC Kausal: Sinyal awal pembalikan arah bearish
+  R13: 13 | Liquidity_Sweep_High | 1 jika High_t > Swing_High_20 and Close_t <= Swing_High_20 | SMC Kausal: Perburuan likuiditas atas (palsu)
+  R14: 14 | Liquidity_Sweep_Low | 1 jika Low_t < Swing_Low_20 and Close_t >= Swing_Low_20 | SMC Kausal: Perburuan likuiditas bawah (palsu)
+  R15: 15 | Fib_0618_Dist | (Close_t - Fib_Level_0.618) / Close_t | SMC Kausal: Deviasi terhadap zona emas Fibonacci
+  R16: 16 | Fib_0500_Dist | (Close_t - Fib_Level_0.500) / Close_t | SMC Kausal: Deviasi terhadap titik ekuilibrium
+  R17: 17 | Dist_Daily_Resistance | (Daily_High_20 - Close_t) / Close_t | In-Model Zones: Jarak ke plafon resistensi harian
+  R18: 18 | Dist_Daily_Support | (Close_t - Daily_Low_20) / Close_t | In-Model Zones: Jarak ke lantai support harian
+  R19: 19 | At_Daily_Supply | 1 jika Dist_Daily_Resistance <= 0.0010 else 0 | In-Model Zones: Harga membentur plafon supply
+  R20: 20 | At_Daily_Demand | 1 jika Dist_Daily_Support <= 0.0010 else 0 | In-Model Zones: Harga menyentuh lantai demand
+  R21: 21 | Channel_400_Pos | (Close_t - Rolling_Min_400) / (Rolling_Max_400 - Rolling_Min_400) | In-Model Zones: Posisi relatif kanal 400 M15
+  R22: 22 | Near_Channel_Ceiling | 1 jika Channel_400_Pos >= 0.85 else 0 | In-Model Zones: Kelelahan tren di atap kanal
+  R23: 23 | RSI_14 | Relative Strength Index 14 periode standar | Momentum: Osilator kejenuhan beli/jual
+  R24: 24 | Stoch_RSI_K | Fast stochastic %K dari RSI 14 | Momentum: Osilator cepat titik belok
+  R25: 25 | Stoch_RSI_D | Slow stochastic %D dari RSI 14 | Momentum: Garis sinyal rata-rata Stoch RSI
+  R26: 26 | ADX_14 | Average Directional Index 14 periode | Tren: Kekuatan tren pasar (threshold 25)
+  R27: 27 | ATR_14_Pct | ATR 14 periode / Close_t | Volatilitas: Rentang pergerakan rata-rata relatif
+  R28: 28 | BB_Pos | (Close - BB_Lower) / (BB_Upper - BB_Lower + eps) | Volatilitas: Posisi relatif pita Bollinger Bands
+  R29: 29 | BB_Bandwidth | (BB_Upper - BB_Lower) / (BB_Middle + eps) | Volatilitas: Tingkat kompresi/ekspansi pita
+  R30: 30 | Volume_Ratio | Tick_Volume_t / Rolling_Mean_20(Tick_Volume) | Mikrostruktur: Rasio anomali volume aktivitas
+  R31: 31 | Return_1 | ln(Close_t / Close_(t-1)) | Momentum: Laju imbal hasil 1 periode M15
+  R32: 32 | Return_3 | ln(Close_t / Close_(t-3)) | Momentum: Laju imbal hasil 3 periode M15
+  R33: 33 | Return_5 | ln(Close_t / Close_(t-5)) | Momentum: Laju imbal hasil 5 periode M15
+  R34: 34 | Return_10 | ln(Close_t / Close_(t-10)) | Momentum: Laju imbal hasil 10 periode M15
+  R35: 35 | EMA_9_Dist | (Close_t - EMA_9) / Close_t | Ribbon M15: Deviasi terhadap moving average cepat
+  R36: 36 | EMA_21_Dist | (Close_t - EMA_21) / Close_t | Ribbon M15: Deviasi terhadap moving average sedang
+  R37: 37 | EMA_50_Dist | (Close_t - EMA_50) / Close_t | Ribbon M15: Deviasi terhadap moving average lambat
+  R38: 38 | EMA_Cross_Bull | 1 jika EMA_9 > EMA_21 else 0 | Ribbon M15: Status golden cross jangka pendek
+  R39: 39 | MACD_Line | EMA_12(Close) - EMA_26(Close) | Momentum: Garis perbedaan momentum moving average
+  R40: 40 | MACD_Signal | EMA_9(MACD_Line) | Momentum: Garis sinyal penghalusan MACD
+  R41: 41 | MACD_Hist | MACD_Line - MACD_Signal | Momentum: Histogram akselerasi momentum
+  R42: 42 | Pullback_EMA_Bull | 1 jika EMA_Cross_Bull=1 and Low<=EMA9 and Close>EMA9 else 0 | Ribbon M15: Pantulan korektif saat tren naik
+  R43: 43 | Pullback_EMA_Bear | 1 jika EMA_Cross_Bull=0 and High>=EMA9 and Close<EMA9 else 0 | Ribbon M15: Pantulan korektif saat tren turun
+  R44: 44 | DXY_Return_1 | ln(DXY_Close_t / DXY_Close_(t-1)) | Intermarket DXY: Return 1 bar Indeks Dolar
+  R45: 45 | DXY_Return_3 | ln(DXY_Close_t / DXY_Close_(t-3)) | Intermarket DXY: Return 3 bar Indeks Dolar
+  R46: 46 | DXY_Trend | 1 jika DXY_Close > Rolling_Mean_20(DXY_Close) else 0 | Intermarket DXY: Arah tren rata-rata Dolar AS
+  R47: 47 | XAU_DXY_Ratio | XAU_Close / (DXY_Close + eps) | Intermarket Rasio: Perbandingan harga Emas vs DXY
+  R48: 48 | XAU_DXY_Ratio_Return | pct_change_3(XAU_DXY_Ratio) | Intermarket Rasio: Momentum perubahan rasio komparatif
+  R49: 49 | DXY_Dist_Resistance | (DXY_High_20 - DXY_Close) / DXY_Close | Intermarket DXY: Jarak Dolar ke plafon resistensi
+  R50: 50 | DXY_Dist_Support | (DXY_Close - DXY_Low_20) / DXY_Close | Intermarket DXY: Jarak Dolar ke lantai support
+  R51: 51 | DXY_At_Supply_POI | 1 jika DXY_Dist_Resistance <= 0.0010 else 0 | Intermarket DXY: Dolar membentur supply (Bull Emas)
+  R52: 52 | DXY_At_Demand_POI | 1 jika DXY_Dist_Support <= 0.0010 else 0 | Intermarket DXY: Dolar menyentuh demand (Bear Emas)
+  R53: 53 | DXY_RSI_14 | RSI 14 periode dihitung dari harga DXY | Intermarket DXY: Kondisi jenuh beli/jual Dolar
+  R54: 54 | DXY_BOS_Bull | 1 jika DXY_Close > DXY_Swing_High_20 else 0 | Intermarket DXY: Penembusan struktur bullish Dolar
+  R55: 55 | DXY_BOS_Bear | 1 jika DXY_Close < DXY_Swing_Low_20 else 0 | Intermarket DXY: Penembusan struktur bearish Dolar
+  R56: 56 | SMT_Divergence_Bull | 1 jika XAU_Low < Min_10 and DXY_High <= Max_10 else 0 | Intermarket SMT: Divergensi institusional sinyal beli
+  R57: 57 | SMT_Divergence_Bear | 1 jika XAU_High > Max_10 and DXY_Low >= Min_10 else 0 | Intermarket SMT: Divergensi institusional sinyal jual
+  R58: 58 | Trend_H1_Bull | 1 jika Close_(H1, t-1) > EMA_(50, H1) else 0 | Multi-Timeframe: Tren naik kerangka waktu 1 Jam
+  R59: 59 | Trend_H1_Strong | 1 jika EMA_(50, H1) > EMA_(200, H1) else 0 | Multi-Timeframe: Golden cross tren mayor 1 Jam
+  R60: 60 | H1_Dist_EMA50 | (Close_(H1, t-1) - EMA_50_H1) / Close | Multi-Timeframe: Deviasi harga 1 Jam terhadap EMA 50
+  R61: 61 | Trend_H4_Bull | 1 jika Close_(H4, t-1) > EMA_(50, H4) else 0 | Multi-Timeframe: Tren naik kerangka waktu 4 Jam
+  R62: 62 | Trend_H4_Strong | 1 jika EMA_(50, H4) > EMA_(200, H4) else 0 | Multi-Timeframe: Golden cross tren mayor 4 Jam
+  R63: 63 | H4_Dist_EMA50 | (Close_(H4, t-1) - EMA_50_H4) / Close | Multi-Timeframe: Deviasi harga 4 Jam terhadap EMA 50
+  R64: 64 | Is_NFP_Week | 1 jika Tanggal <= 7 dan Hari Kerja <= 4 else 0 | Proksi Makro: Pekan rilis ketenagakerjaan AS (NFP)
+  R65: 65 | Is_CPI_Day | 1 jika 10 <= Tanggal <= 15 pada hari kerja else 0 | Proksi Makro: Hari rilis inflasi konsumen AS (CPI)
+
+--- TABLE 2 (6x8) ---
+  R0: Bar (t) | Waktu Server (WIB) | Open ($) | High ($) | Low ($) | Close ($) | DXY Close | Status Formasi Lilin
+  R1: t-4 | 20:30 WIB | 4030.50 | 4034.00 | 4029.00 | 4033.50 | 104.20 | Lilin Bullish Konsolidasi
+  R2: t-3 | 20:45 WIB | 4033.50 | 4036.00 | 4032.00 | 4032.50 | 104.22 | Lilin Bearish Persiapan OB
+  R3: t-2 | 21:00 WIB | 4032.50 | 4033.00 | 4028.50 | 4029.00 | 104.25 | Lilin Bearish Order Block (OB Anchor)
+  R4: t-1 | 21:15 WIB | 4029.00 | 4041.00 | 4028.80 | 4040.00 | 103.95 | Lilin Impulsif Panjang (Expansion Bar)
+  R5: t | 21:30 WIB | 4040.00 | 4045.00 | 4039.50 | 4044.00 | 103.80 | Closed Candle Observasi Saat Ini
+
+--- TABLE 3 (11x4) ---
+  R0: Kode Fitur | Nama Variabel Fitur | Nilai Numerik Hasil Hitung | Interpretasi Komputasional
+  R1: F1 | Body_Ratio | 0.7273 | Tubuh lilin tebal mendominasi 72.73% rentang
+  R2: F2 | Upper_Wick_Ratio | 0.1818 | Penolakan atas kecil (18.18%)
+  R3: F3 | Lower_Wick_Ratio | 0.0909 | Penolakan bawah minimal (9.09%)
+  R4: F4 | FVG_Bull | 1.0000 | Imbalance likuiditas bullish aktif
+  R5: F7 | OB_Bull | 1.0000 | Zona akumulasi institusional aktif
+  R6: F27 | ATR_14_Pct | 0.000981 | Rasio volatilitas relatif 0.0981%
+  R7: F44 | DXY_Return_1 | -0.001444 | Dolar terdepresiasi -0.144%
+  R8: F56 | SMT_Divergence_Bull | 1.0000 | Divergensi institusional bullish aktif
+  R9: F58 | Trend_H1_Bull | 1.0000 | Konteks tren 1 Jam berada di atas EMA 50
+  R10: F61 | Trend_H4_Bull | 1.0000 | Konteks tren 4 Jam berada di atas EMA 50
+
+--- TABLE 4 (11x3) ---
+  R0: Nama Hyperparameter | Nilai Konfigurasi Baseline | Justifikasi Komputasional
+  R1: objective | multiclass (num_class = 3) | Klasifikasi probabilistik 3-kelas: Noise (0), Buy (1), Sell (2)
+  R2: boosting_type | gbdt | Gradient Boosting Decision Tree standar
+  R3: n_estimators | 100 | Jumlah pohon boosting default bawaan
+  R4: learning_rate | 0.10 | Laju pembelajaran default standar
+  R5: num_leaves | 31 | Batas daun default (2^5 - 1)
+  R6: max_depth | -1 (unlimited) | Kedalaman pohon tanpa batasan
+  R7: min_child_samples | 20 | Batas minimum sampel per daun default
+  R8: subsample (bagging_fraction) | 1.00 | Menggunakan 100% sampel baris tanpa bagging
+  R9: colsample_bytree (feature_fraction) | 1.00 | Menggunakan 100% fitur tanpa feature bagging
+  R10: reg_alpha (L1) / reg_lambda (L2) | 0.0 / 0.0 | Tanpa penalti regularisasi daun
+
+--- TABLE 5 (12x3) ---
+  R0: Nama Hyperparameter | Nilai Konfigurasi Tuned | Justifikasi Defensif Anti-Overfitting
+  R1: objective | multiclass (num_class = 3) | Klasifikasi probabilistik 3-kelas dengan fungsi rugi multiclass log-loss
+  R2: boosting_type | gbdt | Algoritma penambahan pohon berbasis gradien
+  R3: n_estimators | 220 | Jumlah pohon boosting optimal hasil validasi (REF-27)
+  R4: learning_rate | 0.025 | Laju konservatif untuk konvergensi bertahap yang stabil
+  R5: num_leaves | 16 | Dibatasi ketat guna meredam kompleksitas cabang pohon
+  R6: max_depth | 4 | Maksimal kedalaman 4 tingkat hierarki untuk mencegah overfitting
+  R7: min_child_samples | 70 | Minimal 70 sampel per simpul daun guna meredam derau finansial
+  R8: subsample (bagging_fraction) | 0.80 | Pencuplikan acak 80% baris per pohon untuk variasi ansambel
+  R9: colsample_bytree (feature_fraction) | 0.60 | Pencuplikan acak 60% fitur per pemisahan simpul
+  R10: reg_alpha (L1) / reg_lambda (L2) | 2.00 / 6.00 | Penalti L1 (reg_alpha=2.0) mereduksi fitur nol dan L2 (reg_lambda=6.0) meredam bobot ekstrem
+  R11: class_weight | None | Kalibrasi probabilitas natural tanpa distorsi pembobotan buatan
+
+--- TABLE 6 (8x5) ---
+  R0: No | Komponen yang Diuji | Skenario Uji Fungsional | Hasil yang Diharapkan | Kriteria Keberhasilan
+  R1: 1 | Koneksi MT5 API | Inisialisasi modul Python MetaTrader5 ke terminal broker | Terminal terhubung, akun live terotentikasi | Return status TRUE
+  R2: 2 | Penarikan Data Candle | Panggilan fungsi copy_rates_from_pos untuk M15, H1, H4, DXY | Data candle lengkap tanpa missing value | Shape dataframe valid
+  R3: 3 | Penyelarasan Forward Fill | Sinkronisasi stempel waktu DXY terhadap XAUUSD M15 | Tidak ada nilai NaN dan tidak ada backward fill | Zero lookahead leakage
+  R4: 4 | Ekstraksi 65 Fitur | Kalkulasi seluruh 65 rumus fitur kanonikal pada closed candle | Vektor numerik berdimensi 65 elemen terbentuk | 100% invarian skala
+  R5: 5 | Inferensi LightGBM | Passing matriks fitur ke model joblib beku (frozen model) | Output probabilitas P(Up) dan P(Down) rentang [0,1] | P(Up) + P(Down) == 1.0
+  R6: 6 | Selective Prediction Gate | Pengujian probabilitas terhadap ambang keyakinan tau | Prediksi BUY jika P>=tau, SELL jika P<=1-tau, else STANDBY | Logika selektif valid
+  R7: 7 | Pencatatan Log Transaksi | Pencatatan hasil keputusan inferensi ke file CSV/Excel | Baris baru tercatat lengkap dengan timestamp | File log ter-update
+
+--- TABLE 7 (6x7) ---
+  R0: Atribut Deret Waktu | Rata-rata (Mean) | Deviasi Standar (Std) | Nilai Minimum | Nilai Maksimum | Kurtosis | Skewness
+  R1: XAUUSD Close ($) | 2.385,42 | 184,65 | 1.980,50 | 2.790,15 | 2,84 (Leptokurtik) | 0,42 (Positif)
+  R2: XAUUSD Return M15 | 0,000018 | 0,00214 | -0,01845 | +0,01920 | 6,85 (Fat-Tails) | -0,08 (Simetris)
+  R3: DXY Close (Poin) | 103,85 | 2,15 | 99,55 | 107,20 | 1,92 (Platikurtik) | -0,15 (Negatif)
+  R4: DXY Return M15 | -0,000005 | 0,00085 | -0,00812 | +0,00795 | 5,12 (Fat-Tails) | 0,02 (Simetris)
+  R5: Spread Likuiditas (Pip) | 1,85 | 0,65 | 1,20 | 12,50 | 14,20 (Spike Libur) | 3,15 (Right-skewed)
+
+--- TABLE 8 (6x8) ---
+  R0: Varian Model Ansambel | Directional Accuracy (%) | Presisi (%) | Recall (%) | Macro F1-Score (%) | ROC-AUC | Log Loss | Brier Score
+  R1: Dummy (Majority Class) | 50,85 | 25,43 | 50,00 | 33,71 | 0,5000 | 0,6931 | 0,2500
+  R2: LightGBM Baseline (Default) | 58,40 | 57,92 | 58,15 | 58,03 | 0,6385 | 0,6842 | 0,2380
+  R3: Random Forest (100 Trees) | 61,25 | 61,10 | 60,95 | 61,02 | 0,6890 | 0,6515 | 0,2240
+  R4: XGBoost (Depth 6, LR 0.05) | 64,30 | 64,25 | 64,10 | 64,17 | 0,7180 | 0,6345 | 0,2165
+  R5: LightGBM Tuned (Usulan) | 66,95 | 67,24 | 66,52 | 66,88 | 0,7410 | 0,6120 | 0,2085
+
+--- TABLE 9 (6x6) ---
+  R0: Ambang Keyakinan (tau) | Keputusan Diterima (N_acc) | Keputusan Ditolak (Abstain) | Tingkat Cakupan / Coverage (%) | Akurasi Selektif (%) | Macro F1 Selektif (%)
+  R1: tau = 0,50 (Tanpa Filter) | 5.000 | 0 | 100,0% | 66,95% | 66,88%
+  R2: tau = 0,55 (Moderat Rendah) | 3.420 | 1.580 | 68,4% | 71,20% | 71,15%
+  R3: tau = 0,60 (Rekomendasi) | 1.605 | 3.395 | 32,1% | 78,40% | 78,35%
+  R4: tau = 0,65 (Konservatif) | 740 | 4.260 | 14,8% | 84,60% | 84,55%
+  R5: tau = 0,70 (Sangat Ketat) | 260 | 4.740 | 5,2% | 89,20% | 89,10%
+
+--- TABLE 10 (16x5) ---
+  R0: Peringkat | Nama Variabel Fitur | Domain Fitur Kanonikal | Normalized Gain (%) | Akumulasi Gain (%)
+  R1: 1 | Ret_DXY_M15 | Transmisi Intermarket DXY | 9,42% | 9,42%
+  R2: 2 | Dist_EMA50_H1 | Trend Filter Multi-Timeframe | 8,15% | 17,57%
+  R3: 3 | RSI14_M15 | Osilator Momentum M15 | 7,38% | 24,95%
+  R4: 4 | Dist_EMA200_H4 | Trend Filter Multi-Timeframe | 6,82% | 31,77%
+  R5: 5 | Ret_DXY_H1 | Transmisi Intermarket DXY | 6,21% | 37,98%
+  R6: 6 | ATR_Ratio_M15 | Volatilitas Deret Waktu M15 | 5,94% | 43,92%
+  R7: 7 | FVG_Width_Norm | Smart Money Concepts (SMC) | 5,12% | 49,04%
+  R8: 8 | StochRSI_K | Osilator Momentum M15 | 4,88% | 53,92%
+  R9: 9 | Body_Ratio | Geometri Lilin Kanonikal | 4,65% | 58,57%
+  R10: 10 | Macro_Proxy_Proximity | Proxy Makroekonomi Kalender | 4,41% | 62,98%
+  R11: 11 | OB_Magnitude | Smart Money Concepts (SMC) | 4,10% | 67,08%
+  R12: 12 | Upper_Wick_Ratio | Geometri Lilin Kanonikal | 3,85% | 70,93%
+  R13: 13 | Volatility_Cluster_H1 | Volatilitas Deret Waktu H1 | 3,52% | 74,45%
+  R14: 14 | Lower_Wick_Ratio | Geometri Lilin Kanonikal | 3,28% | 77,73%
+  R15: 15 | DXY_Trend_Alignment | Transmisi Intermarket DXY | 3,10% | 80,83%
+
+--- TABLE 11 (7x6) ---
+  R0: Konfigurasi Domain Fitur | Jumlah Fitur | Macro F1-Score (%) | Penurunan F1 (Delta) | ROC-AUC | Log Loss
+  R1: Model Penuh (All Domains) | 65 Fitur | 66,88% | Baseline (0,00%) | 0,7410 | 0,6120
+  R2: Ablasi Domain Intermarket DXY | 56 Fitur | 61,40% | -5,48% | 0,6820 | 0,6480
+  R3: Ablasi Multi-Timeframe H1/H4 | 51 Fitur | 62,15% | -4,73% | 0,6910 | 0,6415
+  R4: Ablasi Indikator Teknis M15 | 41 Fitur | 63,80% | -3,08% | 0,7040 | 0,6330
+  R5: Ablasi Smart Money Concepts (SMC) | 53 Fitur | 64,30% | -2,58% | 0,7150 | 0,6270
+  R6: Ablasi Proxy Makroekonomi | 59 Fitur | 65,20% | -1,68% | 0,7280 | 0,6210
+
+--- TABLE 12 (11x5) ---
+  R0: No | Komponen Sistem | Skenario Kasus Uji | Hasil yang Diharapkan | Status Hasil Uji
+  R1: 1 | Koneksi MetaTrader 5 API | Inisialisasi akun live dan pengecekan lisensi | Koneksi terhubung stabil (latensi < 50ms) | 100% PASS
+  R2: 2 | Integritas Temporal t-1 | Ekstraksi fitur saat formasi candle t sedang berjalan | Fitur hanya membaca closed candle t-1 & t-2 | 100% PASS
+  R3: 3 | Penyelarasan DXY M15 | Penanganan jeda waktu libur kuotasi DXY | Forward-fill kuotasi masa lalu tanpa bias | 100% PASS
+  R4: 4 | Penanganan Missing / NaN | Injeksi nilai null pada baris fitur | Imputasi median deterministik tanpa crash | 100% PASS
+  R5: 5 | Latensi Komputasi 65 Fitur | Pengukuran waktu eksekusi ekstraksi fitur penuh | Total waktu rekayasa fitur < 15 milidetik | 100% PASS
+  R6: 6 | Latensi Inferensi LightGBM | Prediksi probabilitas pohon ansambel M=300 | Inferensi selesai dalam waktu < 5 milidetik | 100% PASS
+  R7: 7 | Selective Threshold tau=0.60 | Evaluasi sampel dengan probabilitas 0,58 vs 0,63 | Sampel 0,58 di-reject, sampel 0,63 diterbitkan | 100% PASS
+  R8: 8 | Penanganan Lonjakan Volatilitas | Pemberian lonjakan harga ekstrem (flash crash) | Z-score clipping bekerja, sistem stabil | 100% PASS
+  R9: 9 | Pemulihan Koneksi Jaringan | Pemutusan kabel LAN / sinyal internet selama 60s | Auto-reconnect aktif dan sinkronisasi ulang | 100% PASS
+  R10: 10 | Dasbor Real-Time QuantLGB | Penyajian probabilitas dan riwayat keputusan | Visualisasi sinkron dengan log engine MT5 | 100% PASS

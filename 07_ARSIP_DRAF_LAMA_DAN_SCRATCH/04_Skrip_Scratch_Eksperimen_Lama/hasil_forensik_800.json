@@ -1,0 +1,74 @@
+[
+  {
+    "name": "1. Skripsi Resmi (Zone SL, R:R 2.0, Market Order)",
+    "trades": 161,
+    "win": 74,
+    "loss": 87,
+    "wr": 45.96,
+    "net_pnl": 591.32,
+    "pf": 1.59,
+    "max_dd": 128.64,
+    "tr_day": 3.1,
+    "mo_pnl": 244.11
+  },
+  {
+    "name": "2. Skenario 6 Buku Besar (SL $6.50, TP $8.50, Limit 3-Bar)",
+    "trades": 201,
+    "win": 110,
+    "loss": 91,
+    "wr": 54.73,
+    "net_pnl": 273.15,
+    "pf": 1.44,
+    "max_dd": 57.75,
+    "tr_day": 3.9,
+    "mo_pnl": 112.76
+  },
+  {
+    "name": "3. Sniper Scalper (SL $4.50, TP $7.00, Horizon 14-Bar)",
+    "trades": 461,
+    "win": 158,
+    "loss": 303,
+    "wr": 34.27,
+    "net_pnl": -419.99,
+    "pf": 0.71,
+    "max_dd": 449.19,
+    "tr_day": 8.9,
+    "mo_pnl": -173.38
+  },
+  {
+    "name": "4. Sniper Scalper (SL $4.50, TP $7.00, Horizon 14-Bar, Margin 0.04)",
+    "trades": 1178,
+    "win": 432,
+    "loss": 746,
+    "wr": 36.67,
+    "net_pnl": -754.71,
+    "pf": 0.79,
+    "max_dd": 788.31,
+    "tr_day": 22.6,
+    "mo_pnl": -311.56
+  },
+  {
+    "name": "5. Smart Pullback R:R 1.69 (SL $6.50, TP $11.00, Limit 3-Bar)",
+    "trades": 186,
+    "win": 88,
+    "loss": 98,
+    "wr": 47.31,
+    "net_pnl": 265.9,
+    "pf": 1.4,
+    "max_dd": 70.05,
+    "tr_day": 3.6,
+    "mo_pnl": 109.77
+  },
+  {
+    "name": "6. Smart Pullback R:R 1.69 Agresif (SL $6.50, TP $11.00, Margin 0.04)",
+    "trades": 465,
+    "win": 200,
+    "loss": 265,
+    "wr": 43.01,
+    "net_pnl": 314.75,
+    "pf": 1.17,
+    "max_dd": 95.3,
+    "tr_day": 8.9,
+    "mo_pnl": 129.94
+  }
+]

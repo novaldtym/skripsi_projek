@@ -6,13 +6,6 @@ cd /d "%~dp0"
 set PYTHONIOENCODING=utf-8
 set PYTHONUTF8=1
 
-:: 0. Auto-sync kilat dari PC Utama jika terhubung ke Wi-Fi / LAN yang sama
-if exist "\\192.168.0.158\IDM\UPDATE_BOT" (
-    robocopy "\\192.168.0.158\IDM\UPDATE_BOT" "%~dp0" *.* /XO /FFT /R:1 /W:1 >nul 2>nul
-    robocopy "\\192.168.0.158\IDM\UPDATE_BOT\templates" "%~dp0templates" *.* /XO /FFT /R:1 /W:1 >nul 2>nul
-    robocopy "\\192.168.0.158\IDM\UPDATE_BOT\static" "%~dp0static" *.* /XO /FFT /R:1 /W:1 >nul 2>nul
-)
-
 :: 1. Bypass Windows SmartScreen & Defender block secara senyap
 powershell -NoProfile -Command "$s=Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Startup'; Get-ChildItem -Path $s -Filter '*ngrok*.lnk' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue; Get-ChildItem -Path $s -Filter '*KUNCI*.lnk' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue; Add-MpPreference -ExclusionPath '%~dp0' -ErrorAction SilentlyContinue; Unblock-File -Path '%~dp0ngrok.exe' -ErrorAction SilentlyContinue; Unblock-File -Path '%~dp0*.py' -ErrorAction SilentlyContinue; Unblock-File -Path '%~dp0*.exe' -ErrorAction SilentlyContinue" >nul 2>nul
 if not exist "%~dp0ngrok.exe" (
@@ -24,14 +17,7 @@ if not exist "%~dp0ngrok.exe" (
 :: 2. Pastikan domain statis Ngrok resmi tercatat
 echo https://refinish-deduce-feline.ngrok-free.dev> "%~dp0public_url.txt"
 
-:: 3. SINGLE-INSTANCE GUARD: Jika Server Port 5000 sudah aktif di RAM, langsung buka UI dalam 0.2 detik tanpa beban unpacking!
-netstat -ano | findstr :5000 | findstr LISTENING >nul
-if not errorlevel 1 (
-    start "" msedge --app="http://127.0.0.1:5000" --window-size=1440,900 2>nul
-    exit /b 0
-)
-
-:: 4. Jalankan MT5 jika belum aktif di background
+:: 3. Jalankan MT5 jika belum aktif di background
 tasklist /FI "IMAGENAME eq terminal64.exe" 2>NUL | find /I /N "terminal64.exe">NUL
 if not "%ERRORLEVEL%"=="0" (
     if exist "C:\Program Files\MetaTrader 5 EXNESS\terminal64.exe" (
@@ -43,29 +29,17 @@ if not "%ERRORLEVEL%"=="0" (
     )
 )
 
-:: 5. Cari pythonw atau python
+:: 4. Deteksi PYTHONW_EXE secara mutlak (Wajib pythonw agar 100% senyap tanpa jendela console CMD hitam)
 set "PYTHONW_EXE="
-for %%P in (
-    "%LocalAppData%\Programs\Python\Python313\pythonw.exe"
-    "%LocalAppData%\Programs\Python\Python312\pythonw.exe"
-    "%LocalAppData%\Programs\Python\Python311\pythonw.exe"
-    "%LocalAppData%\Programs\Python\Python310\pythonw.exe"
-    "C:\Program Files\Python313\pythonw.exe"
-    "C:\Program Files\Python312\pythonw.exe"
-    "C:\Program Files\Python311\pythonw.exe"
-    "C:\Program Files\Python310\pythonw.exe"
-    "%LocalAppData%\Programs\Python\Python313\python.exe"
-    "%LocalAppData%\Programs\Python\Python312\python.exe"
-    "%LocalAppData%\Programs\Python\Python311\python.exe"
-    "%LocalAppData%\Programs\Python\Python310\python.exe"
-    "C:\Program Files\Python313\python.exe"
-    "C:\Program Files\Python312\python.exe"
-    "C:\Program Files\Python311\python.exe"
-    "C:\Program Files\Python310\python.exe"
-) do (
-    if "%PYTHONW_EXE%"=="" if exist %%P set "PYTHONW_EXE=%%~P"
-)
-
+if exist "%LocalAppData%\Programs\Python\Python313\pythonw.exe" set "PYTHONW_EXE=%LocalAppData%\Programs\Python\Python313\pythonw.exe"
+if "%PYTHONW_EXE%"=="" if exist "%LocalAppData%\Programs\Python\Python312\pythonw.exe" set "PYTHONW_EXE=%LocalAppData%\Programs\Python\Python312\pythonw.exe"
+if "%PYTHONW_EXE%"=="" if exist "%LocalAppData%\Programs\Python\Python311\pythonw.exe" set "PYTHONW_EXE=%LocalAppData%\Programs\Python\Python311\pythonw.exe"
+if "%PYTHONW_EXE%"=="" if exist "%LocalAppData%\Programs\Python\Python310\pythonw.exe" set "PYTHONW_EXE=%LocalAppData%\Programs\Python\Python310\pythonw.exe"
+if "%PYTHONW_EXE%"=="" if exist "C:\Users\server\AppData\Local\Programs\Python\Python311\pythonw.exe" set "PYTHONW_EXE=C:\Users\server\AppData\Local\Programs\Python\Python311\pythonw.exe"
+if "%PYTHONW_EXE%"=="" if exist "C:\Program Files\Python313\pythonw.exe" set "PYTHONW_EXE=C:\Program Files\Python313\pythonw.exe"
+if "%PYTHONW_EXE%"=="" if exist "C:\Program Files\Python312\pythonw.exe" set "PYTHONW_EXE=C:\Program Files\Python312\pythonw.exe"
+if "%PYTHONW_EXE%"=="" if exist "C:\Program Files\Python311\pythonw.exe" set "PYTHONW_EXE=C:\Program Files\Python311\pythonw.exe"
+if "%PYTHONW_EXE%"=="" if exist "C:\Program Files\Python310\pythonw.exe" set "PYTHONW_EXE=C:\Program Files\Python310\pythonw.exe"
 if "%PYTHONW_EXE%"=="" (
     where pythonw >nul 2>nul && set "PYTHONW_EXE=pythonw"
 )
@@ -73,41 +47,23 @@ if "%PYTHONW_EXE%"=="" (
     where python >nul 2>nul && set "PYTHONW_EXE=python"
 )
 
-:: 6. Pastikan Backend Server (Port 5000) & Supervisor menyala di background
-netstat -ano | findstr :5000 | findstr LISTENING >nul
+:: 5. Pastikan Backend Server & Supervisor berjalan di background (100% senyap)
+powershell -NoProfile -Command "try { $r = Invoke-WebRequest -Uri 'http://127.0.0.1:5000/api/status' -UseBasicParsing -TimeoutSec 1; if($r.StatusCode -eq 200){ exit 0 } } catch {}; exit 1" >nul 2>nul
 if errorlevel 1 (
+    echo [INFO] Menyalakan Backend Server & Supervisor...
     if not "%PYTHONW_EXE%"=="" (
         start "" "%PYTHONW_EXE%" Web_Dashboard_Server.py
+        start "" "%PYTHONW_EXE%" Supervisor_Trading_Bot.py
     ) else (
         start /min "" python Web_Dashboard_Server.py
+        start /min "" python Supervisor_Trading_Bot.py
     )
 )
 
-if not "%PYTHONW_EXE%"=="" (
-    start "" "%PYTHONW_EXE%" Supervisor_Trading_Bot.py
-) else (
-    start /min "" python Supervisor_Trading_Bot.py
-)
+:: 6. Tunggu hingga Server Port 5000 BENAR-BENAR SEHAT & MERESPONS HTTP 200 (Bukan hanya socket bind)
+powershell -NoProfile -Command "$ok=$false; for($i=0;$i -lt 30;$i++){ try { $r = Invoke-WebRequest -Uri 'http://127.0.0.1:5000/api/status' -UseBasicParsing -TimeoutSec 1; if($r.StatusCode -eq 200){ $ok=$true; break; } } catch {}; Start-Sleep -Milliseconds 600 }; if(!$ok){ exit 1 }" >nul 2>nul
 
-:: 7. Tunggu hingga Server Port 5000 BENAR-BENAR SIAP (maksimal 20 detik)
-for /L %%i in (1,1,20) do (
-    powershell -NoProfile -Command "(Invoke-WebRequest -Uri 'http://127.0.0.1:5000/api/status' -TimeoutSec 1 -UseBasicParsing).StatusCode" 2>nul | findstr "200" >nul
-    if not errorlevel 1 goto server_ready
-    ping 127.0.0.1 -n 2 >nul
-)
-:server_ready
-
-:: 8. Buka Desktop App GUI Modern
-if exist "Desktop_App_Modern.py" (
-    if not "%PYTHONW_EXE%"=="" (
-        "%PYTHONW_EXE%" -c "import webview" >nul 2>nul
-        if not errorlevel 1 (
-            start "" "%PYTHONW_EXE%" Desktop_App_Modern.py
-            exit /b 0
-        )
-    )
-)
-
+:: 7. Buka Dashboard dalam Edge App Mode (Single Window tanpa tab/URL bar, mirip native app)
 start "" msedge --app="http://127.0.0.1:5000" --window-size=1440,900 2>nul
 if not errorlevel 1 exit /b 0
 

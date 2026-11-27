@@ -1,0 +1,11 @@
+No,Komponen_Uji,Skenario,Hasil_Terukur,Status
+1,Koneksi & Akuisisi Pool Beku MT5,XAUUSD & DXY M15/H1/H4 Exness,Snapshot 56670 bar + Unseen 387 (339 pasca-buffer),PASS
+2,Prefix Invariance & Future Perturbation,Cutoff Train <= 2026-09-03 22:30 (2.5x/1.8x),Deviasi maks 0.000e+00 (0 kolom bocor) | NaN=0 Inf=0,PASS
+3,Uji Paritas Slice 1.200 Bar,Slice live 1.200 bar vs batch penuh,Max diff = 6.383e-09 (< 1e-6),PASS
+4,Paritas Pure NumPy vs C++,Wrapper portabel vs LGBMClassifier 5K OOS,Max diff = 0.000e+00,PASS
+5,Controlled Direction-Permutation (N=5.000),Permutasi arah pada 1.262 timestamp Sim C identik,"Perm Mean $-109.81 vs REF-31 $+1663.93 (p=0.0202, beats 98.0%)",PASS
+6,Stress Test 1.5x Wick Shock (Sim C),Pelebaran sumbu 1.5x pada 20K OOS open[t+1],"PnL $-92.96 (WR 40.63%, PF 0.99) [Rentan Wick]",TESTED
+7,Stress Test Friction $1.00 (Sim C),Biaya $1.00/trade pada 20K OOS open[t+1],"PnL $+877.47 (WR 43.74%, PF 1.07)",PASS
+8,Monte Carlo Bootstrap 10.000x,Block-bootstrap kuartalan modal $500 (Sim C),WinQ 82.75% | Med $+395.16 | P95DD $660.71 | RoR 5.42%,PASS
+9,"Unseen Blok Pasca-5K (387 bar, 20-26 Nov)",Evaluasi Sim C pasca indeks 5K OOS,"Tr=35, WR=48.57%, PnL=$+103.89, PF=1.32, DD=$75.99",PASS
+10,"Unseen Pasca-Buffer (339 bar, 23-26 Nov)",Evaluasi Sim C murni pasca 48-bar buffer,"Tr=28, WR=46.43%, PnL=$+60.53, PF=1.23, DD=$75.99",PASS

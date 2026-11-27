@@ -163,6 +163,24 @@ html, body {
     padding: 24px 32px 64px 32px;
 }
 
+/* ======== BULLETPROOF NATIVE TAB VISIBILITY (ZERO DEPENDENCY ON TAILWIND CDN) ======== */
+.tab-view {
+    display: none;
+}
+
+.tab-view.active-tab,
+.tab-view.block:not(.hidden) {
+    display: block !important;
+}
+
+/* Standalone utility fallbacks */
+.hidden {
+    display: none !important;
+}
+.block {
+    display: block !important;
+}
+
 /* ======== MOBILE SIDEBAR BACKDROP & RESPONSIVE RULES ======== */
 #app-sidebar-backdrop {
     display: none;

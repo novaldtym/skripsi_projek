@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simulator Interaktif MT5: Visual Replay, 75m Horizon Box & AI Diagnostics</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
     <script src="/lightweight-charts.standalone.production.js"></script>
     <script>
         if (typeof LightweightCharts === 'undefined') {
@@ -167,9 +170,20 @@
         }
 
         @keyframes pulse-green {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+            }
         }
 
         /* KPI Cards Grid */
@@ -192,15 +206,28 @@
         .kpi-card::before {
             content: '';
             position: absolute;
-            top: 0; left: 0; right: 0;
+            top: 0;
+            left: 0;
+            right: 0;
             height: 3px;
             background: var(--accent-cyan);
         }
 
-        .kpi-card.green::before { background: var(--accent-green); }
-        .kpi-card.red::before { background: var(--accent-red); }
-        .kpi-card.amber::before { background: var(--accent-amber); }
-        .kpi-card.purple::before { background: var(--accent-purple); }
+        .kpi-card.green::before {
+            background: var(--accent-green);
+        }
+
+        .kpi-card.red::before {
+            background: var(--accent-red);
+        }
+
+        .kpi-card.amber::before {
+            background: var(--accent-amber);
+        }
+
+        .kpi-card.purple::before {
+            background: var(--accent-purple);
+        }
 
         .kpi-label {
             font-size: 10px;
@@ -473,13 +500,16 @@
             width: 100%;
             height: 100%;
             position: absolute;
-            top: 0; left: 0;
+            top: 0;
+            left: 0;
         }
 
         #chart-overlay-svg {
             position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             pointer-events: none;
             z-index: 5;
         }
@@ -596,10 +626,33 @@
             border-left: 3px solid var(--accent-cyan);
         }
 
-        .badge-buy { background: rgba(34, 197, 94, 0.2); color: #4ade80; padding: 1px 5px; border-radius: 4px; font-weight: 700; font-size: 10px; }
-        .badge-sell { background: rgba(239, 68, 68, 0.2); color: #f87171; padding: 1px 5px; border-radius: 4px; font-weight: 700; font-size: 10px; }
-        .profit-win { color: #4ade80; font-weight: 700; }
-        .profit-loss { color: #f87171; font-weight: 700; }
+        .badge-buy {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 10px;
+        }
+
+        .badge-sell {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 10px;
+        }
+
+        .profit-win {
+            color: #4ade80;
+            font-weight: 700;
+        }
+
+        .profit-loss {
+            color: #f87171;
+            font-weight: 700;
+        }
 
         /* Trade Inspector Grid */
         .trade-detail-grid {
@@ -667,23 +720,34 @@
             display: flex;
         }
 
-        .pb-buy { background: #22c55e; }
-        .pb-noise { background: #64748b; }
-        .pb-sell { background: #ef4444; }
+        .pb-buy {
+            background: #22c55e;
+        }
+
+        .pb-noise {
+            background: #64748b;
+        }
+
+        .pb-sell {
+            background: #ef4444;
+        }
     </style>
 </head>
+
 <body>
     <div class="container">
         <!-- Header -->
         <header>
             <div class="header-title">
                 <h1>🔬 SIMULATOR INTERAKTIF: VISUAL REPLAY & 75M HORIZON BOX</h1>
-                <p>Uji Kejujuran Model Tanpa Overtrading | Kotak Hijau/Kuning/Merah 75 Menit | Garis Open-Close MT5 & Animasi Intra-Candle</p>
+                <p>Uji Kejujuran Model Tanpa Overtrading | Kotak Hijau/Kuning/Merah 75 Menit | Garis Open-Close MT5 &
+                    Animasi Intra-Candle</p>
             </div>
             <div class="nav-links">
                 <a href="/" class="btn">📊 Dashboard Monitoring</a>
                 <a href="/simulator" class="btn">📦 Arsip 88 Trade</a>
-                <button class="btn" onclick="openStabilityModal()" style="border-color:#38bdf8; color:#38bdf8; font-weight:700;">📈 Rekap Uji 10 Data Dummy</button>
+                <button class="btn" onclick="openStabilityModal()"
+                    style="border-color:#38bdf8; color:#38bdf8; font-weight:700;">📈 Rekap Uji 10 Data Dummy</button>
                 <button class="btn btn-primary" onclick="window.location.reload()">🔄 Refresh Replay</button>
             </div>
         </header>
@@ -700,7 +764,9 @@
                 <button class="btn-dataset" id="tab-syn" onclick="switchDataset('SYNTHETIC')">
                     🧪 DATA SINTETIS 10X (Pilih Seed 101 - 110)
                 </button>
-                <select id="synthetic-seed-select" class="btn-dataset" style="display:none; outline:none; background:#1e293b; border-color:#38bdf8; font-weight:700; color: #f8fafc;" onchange="onSelectSeed(this.value)">
+                <select id="synthetic-seed-select" class="btn-dataset"
+                    style="display:none; outline:none; background:#1e293b; border-color:#38bdf8; font-weight:700; color: #f8fafc;"
+                    onchange="onSelectSeed(this.value)">
                     <option value="101">Seed #01 (101) - 5.000 Candle (52 Hari Bursa)</option>
                     <option value="102">Seed #02 (102) - 5.000 Candle (52 Hari Bursa)</option>
                     <option value="103">Seed #03 (103) - 5.000 Candle (52 Hari Bursa)</option>
@@ -714,7 +780,8 @@
                 </select>
             </div>
             <div style="font-size: 11px; color: var(--text-muted);" id="dataset-indicator-text">
-                Menampilkan: <strong>Trade Forward Testing Nyata di Exness MT5</strong> (28 Trade Live + 11 Trade Terbaru Hari Ini).
+                Menampilkan: <strong>Trade Forward Testing Nyata di Exness MT5</strong> (28 Trade Live + 11 Trade
+                Terbaru Hari Ini).
             </div>
         </div>
 
@@ -776,12 +843,17 @@
 
         <!-- Filter Bar -->
         <div class="filter-bar">
-            <span style="font-size: 11px; color: var(--text-muted); font-weight: 700; margin-right: 4px;">FILTER TRADE:</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-weight: 700; margin-right: 4px;">FILTER
+                TRADE:</span>
             <div class="pill active" onclick="setFilter('ALL')" id="pill-all">Semua (<span id="cnt-all">0</span>)</div>
-            <div class="pill" onclick="setFilter('WIN_SELARAS')" id="pill-ws">🟩 WIN Selaras (<span id="cnt-ws">0</span>)</div>
-            <div class="pill" onclick="setFilter('WIN_TIDAK_SELARAS')" id="pill-wt">🟨 Wick Luck (<span id="cnt-wt">0</span>)</div>
-            <div class="pill" onclick="setFilter('LOSS_SELARAS')" id="pill-ls">🟨 Wick Stop-Out (<span id="cnt-ls">0</span>)</div>
-            <div class="pill" onclick="setFilter('LOSS_TIDAK_SELARAS')" id="pill-lt">🟥 Salah Arah (<span id="cnt-lt">0</span>)</div>
+            <div class="pill" onclick="setFilter('WIN_SELARAS')" id="pill-ws">🟩 WIN Selaras (<span
+                    id="cnt-ws">0</span>)</div>
+            <div class="pill" onclick="setFilter('WIN_TIDAK_SELARAS')" id="pill-wt">🟨 Wick Luck (<span
+                    id="cnt-wt">0</span>)</div>
+            <div class="pill" onclick="setFilter('LOSS_SELARAS')" id="pill-ls">🟨 Wick Stop-Out (<span
+                    id="cnt-ls">0</span>)</div>
+            <div class="pill" onclick="setFilter('LOSS_TIDAK_SELARAS')" id="pill-lt">🟥 Salah Arah (<span
+                    id="cnt-lt">0</span>)</div>
             <div class="pill" onclick="setFilter('BUY')" id="pill-buy">🟢 BUY (<span id="cnt-buy">0</span>)</div>
             <div class="pill" onclick="setFilter('SELL')" id="pill-sell">🔴 SELL (<span id="cnt-sell">0</span>)</div>
         </div>
@@ -801,12 +873,14 @@
                     <option value="100">Turbo (100ms/Lilin)</option>
                     <option value="30">Lightning (30ms/Lilin)</option>
                 </select>
-                <label style="font-size: 11px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
+                <label
+                    style="font-size: 11px; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
                     <input type="checkbox" id="chk-intracandle" checked> Gerak Intra-Candle Live
                 </label>
             </div>
             <div class="scrub-container">
-                <input type="range" class="scrub-slider" id="scrub-slider" min="20" max="100" value="100" oninput="onScrub(this.value)">
+                <input type="range" class="scrub-slider" id="scrub-slider" min="20" max="100" value="100"
+                    oninput="onScrub(this.value)">
                 <span class="candle-counter" id="candle-counter">Lilin 0 / 0</span>
             </div>
         </div>
@@ -824,11 +898,22 @@
                         <span style="font-size: 11px; color: var(--text-muted);" id="current-candle-time">-</span>
                     </div>
                     <div class="chart-legend">
-                        <div class="legend-item"><div class="legend-dot" style="background: #22c55e;"></div> Entry BUY</div>
-                        <div class="legend-item"><div class="legend-dot" style="background: #ef4444;"></div> Entry SELL</div>
-                        <div class="legend-item"><div class="legend-dot" style="background: #38bdf8;"></div> TP Target</div>
-                        <div class="legend-item"><div class="legend-dot" style="background: #f43f5e;"></div> SL Defense</div>
-                        <div class="legend-item"><div class="legend-dot" style="background: #f59e0b; border: 1px dashed #fff;"></div> 75m Close</div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: #22c55e;"></div> Entry BUY
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: #ef4444;"></div> Entry SELL
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: #38bdf8;"></div> TP Target
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: #f43f5e;"></div> SL Defense
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: #f59e0b; border: 1px dashed #fff;"></div> 75m
+                            Close
+                        </div>
                     </div>
                 </div>
 
@@ -840,9 +925,13 @@
 
                 <!-- Equity Curve Chart -->
                 <div style="border-top: 1px solid var(--card-border); padding-top: 8px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                        <span style="font-size: 11px; font-weight: 700; color: #cbd5e1;">💰 Kurva Pertumbuhan Saldo Akun (Equity Curve)</span>
-                        <span style="font-size: 11px; color: var(--accent-cyan); font-family: 'JetBrains Mono', monospace;" id="equity-cur-label">$500.00 USD</span>
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <span style="font-size: 11px; font-weight: 700; color: #cbd5e1;">💰 Kurva Pertumbuhan Saldo Akun
+                            (Equity Curve)</span>
+                        <span
+                            style="font-size: 11px; color: var(--accent-cyan); font-family: 'JetBrains Mono', monospace;"
+                            id="equity-cur-label">$500.00 USD</span>
                     </div>
                     <div id="chart-equity"></div>
                 </div>
@@ -858,7 +947,8 @@
                     </div>
 
                     <!-- AI Probabilities Breakdown -->
-                    <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 2px;">Probabilitas Saat Lilin Ditutup:</div>
+                    <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 2px;">Probabilitas Saat Lilin
+                        Ditutup:</div>
                     <div class="ai-prob-row">
                         <span style="color: #4ade80;">B: <span id="tele-buy">--%</span></span>
                         <div class="prob-bar-track">
@@ -907,7 +997,8 @@
                         <div style="color: #cbd5e1; font-size: 11px;" id="insp-horizon-desc">
                             Harga 75m setelah entry ditutup pada <strong>$0.00</strong>.
                         </div>
-                        <div style="display: flex; gap: 8px; font-size: 10px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; flex-wrap: wrap;">
+                        <div
+                            style="display: flex; gap: 8px; font-size: 10px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; flex-wrap: wrap;">
                             <span>DXY Trend: <strong id="tele-dxy" style="color: #f8fafc;">0.00</strong></span>
                             <span>H1 Trend: <strong id="tele-h1" style="color: #4ade80;">BULLISH</strong></span>
                             <span>ATR: <strong id="tele-atr" style="color: #f8fafc;">$6.50</strong></span>
@@ -1066,16 +1157,16 @@
             document.getElementById('kpi-trades-sub').innerText = `${sm.wins} WIN / ${sm.losses} LOSS (${sm.total_trades} Selesai)`;
             document.getElementById('kpi-pf').innerText = 'PF ' + sm.profit_factor;
             document.getElementById('kpi-rrr-sub').innerText = `Avg Win +$${avgW} vs Avg Loss -$${avgL}`;
-            document.getElementById('kpi-pnl').innerText = `${sm.net_pnl >= 0 ? '+$' : '-$'}${Math.abs(sm.net_pnl).toLocaleString('en-US', {minimumFractionDigits: 2})}`;
-            document.getElementById('kpi-bal-sub').innerText = `Saldo Akhir: $${(500 + sm.net_pnl).toLocaleString('en-US', {minimumFractionDigits: 2})} USD`;
+            document.getElementById('kpi-pnl').innerText = `${sm.net_pnl >= 0 ? '+$' : '-$'}${Math.abs(sm.net_pnl).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+            document.getElementById('kpi-bal-sub').innerText = `Saldo Akhir: $${(500 + sm.net_pnl).toLocaleString('en-US', { minimumFractionDigits: 2 })} USD`;
             document.getElementById('kpi-dd').innerText = '$' + sm.max_dd;
 
             // Update 4 Alignment Stats
             const total = sm.total_trades || 1;
-            document.getElementById('stat-win-selaras').innerText = `${sm.win_selaras} (${(sm.win_selaras/total*100).toFixed(1)}%)`;
-            document.getElementById('stat-win-luck').innerText = `${sm.win_tidak_selaras} (${(sm.win_tidak_selaras/total*100).toFixed(1)}%)`;
-            document.getElementById('stat-loss-stopout').innerText = `${sm.loss_selaras} (${(sm.loss_selaras/total*100).toFixed(1)}%)`;
-            document.getElementById('stat-loss-wrong').innerText = `${sm.loss_tidak_selaras} (${(sm.loss_tidak_selaras/total*100).toFixed(1)}%)`;
+            document.getElementById('stat-win-selaras').innerText = `${sm.win_selaras} (${(sm.win_selaras / total * 100).toFixed(1)}%)`;
+            document.getElementById('stat-win-luck').innerText = `${sm.win_tidak_selaras} (${(sm.win_tidak_selaras / total * 100).toFixed(1)}%)`;
+            document.getElementById('stat-loss-stopout').innerText = `${sm.loss_selaras} (${(sm.loss_selaras / total * 100).toFixed(1)}%)`;
+            document.getElementById('stat-loss-wrong').innerText = `${sm.loss_tidak_selaras} (${(sm.loss_tidak_selaras / total * 100).toFixed(1)}%)`;
 
             // Filter Counts
             document.getElementById('cnt-all').innerText = total;
@@ -1243,7 +1334,7 @@
                 tr.onclick = () => onRecapRowClick(t.id);
                 const pnlVal = (t.pnl !== undefined ? t.pnl : (t.profit !== undefined ? t.profit : 0));
                 const isWin = pnlVal > 0;
-                
+
                 let evalBadge = '';
                 if (t.box_color === 'GREEN' || t.selaras) evalBadge = '<span style="color:#4ade80; font-weight:800;">🟩 Selaras TP</span>';
                 else if ((t.box_color === 'YELLOW' || !t.selaras) && isWin) evalBadge = '<span style="color:#f59e0b; font-weight:800;">🟨 Wick Luck</span>';
@@ -1546,7 +1637,7 @@
 
             // Batas harga kotak horizon: tepat membingkai zona target trade TP s/d SL (+ 0.50 cushion)
             const highVal = Math.max(t.tp_price, t.sl_price, t.entry_price) + 0.50;
-            const lowVal  = Math.min(t.tp_price, t.sl_price, t.entry_price) - 0.50;
+            const lowVal = Math.min(t.tp_price, t.sl_price, t.entry_price) - 0.50;
 
             const yTop = candleSeries.priceToCoordinate(highVal);
             const yBottom = candleSeries.priceToCoordinate(lowVal);
@@ -1639,7 +1730,7 @@
             }
         }
 
-        function triggerEventToast(text, type='open') {
+        function triggerEventToast(text, type = 'open') {
             const toast = document.getElementById('event-toast');
             toast.innerText = text;
             toast.className = 'event-toast ' + type;
@@ -1730,7 +1821,7 @@
             const t2 = setTimeout(() => {
                 if (!isPlaying) return;
                 // 3. Dorong ke Ujung Sebaliknya
-                candleSeries.update({ time: target.time, open: target.open, high: target.high, low: target.low, close: (target.open + target.close)/2 });
+                candleSeries.update({ time: target.time, open: target.open, high: target.high, low: target.low, close: (target.open + target.close) / 2 });
             }, playSpeed * 0.55);
 
             const t3 = setTimeout(() => {
@@ -1787,24 +1878,32 @@
     </script>
 
     <!-- Modal Uji Kestabilan 10 Data Dummy -->
-    <div id="stability-modal" style="display:none; position:fixed; z-index:9999; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); backdrop-filter:blur(6px); align-items:center; justify-content:center;">
-        <div style="background:#0f172a; border:1px solid #38bdf8; border-radius:12px; width:92%; max-width:980px; max-height:90vh; overflow-y:auto; padding:24px; box-shadow:0 20px 40px rgba(0,0,0,0.8);">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid #1e293b; padding-bottom:12px;">
+    <div id="stability-modal"
+        style="display:none; position:fixed; z-index:9999; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); backdrop-filter:blur(6px); align-items:center; justify-content:center;">
+        <div
+            style="background:#0f172a; border:1px solid #38bdf8; border-radius:12px; width:92%; max-width:980px; max-height:90vh; overflow-y:auto; padding:24px; box-shadow:0 20px 40px rgba(0,0,0,0.8);">
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid #1e293b; padding-bottom:12px;">
                 <div>
-                    <h2 style="font-size:18px; color:#38bdf8; font-weight:800; display:flex; align-items:center; gap:8px;">
+                    <h2
+                        style="font-size:18px; color:#38bdf8; font-weight:800; display:flex; align-items:center; gap:8px;">
                         📈 HASIL UJI KESTABILAN MODEL PADA 10 DATA DUMMY SINTETIS (3 BULAN SETIAP SEED)
                     </h2>
                     <p style="font-size:12px; color:#94a3b8; margin-top:4px;">
-                        Evaluasi Disiplin Murni 1 Posisi (max_pos = 1) | Lot 0.01 Tetap | Zero Overlapping | Streaming Causal 1-by-1 Lilin
+                        Evaluasi Disiplin Murni 1 Posisi (max_pos = 1) | Lot 0.01 Tetap | Zero Overlapping | Streaming
+                        Causal 1-by-1 Lilin
                     </p>
                 </div>
-                <button onclick="closeStabilityModal()" style="background:#ef4444; color:#fff; border:none; padding:6px 14px; border-radius:6px; font-weight:800; cursor:pointer;">✕ Tutup</button>
+                <button onclick="closeStabilityModal()"
+                    style="background:#ef4444; color:#fff; border:none; padding:6px 14px; border-radius:6px; font-weight:800; cursor:pointer;">✕
+                    Tutup</button>
             </div>
 
             <div style="overflow-x:auto;">
                 <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
                     <thead>
-                        <tr style="background:#1e293b; color:#94a3b8; text-transform:uppercase; font-size:10px; letter-spacing:0.5px;">
+                        <tr
+                            style="background:#1e293b; color:#94a3b8; text-transform:uppercase; font-size:10px; letter-spacing:0.5px;">
                             <th style="padding:10px 12px; border-bottom:2px solid #334155;">Dataset / Seed</th>
                             <th style="padding:10px 12px; border-bottom:2px solid #334155;">Durasi & Lilin</th>
                             <th style="padding:10px 12px; border-bottom:2px solid #334155;">Total Trades</th>
@@ -1823,7 +1922,9 @@
                             <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
                             <td style="padding:10px 12px; font-weight:700;">500</td>
                             <td style="padding:10px 12px;">9.6 /hari</td>
-                            <td style="padding:10px 12px; color:#4ade80;">293 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">207</span></td>
+                            <td style="padding:10px 12px; color:#4ade80;">293 <span style="color:#64748b;">/</span>
+                                <span style="color:#ef4444;">207</span>
+                            </td>
                             <td style="padding:10px 12px; font-weight:800; color:#4ade80;">58.6%</td>
                             <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.42x</td>
                             <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.68</td>
@@ -1835,7 +1936,9 @@
                             <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
                             <td style="padding:10px 12px; font-weight:700;">501</td>
                             <td style="padding:10px 12px;">9.6 /hari</td>
-                            <td style="padding:10px 12px; color:#4ade80;">310 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">191</span></td>
+                            <td style="padding:10px 12px; color:#4ade80;">310 <span style="color:#64748b;">/</span>
+                                <span style="color:#ef4444;">191</span>
+                            </td>
                             <td style="padding:10px 12px; font-weight:800; color:#4ade80;">61.9%</td>
                             <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.62x</td>
                             <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.93</td>
@@ -1847,7 +1950,9 @@
                             <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
                             <td style="padding:10px 12px; font-weight:700;">506</td>
                             <td style="padding:10px 12px;">9.7 /hari</td>
-                            <td style="padding:10px 12px; color:#4ade80;">303 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">203</span></td>
+                            <td style="padding:10px 12px; color:#4ade80;">303 <span style="color:#64748b;">/</span>
+                                <span style="color:#ef4444;">203</span>
+                            </td>
                             <td style="padding:10px 12px; font-weight:800; color:#4ade80;">59.9%</td>
                             <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.49x</td>
                             <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.78</td>
@@ -1859,7 +1964,9 @@
                             <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
                             <td style="padding:10px 12px; font-weight:700;">476</td>
                             <td style="padding:10px 12px;">9.2 /hari</td>
-                            <td style="padding:10px 12px; color:#4ade80;">280 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">196</span></td>
+                            <td style="padding:10px 12px; color:#4ade80;">280 <span style="color:#64748b;">/</span>
+                                <span style="color:#ef4444;">196</span>
+                            </td>
                             <td style="padding:10px 12px; font-weight:800; color:#4ade80;">58.8%</td>
                             <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.43x</td>
                             <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.70</td>
@@ -1871,7 +1978,9 @@
                             <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
                             <td style="padding:10px 12px; font-weight:700;">440</td>
                             <td style="padding:10px 12px;">8.5 /hari</td>
-                            <td style="padding:10px 12px; color:#4ade80;">271 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">169</span></td>
+                            <td style="padding:10px 12px; color:#4ade80;">271 <span style="color:#64748b;">/</span>
+                                <span style="color:#ef4444;">169</span>
+                            </td>
                             <td style="padding:10px 12px; font-weight:800; color:#4ade80;">61.6%</td>
                             <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.60x</td>
                             <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.91</td>
@@ -1883,7 +1992,9 @@
                             <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
                             <td style="padding:10px 12px; font-weight:700;">451</td>
                             <td style="padding:10px 12px;">8.7 /hari</td>
-                            <td style="padding:10px 12px; color:#4ade80;">266 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">185</span></td>
+                            <td style="padding:10px 12px; color:#4ade80;">266 <span style="color:#64748b;">/</span>
+                                <span style="color:#ef4444;">185</span>
+                            </td>
                             <td style="padding:10px 12px; font-weight:800; color:#4ade80;">59.0%</td>
                             <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.44x</td>
                             <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.71</td>
@@ -1895,7 +2006,9 @@
                             <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
                             <td style="padding:10px 12px; font-weight:700;">502</td>
                             <td style="padding:10px 12px;">9.7 /hari</td>
-                            <td style="padding:10px 12px; color:#4ade80;">284 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">218</span></td>
+                            <td style="padding:10px 12px; color:#4ade80;">284 <span style="color:#64748b;">/</span>
+                                <span style="color:#ef4444;">218</span>
+                            </td>
                             <td style="padding:10px 12px; font-weight:800; color:#4ade80;">56.6%</td>
                             <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.30x</td>
                             <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.55</td>
@@ -1907,7 +2020,9 @@
                             <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
                             <td style="padding:10px 12px; font-weight:700;">456</td>
                             <td style="padding:10px 12px;">8.8 /hari</td>
-                            <td style="padding:10px 12px; color:#4ade80;">263 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">193</span></td>
+                            <td style="padding:10px 12px; color:#4ade80;">263 <span style="color:#64748b;">/</span>
+                                <span style="color:#ef4444;">193</span>
+                            </td>
                             <td style="padding:10px 12px; font-weight:800; color:#4ade80;">57.7%</td>
                             <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.36x</td>
                             <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.63</td>
@@ -1919,7 +2034,9 @@
                             <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
                             <td style="padding:10px 12px; font-weight:700;">489</td>
                             <td style="padding:10px 12px;">9.4 /hari</td>
-                            <td style="padding:10px 12px; color:#4ade80;">292 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">196</span></td>
+                            <td style="padding:10px 12px; color:#4ade80;">292 <span style="color:#64748b;">/</span>
+                                <span style="color:#ef4444;">196</span>
+                            </td>
                             <td style="padding:10px 12px; font-weight:800; color:#4ade80;">59.7%</td>
                             <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.49x</td>
                             <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.77</td>
@@ -1931,7 +2048,9 @@
                             <td style="padding:10px 12px; color:#94a3b8;">5.000 M15 (3 Bulan)</td>
                             <td style="padding:10px 12px; font-weight:700;">512</td>
                             <td style="padding:10px 12px;">9.8 /hari</td>
-                            <td style="padding:10px 12px; color:#4ade80;">280 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">232</span></td>
+                            <td style="padding:10px 12px; color:#4ade80;">280 <span style="color:#64748b;">/</span>
+                                <span style="color:#ef4444;">232</span>
+                            </td>
                             <td style="padding:10px 12px; font-weight:800; color:#4ade80;">54.7%</td>
                             <td style="padding:10px 12px; font-weight:700; color:#38bdf8;">1.21x</td>
                             <td style="padding:10px 12px; font-weight:700; color:#c084fc;">1.44</td>
@@ -1944,7 +2063,8 @@
                             <td style="padding:12px; color:#f8fafc;">50.000 M15 (~1.5 Tahun)</td>
                             <td style="padding:12px; color:#f8fafc;">483.3</td>
                             <td style="padding:12px; color:#f8fafc;">9.3 /hari</td>
-                            <td style="padding:12px; color:#4ade80;">284.2 <span style="color:#64748b;">/</span> <span style="color:#ef4444;">199.0</span></td>
+                            <td style="padding:12px; color:#4ade80;">284.2 <span style="color:#64748b;">/</span> <span
+                                    style="color:#ef4444;">199.0</span></td>
                             <td style="padding:12px; color:#4ade80; font-size:13px;">58.8%</td>
                             <td style="padding:12px; color:#38bdf8;">1.44x</td>
                             <td style="padding:12px; color:#c084fc; font-size:13px;">1.71</td>
@@ -1955,8 +2075,12 @@
                 </table>
             </div>
 
-            <div style="margin-top:16px; padding:12px; background:rgba(34,197,94,0.1); border-left:4px solid #22c55e; border-radius:4px; font-size:11px; color:#cbd5e1;">
-                <strong>Kesimpulan Uji Kestabilan 10 Data Dummy:</strong> Seluruh 10 dari 10 dataset sintetis membuktikan profitabilitas tinggi dan konsisten (100% Profit, Net rata-rata +$952.97 USD / +190.6% ROI pada modal $500, dengan rata-rata 9.3 trade/hari atau 100 trade terkumpul dalam 10-11 hari). Max Drawdown terkendali aman. Seluruh pengujian berjalan murni 1 posisi (max_pos = 1) dan lot 0.01 tetap.
+            <div
+                style="margin-top:16px; padding:12px; background:rgba(34,197,94,0.1); border-left:4px solid #22c55e; border-radius:4px; font-size:11px; color:#cbd5e1;">
+                <strong>Kesimpulan Uji Kestabilan 10 Data Dummy:</strong> Seluruh 10 dari 10 dataset sintetis
+                membuktikan profitabilitas tinggi dan konsisten (100% Profit, Net rata-rata +$952.97 USD / +190.6% ROI
+                pada modal $500, dengan rata-rata 9.3 trade/hari atau 100 trade terkumpul dalam 10-11 hari). Max
+                Drawdown terkendali aman. Seluruh pengujian berjalan murni 1 posisi (max_pos = 1) dan lot 0.01 tetap.
             </div>
         </div>
     </div>
@@ -1971,4 +2095,5 @@
     </script>
 
 </body>
+
 </html>

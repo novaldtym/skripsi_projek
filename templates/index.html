@@ -74,7 +74,7 @@
                 <!-- Navigation Group: Menu -->
                 <div class="flex flex-col gap-1.5">
                     <span class="nav-group-title">Menu</span>
-                    <a class="nav-link-item cursor-pointer" data-tab="models" onclick="switchTab('models')">
+                    <a class="nav-link-item cursor-pointer" id="nav-item-models" data-tab="models" onclick="switchTab('models')">
                         <svg class="w-5 h-5 flex-shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                             <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
@@ -87,15 +87,8 @@
                         <img src="/static/icons/LOGO RECAP TRANSAKSI.png" class="w-5 h-5 object-contain flex-shrink-0 nav-icon-img" alt="Recap Transaksi" />
                         <span>Recap Transaksi</span>
                     </a>
-                    <a class="nav-link-item" data-tab="eval" onclick="switchTab('eval')">
-                        <img src="/static/icons/LOGO EVALUASI W L.png" class="w-5 h-5 object-contain flex-shrink-0 nav-icon-img" alt="Evaluasi W/L" />
-                        <span>Evaluasi W/L</span>
-                    </a>
-                    <a class="nav-link-item" data-tab="about" onclick="switchTab('about')">
-                        <img src="/static/icons/LOGO ABOUT.png" class="w-5 h-5 object-contain flex-shrink-0 nav-icon-img" alt="About" />
-                        <span>About</span>
-                    </a>
-                    <a class="nav-link-item cursor-pointer" onclick="openQrBarcodeModal()" title="Scan Barcode untuk Pantau di HP (Beda Jaringan)">
+
+                    <a class="nav-link-item cursor-pointer" id="nav-item-barcode" onclick="openQrBarcodeModal()" title="Scan Barcode untuk Pantau di HP (Beda Jaringan)">
                         <svg class="w-5 h-5 flex-shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="3" y="3" width="7" height="7"></rect>
                             <rect x="14" y="3" width="7" height="7"></rect>
@@ -106,7 +99,7 @@
                         <span>Barcode HP</span>
                         <span class="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ONLINE</span>
                     </a>
-                    <a class="nav-link-item cursor-pointer" data-tab="simulator" onclick="switchTab('simulator')" title="Simulator Replay Lilin & Analisis POV Multi-Model XAI">
+                    <a class="nav-link-item cursor-pointer" id="nav-item-simulator" data-tab="simulator" onclick="switchTab('simulator')" title="Simulator Replay Lilin & Analisis POV Multi-Model XAI">
                         <svg class="w-5 h-5 flex-shrink-0 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M3 3v18h18"></path>
                             <path d="M18 17V9"></path>
@@ -163,7 +156,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button onclick="openQrBarcodeModal()" class="w-9 h-9 rounded-xl bg-[var(--pill-bg)] border border-[var(--card-border)] flex items-center justify-center text-emerald-500 hover:bg-emerald-500/10 transition-all cursor-pointer" title="Scan Barcode HP">
+                    <button onclick="openQrBarcodeModal()" class="header-barcode-trigger w-9 h-9 rounded-xl bg-[var(--pill-bg)] border border-[var(--card-border)] flex items-center justify-center text-emerald-500 hover:bg-emerald-500/10 transition-all cursor-pointer" title="Scan Barcode HP">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="3" y="3" width="7" height="7"></rect>
                             <rect x="14" y="3" width="7" height="7"></rect>
@@ -183,7 +176,7 @@
             <!-- Top Right Notification Bell Pill with Slide Down Panel (Desktop Only) -->
             <div class="hidden lg:flex w-full justify-end items-center gap-3 px-8 pt-6 pb-2 pointer-events-none relative z-50">
                 <div class="pointer-events-auto">
-                    <button onclick="openQrBarcodeModal()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-[var(--card-bg)] shadow-md border border-[var(--card-border)] hover:border-emerald-500/50 hover:shadow-lg transition-all text-xs font-semibold text-[var(--text-primary)] cursor-pointer" title="Scan Barcode untuk Pantau di HP (Beda Jaringan)">
+                    <button onclick="openQrBarcodeModal()" class="header-barcode-trigger flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-[var(--card-bg)] shadow-md border border-[var(--card-border)] hover:border-emerald-500/50 hover:shadow-lg transition-all text-xs font-semibold text-[var(--text-primary)] cursor-pointer" title="Scan Barcode untuk Pantau di HP (Beda Jaringan)">
                         <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="3" y="3" width="7" height="7"></rect>
                             <rect x="14" y="3" width="7" height="7"></rect>
@@ -234,7 +227,7 @@
                 <!-- ═════════════════════════════════════════════════════════════════
                      PAGE 1: DASHBOARD (FIGMA 1:1 REVISED 2-COLUMN ASYMMETRIC GRID)
                      ═════════════════════════════════════════════════════════════════ -->
-                <section id="view-dashboard" class="tab-view block space-y-6">
+                <section id="view-dashboard" class="tab-view active-tab block space-y-6" style="display: block !important;">
                     <h1 class="text-3xl font-bold tracking-tight text-[var(--text-primary)]">Dashboard</h1>
 
                     <!-- TOP FULL CARD: PORTOFOLIO & STEPPED EQUITY CURVE -->
@@ -348,8 +341,8 @@
                                         <span class="text-sm font-semibold tracking-wide uppercase text-white/95">Balanced</span>
                                     </div>
                                     <div class="flex items-baseline justify-between mt-3">
-                                        <span class="text-4xl lg:text-5xl font-bold tracking-tight text-white" id="dash-balance">$500</span>
-                                        <span class="badge-pill bg-white/25 text-white text-xs font-bold px-3 py-1" id="dash-growth">▲ 10%</span>
+                                        <span class="text-4xl lg:text-5xl font-bold tracking-tight text-white" id="dash-balance">$500.00</span>
+                                        <span class="badge-pill bg-white/25 text-white text-xs font-bold px-3 py-1" id="dash-growth">▲ 0.0%</span>
                                     </div>
                                 </div>
 
@@ -363,12 +356,12 @@
                                         <span class="text-sm font-bold text-[var(--text-secondary)] uppercase">Total PnL</span>
                                     </div>
                                     <div class="mt-1">
-                                        <span class="text-4xl lg:text-5xl font-bold tracking-tight text-[#d32f2f]" id="dash-total-pnl">$-5,02</span>
+                                        <span class="text-4xl lg:text-5xl font-bold tracking-tight text-[#007a4d]" id="dash-total-pnl">+$0.00</span>
                                     </div>
                                     <div class="flex items-center justify-between pt-3 border-t border-[var(--table-border)] mt-2">
                                         <span class="font-bold text-[var(--text-primary)] text-sm">Profit Factor</span>
                                         <div class="w-10 h-10 rounded-full bg-[#2563eb] text-white flex items-center justify-center font-bold text-sm shadow-md" id="dash-profit-factor">
-                                            1.4
+                                            0.00
                                         </div>
                                     </div>
                                 </div>
@@ -384,10 +377,10 @@
                                         </div>
                                         <h3 class="font-bold text-[var(--text-primary)] text-base">Proggres Trade</h3>
                                     </div>
-                                    <span class="text-xs font-semibold text-[var(--text-muted)]" id="dash-progress-text">55 of 100</span>
+                                    <span class="text-xs font-semibold text-[var(--text-muted)]" id="dash-progress-text">0 of 100</span>
                                 </div>
                                 <div class="w-full h-2.5 rounded-full bg-[var(--pill-bg)] overflow-hidden mt-1">
-                                    <div class="h-full bg-[var(--accent-green)] rounded-full transition-all duration-700" id="dash-progress-bar" style="width: 55%;"></div>
+                                    <div class="h-full bg-[var(--accent-green)] rounded-full transition-all duration-700" id="dash-progress-bar" style="width: 0%;"></div>
                                 </div>
                             </div>
 
@@ -440,20 +433,20 @@
                                     <span class="text-sm font-bold text-[var(--text-secondary)] uppercase">Win Rate</span>
                                 </div>
                                 <div class="flex items-center gap-4 my-2">
-                                    <span class="text-5xl font-bold tracking-tight text-[var(--text-primary)]" id="dash-win-rate">50%</span>
+                                    <span class="text-5xl font-bold tracking-tight text-[var(--text-primary)]" id="dash-win-rate">0%</span>
                                     <div class="h-10 w-[2px] bg-[var(--table-border)]"></div>
                                     <div class="flex flex-col gap-1">
                                         <div class="flex items-center gap-2">
-                                            <span class="text-xl font-bold text-[#007a4d]" id="dash-win-count" title="Murni Menang (TP/Trailing)">12W</span>
-                                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-500/15 text-[var(--text-muted)]" id="dash-bep-count" title="Break-Even (Netral)">21 BEP</span>
-                                            <span class="text-xl font-bold text-[#b91c1c]" id="dash-loss-count" title="Murni Kalah (SL)">12L</span>
+                                            <span class="text-xl font-bold text-[#007a4d]" id="dash-win-count" title="Murni Menang (TP/Trailing)">0W</span>
+                                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-500/15 text-[var(--text-muted)]" id="dash-bep-count" title="Break-Even (Netral)">0 BEP</span>
+                                            <span class="text-xl font-bold text-[#b91c1c]" id="dash-loss-count" title="Murni Kalah (SL)">0L</span>
                                         </div>
                                         <span class="text-[10px] text-[var(--text-muted)] font-medium">*BEP dihitung Netral</span>
                                     </div>
                                 </div>
                                 <div class="flex items-center justify-between text-xs font-semibold text-[var(--text-muted)] pt-2 border-t border-[var(--table-border)]">
                                     <span id="dash-phase-label">Total Trade Selesai</span>
-                                    <span class="text-[var(--text-primary)] font-bold" id="dash-total-trades">45 Trades</span>
+                                    <span class="text-[var(--text-primary)] font-bold" id="dash-total-trades">0 Trades</span>
                                 </div>
                             </div>
 
@@ -517,7 +510,7 @@
                 <!-- ═════════════════════════════════════════════════════════════════
                      PAGE 2: M15 BOT VIEW (WITH CUSTOM TRADE TOGGLE & SCATTER STREAM)
                      ═════════════════════════════════════════════════════════════════ -->
-                <section id="view-m15" class="tab-view hidden space-y-6">
+                <section id="view-m15" class="tab-view hidden space-y-6" style="display: none !important;">
                     <h1 class="text-3xl font-bold tracking-tight text-[var(--text-primary)]">M15 Bot View</h1>
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -712,7 +705,7 @@
                 <!-- ═════════════════════════════════════════════════════════════════
                      PAGE 2B: M15 PRO BOT VIEW (57 FITUR & AI ADAPTIVE SNIPER)
                      ═════════════════════════════════════════════════════════════════ -->
-                <section id="view-m15_pro" class="tab-view hidden space-y-6">
+                <section id="view-m15_pro" class="tab-view hidden space-y-6" style="display: none !important;">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
                             <div class="flex items-center gap-3">
@@ -892,15 +885,15 @@
                 <!-- ═════════════════════════════════════════════════════════════════
                      PAGE 3: PROPRIETARY ENGINE (COMMERCIAL PRO - $500 ALOKASI MANDIRI)
                      ═════════════════════════════════════════════════════════════════ -->
-                <section id="view-proprietary" class="tab-view hidden space-y-6">
+                <section id="view-proprietary" class="tab-view hidden space-y-6" style="display: none !important;">
                     <!-- Clean Figma Header Banner & Sub-Navigation -->
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
                             <div class="flex items-center gap-3">
                                 <h1 class="text-3xl font-bold tracking-tight text-[var(--text-primary)]">Proprietary Bot View</h1>
-                                <span id="pro-header-badge" class="badge-pill bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-black">🏆 PRO 73F INSTITUTIONAL (REF 20)</span>
+                                <span id="pro-header-badge" class="badge-pill bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-black">🏆 PRO V28 LGBM+XGB (REF 28)</span>
                             </div>
-                            <p id="pro-header-sub" class="text-xs text-[var(--text-secondary)] mt-1">Boundary-Aware Multi-Zone Precision • 73 Fitur Institusional • Zero Outer Heuristics • Akun Exness #463897979 • Magic: 155701</p>
+                            <p id="pro-header-sub" class="text-xs text-[var(--text-secondary)] mt-1">NewDXY-97F Pure Causal • Scale-Invariant Zone-SL R:R 1:2.0 • Zero Outer Heuristics • Akun Exness #463897979 • Magic: 155701</p>
                         </div>
                         <!-- Clean Segmented Sub-Tab Switcher -->
                         <div class="flex items-center gap-1.5 p-1 bg-[var(--pill-bg)] rounded-2xl border border-[var(--card-border)] w-fit flex-shrink-0">
@@ -909,9 +902,6 @@
                             </button>
                             <button id="pro-subtab-rekap" onclick="switchProSubTab('rekap')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition-all text-[var(--text-muted)] hover:text-[var(--text-primary)]">
                                 Recap Transaksi PRO
-                            </button>
-                            <button id="pro-subtab-eval" onclick="switchProSubTab('eval')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition-all text-[var(--text-muted)] hover:text-[var(--text-primary)]">
-                                Evaluasi W/L PRO
                             </button>
                         </div>
                     </div>
@@ -950,7 +940,7 @@
                                         </div>
                                         <span class="text-sm font-bold text-[var(--text-secondary)] uppercase">Total PnL (PRO)</span>
                                     </div>
-                                    <span id="pro-dash-pf" class="text-xs font-bold text-[var(--text-muted)]">PF 2.72</span>
+                                    <span id="pro-dash-pf" class="text-xs font-bold text-[var(--text-muted)]">PF 0.00</span>
                                 </div>
                                 <div>
                                     <span class="text-3xl md:text-4xl font-black tracking-tight text-[#007a4d]" id="pro-dash-pnl">+$0.00</span>
@@ -994,8 +984,8 @@
                                     <span class="badge-pill bg-emerald-500/15 text-emerald-400 text-xs font-bold">Active</span>
                                 </div>
                                 <div>
-                                    <div class="text-base font-bold text-[var(--text-primary)]">Max Drawdown: <span id="pro-dash-max-dd" class="text-[#007a4d] font-black">$17.80</span> <span id="pro-dash-max-dd-pct" class="text-[10px] text-[var(--text-muted)]">(3.5%)</span></div>
-                                    <div class="text-[11px] text-[var(--text-muted)] font-medium mt-1">SL Ketat $5.00 • TP Dinamis • BEP +$0.30</div>
+                                    <div class="text-base font-bold text-[var(--text-primary)]">Max Drawdown: <span id="pro-dash-max-dd" class="text-[#007a4d] font-black">$0.00</span> <span id="pro-dash-max-dd-pct" class="text-[10px] text-[var(--text-muted)]">(0.0%)</span></div>
+                                    <div id="pro-risk-arch-sub" class="text-[11px] text-[var(--text-muted)] font-medium mt-1">Scale-Inv Zone-SL (Opsi 1) • R:R 1:2.0 • Gate Keeper &ge; 0.85</div>
                                 </div>
                             </div>
                         </div>
@@ -1013,7 +1003,7 @@
                                 <div class="flex flex-col items-center justify-center py-6 gap-2 text-[var(--text-muted)]">
                                     <svg class="w-10 h-10 opacity-30" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
                                     <span class="text-sm font-semibold">Tidak ada posisi aktif Proprietary</span>
-                                    <span class="text-xs">Engine V5.4 sedang memindai peluang micro-sniper...</span>
+                                    <span class="text-xs">Engine PRO-V28 aktif memindai peluang pasar...</span>
                                 </div>
                             </div>
                         </div>
@@ -1050,11 +1040,11 @@
                                     <div class="w-full flex flex-col gap-2 mb-3">
                                         <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--pill-bg)] border border-[var(--card-border)]">
                                             <span class="text-xs font-semibold text-[var(--text-secondary)]">Active Regime:</span>
-                                            <span id="pro-active-regime-text" class="text-xs font-bold text-emerald-400">TRIPLE-BARRIER BALANCED</span>
+                                            <span id="pro-active-regime-text" class="text-xs font-bold text-emerald-400">1-STAGE SCALE-INV (R:R 1:2.0)</span>
                                         </div>
                                         <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--pill-bg)] border border-[var(--card-border)]">
                                             <span class="text-xs font-semibold text-[var(--text-secondary)]">Engine Head:</span>
-                                            <span id="pro-active-head-badge" class="badge-pill bg-purple-500/20 text-purple-400 border border-purple-500/30 text-xs font-bold">PRO 79F SLANTED-RETEST</span>
+                                            <span id="pro-active-head-badge" class="badge-pill bg-purple-500/20 text-purple-400 border border-purple-500/30 text-xs font-bold">PRO V28 (60% LGBM + 40% XGB)</span>
                                         </div>
                                     </div>
 
@@ -1088,7 +1078,7 @@
 
                                     <h3 class="text-sm font-bold text-[var(--text-primary)] mt-3 mb-2 uppercase tracking-wider flex items-center justify-between">
                                         <span>AI Directional Bias (Model PRO)</span>
-                                        <span id="pro-active-model-badge" class="badge-pill bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">REF 21 (79F SLANTED RAY & RETEST)</span>
+                                        <span id="pro-active-model-badge" class="badge-pill bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">MODEL PRO AKTIF</span>
                                     </h3>
                                     
                                     <!-- PRO PURE AI MULTICLASS INFERENCE BARS -->
@@ -1156,23 +1146,23 @@
                                     <div class="flex flex-col gap-2.5 text-xs">
                                         <div class="flex items-center justify-between">
                                             <span class="font-semibold text-[var(--text-secondary)]">Model Berjalan:</span>
-                                            <span class="font-bold text-emerald-400 text-right max-w-[200px] truncate" id="pro-cfg-model-name">Model PRO 79F In-Model Slanted Ray & Breaker Retest (Ref 21)</span>
+                                            <span class="font-bold text-emerald-400 text-right max-w-[200px] truncate" id="pro-cfg-model-name">—</span>
                                         </div>
                                         <div class="flex items-center justify-between">
                                             <span class="font-semibold text-[var(--text-secondary)]">Jumlah Fitur:</span>
-                                            <span class="font-bold text-[var(--text-primary)]" id="pro-cfg-features">73 Fitur (Makro-Institusional + Geometri)</span>
+                                            <span class="font-bold text-[var(--text-primary)]" id="pro-cfg-features">—</span>
                                         </div>
                                         <div class="flex items-center justify-between">
                                             <span class="font-semibold text-[var(--text-secondary)]">Target Baku Model:</span>
-                                            <span class="font-bold text-emerald-400">TP +$8.50 (+85 pts) | SL -$6.50 (-65 pts)</span>
+                                            <span id="pro-cfg-tpsl" class="font-bold text-emerald-400">Scale-Inv R:R 1:2.0 (Zone-SL)</span>
                                         </div>
                                         <div class="flex items-center justify-between">
                                             <span class="font-semibold text-[var(--text-secondary)]">Ambang Keyakinan:</span>
-                                            <span class="font-bold text-blue-400">Normal &ge; 58% | Sniper &ge; 65%</span>
+                                            <span id="pro-cfg-thresh" class="font-bold text-blue-400">Margin |Buy-Sell| &ge; 8% | GK &ge; 0.85</span>
                                         </div>
                                         <div class="flex items-center justify-between">
                                             <span class="font-semibold text-[var(--text-secondary)]">Buku Jurnal Forward:</span>
-                                            <span class="font-bold text-[var(--text-muted)] font-mono text-[10px]" id="pro-cfg-excel">Laporan_Forward_Testing_PRO_73F_V20.xlsx</span>
+                                            <span class="font-bold text-[var(--text-muted)] font-mono text-[10px]" id="pro-cfg-excel">Laporan_Forward_Testing_PRO_V28.xlsx</span>
                                         </div>
                                     </div>
                                 </div>
@@ -1339,70 +1329,13 @@
                         </div>
                     </div>
 
-                    <!-- ─────────────────────────────────────────────────────────────
-                         SUB-VIEW 3: EVALUASI W/L PRO (DEDIKASI AUTOPSY PRO)
-                         ───────────────────────────────────────────────────────────── -->
-                    <div id="pro-subview-eval" class="space-y-6 hidden">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                            <div class="ui-card flex flex-col gap-2 p-5 border-t-4 border-t-emerald-500">
-                                <span class="text-xs font-semibold text-[var(--text-muted)] uppercase">Win Trade Analysis (TP)</span>
-                                <span class="text-3xl font-bold text-[#007a4d]" id="pro-eval-win-total">0 Trade</span>
-                                <p class="text-xs text-[var(--text-secondary)] mt-2">Target TP ekspansif +$8.50 s/d +$8.62 tercapai optimal pada setup sniper.</p>
-                            </div>
-                            <div class="ui-card flex flex-col gap-2 p-5 border-t-4 border-t-rose-500">
-                                <span class="text-xs font-semibold text-[var(--text-muted)] uppercase">Loss Autopsy (Fixed SL -$6.50)</span>
-                                <span class="text-3xl font-bold text-[#b91c1c]" id="pro-eval-loss-total">0 Trade</span>
-                                <p class="text-xs text-[var(--text-secondary)] mt-2">Kerugian terbatasi ketat -$6.28 s/d -$6.50, menjaga RRR asimetris positif 1:1.31.</p>
-                            </div>
-                            <div class="ui-card flex flex-col gap-2 p-5 border-t-4 border-t-amber-500">
-                                <span class="text-xs font-semibold text-[var(--text-muted)] uppercase">Capital Preservation (Auto BEP)</span>
-                                <span class="text-3xl font-bold text-amber-500" id="pro-eval-bep-total">0 Trade</span>
-                                <p class="text-xs text-[var(--text-secondary)] mt-2">Kunci profit +$0.30 saat floating mencapai +$2.20 menyelamatkan modal dari pembalikan arah.</p>
-                            </div>
-                            <div class="ui-card flex flex-col gap-2 p-5 border-t-4 border-t-purple-500">
-                                <span class="text-xs font-semibold text-[var(--text-muted)] uppercase">Validasi Model Murni (75 Menit)</span>
-                                <span class="text-3xl font-bold text-purple-400" id="pro-eval-micro-total">100% Selaras</span>
-                                <p class="text-xs text-[var(--text-secondary)] mt-2">Arah prediksi model pada candle ke-5 (75m horizon) searah dengan harga entry.</p>
-                            </div>
-                        </div>
-
-                        <div class="ui-card flex flex-col gap-4 p-5">
-                            <div class="flex items-center justify-between flex-wrap gap-2">
-                                <div>
-                                    <h3 class="text-lg font-bold text-[var(--text-primary)]">Inspeksi Transaksi Mendalam (Trade Autopsy PRO)</h3>
-                                    <p class="text-xs text-[var(--text-secondary)]">Diagnosa akurasi sinyal Triple Barrier, Shockwave Shield, dan evaluasi eksekusi micro sniper.</p>
-                                </div>
-                            </div>
-                            <div class="figma-table-container">
-                                <table class="figma-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Ticket</th>
-                                            <th>Waktu</th>
-                                            <th>Arah</th>
-                                            <th>Entry Price</th>
-                                            <th>Exit Price</th>
-                                            <th>PnL ($)</th>
-                                            <th>Hasil</th>
-                                            <th>Diagnosa &amp; Pelajaran Model PRO</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="pro-eval-diagnostics-tbody">
-                                        <tr>
-                                            <td colspan="8" class="text-center py-4 text-[var(--text-muted)]">Belum ada data evaluasi Proprietary PRO...</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
                 </section>
 
 
                 <!-- ═════════════════════════════════════════════════════════════════
                      PAGE 4: RECAP TRANSAKSI (16-COLUMN FULL DATA TABLE)
                      ═════════════════════════════════════════════════════════════════ -->
-                <section id="view-rekap" class="tab-view hidden space-y-6">
+                <section id="view-rekap" class="tab-view hidden space-y-6" style="display: none !important;">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <h1 class="text-3xl font-bold tracking-tight text-[var(--text-primary)]">Recap Transaksi</h1>
                         <!-- Segmented Pill Filter -->
@@ -1510,13 +1443,12 @@
                                         <th>Profit (USD)</th>
                                         <th>Saldo (USD)</th>
                                         <th>Hasil</th>
-                                        <th>Validasi Model (75M)</th>
                                         <th>Alasan Exit / Keterangan</th>
                                     </tr>
                                 </thead>
                                 <tbody id="rekap-trades-tbody">
                                     <tr>
-                                        <td colspan="17" class="text-center py-6 text-[var(--text-muted)]">Memuat riwayat transaksi forward testing...</td>
+                                        <td colspan="16" class="text-center py-6 text-[var(--text-muted)]">Memuat riwayat transaksi forward testing...</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -1525,423 +1457,13 @@
                 </section>
 
 
-                <!-- ═════════════════════════════════════════════════════════════════
-                     PAGE 5: EVALUASI W/L & TRADE AUTOPSY & HEAD-TO-HEAD
-                     ═════════════════════════════════════════════════════════════════ -->
-                <section id="view-eval" class="tab-view hidden space-y-6">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <h1 class="text-3xl font-bold tracking-tight text-[var(--text-primary)]">Evaluasi &amp; Komparasi Model</h1>
-                            <p class="text-xs text-[var(--text-secondary)] mt-1">Trade Autopsy mendalam dan evaluasi performa empiris model M15 Skripsi vs Model Proprietary PRO berbasis Arsitektur Kausal 65 Fitur &amp; Horizon 75 Menit</p>
-                        </div>
-                        <!-- Segmented Pill Tabs -->
-                        <div class="flex items-center gap-1.5 p-1 bg-[var(--pill-bg)] rounded-2xl border border-[var(--card-border)] w-fit">
-                            <button id="eval-seg-m15" onclick="setEvalSegment('m15')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition-all bg-[var(--card-bg)] text-[var(--text-primary)] shadow-sm">
-                                M15 Skripsi
-                            </button>
-                            <button id="eval-seg-pro" onclick="setEvalSegment('pro')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition-all text-[var(--text-muted)] hover:text-amber-400">
-                                🏆 M15 PRO
-                            </button>
-                            <button id="eval-seg-h2h" onclick="setEvalSegment('h2h')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition-all text-[var(--text-muted)] hover:text-purple-400">
-                                ⚔️ Head-to-Head
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- AUTOPSY CONTAINER (For M15 Standar & M15 PRO) -->
-                    <div id="eval-autopsy-container" class="space-y-6">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                            <div class="ui-card flex flex-col gap-2 p-5">
-                                <span class="text-xs font-semibold text-[var(--text-muted)] uppercase">Win Trade Analysis (TP)</span>
-                                <span class="text-3xl font-bold text-[#007a4d]" id="eval-win-total">Memuat...</span>
-                                <p class="text-xs text-[var(--text-secondary)] mt-2" id="eval-win-desc">Target Take Profit (TP) penuh tercapai optimal pada setup sniper.</p>
-                            </div>
-                            <div class="ui-card flex flex-col gap-2 p-5">
-                                <span class="text-xs font-semibold text-[var(--text-muted)] uppercase">Loss Autopsy</span>
-                                <span class="text-3xl font-bold text-[#b91c1c]" id="eval-loss-total">Memuat...</span>
-                                <p class="text-xs text-[var(--text-secondary)] mt-2" id="eval-loss-desc">Kerugian terbatasi secara disiplin oleh Dynamic Stop Loss ATR 14 tanpa slippage signifikan.</p>
-                            </div>
-                            <div class="ui-card flex flex-col gap-2 p-5">
-                                <span class="text-xs font-semibold text-[var(--text-muted)] uppercase">Capital Preservation (Auto BEP)</span>
-                                <span class="text-3xl font-bold text-amber-600" id="eval-bep-total">Memuat...</span>
-                                <p class="text-xs text-[var(--text-secondary)] mt-2" id="eval-bep-desc">Mekanisme auto BEP trailing mengamankan posisi dari pembalikan arah mendadak pasar emas.</p>
-                            </div>
-                            <div class="ui-card flex flex-col gap-2 p-5 border-l-4 border-l-emerald-500">
-                                <span class="text-xs font-semibold text-[var(--text-muted)] uppercase">Validasi Model Murni (75 Menit)</span>
-                                <span class="text-3xl font-bold text-emerald-600" id="eval-75m-total">Memuat...</span>
-                                <p class="text-xs text-[var(--text-secondary)] mt-2" id="eval-75m-desc">Arah prediksi model pada candle ke-5 (75m horizon) searah dengan harga entry.</p>
-                            </div>
-                        </div>
-
-                        <div class="ui-card flex flex-col gap-4 p-5">
-                            <div class="flex items-center justify-between flex-wrap gap-2">
-                                <div>
-                                    <h3 class="text-lg font-bold text-[var(--text-primary)]">Inspeksi Transaksi Mendalam (Trade Autopsy)</h3>
-                                    <p class="text-xs text-[var(--text-secondary)]">Diagnosa akurasi teknikal, konfluensi SMC/H4, dan evaluasi arah model pada candle ke-5 (75 menit).</p>
-                                </div>
-                                <span class="badge-pill bg-emerald-50 text-emerald-700 border border-emerald-300 font-semibold text-xs px-3 py-1">
-                                    🎯 75-Min Horizon Alignment
-                                </span>
-                            </div>
-                            <div class="figma-table-container">
-                                <table class="figma-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Ticket</th>
-                                            <th>Waktu</th>
-                                            <th>Tipe</th>
-                                            <th>Skenario Entry</th>
-                                            <th>Harga Entry</th>
-                                            <th>PnL ($)</th>
-                                            <th>Hasil</th>
-                                            <th>Validasi Model 75M</th>
-                                            <th>Diagnosa &amp; Evaluasi AI</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="eval-diagnostics-tbody">
-                                        <tr>
-                                            <td colspan="9" class="text-center py-4 text-[var(--text-muted)]">Memuat data diagnosa...</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- HEAD-TO-HEAD KOMPARASI CONTAINER (DYNAMIC MULTI-MODEL COMPARATOR) -->
-                    <div id="eval-h2h-container" class="hidden space-y-6">
-                        <!-- Model Selection Control Bar -->
-                        <div class="ui-card p-4 flex flex-col sm:flex-row items-center justify-between gap-4 bg-[var(--card-subtle-bg)]">
-                            <div class="flex items-center gap-2">
-                                <span class="text-sm font-bold text-[var(--text-primary)]">⚔️ Pilih Model yang Dikomparasikan:</span>
-                            </div>
-                            <div class="flex items-center gap-3 w-full sm:w-auto flex-wrap">
-                                <div class="flex items-center gap-2 flex-1 sm:flex-initial">
-                                    <span class="text-xs font-semibold text-blue-400">Model Kiri:</span>
-                                    <select id="h2h-select-left" class="pill-input text-xs font-bold" onchange="onH2HModelChange()">
-                                        <!-- Dynamically populated -->
-                                    </select>
-                                </div>
-                                <span class="text-xs font-black text-[var(--text-muted)]">VS</span>
-                                <div class="flex items-center gap-2 flex-1 sm:flex-initial">
-                                    <span class="text-xs font-semibold text-amber-400">Model Kanan:</span>
-                                    <select id="h2h-select-right" class="pill-input text-xs font-bold" onchange="onH2HModelChange()">
-                                        <!-- Dynamically populated -->
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Side-by-Side Comparison Cards -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <!-- Card Model Kiri -->
-                            <div class="ui-card p-6 flex flex-col justify-between border-t-4 border-t-blue-500">
-                                <div>
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-xs font-bold uppercase tracking-wider text-blue-400" id="h2h-left-badge">MODEL SKRIPSI AKTIF</span>
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/10 text-blue-300 border border-blue-500/20" id="h2h-left-arch-badge">65F Pure AI Causal</span>
-                                    </div>
-                                    <h3 class="text-xl font-black text-[var(--text-primary)] mt-1" id="h2h-left-title">M15 Skripsi (65 Fitur)</h3>
-                                    <p class="text-xs text-[var(--text-muted)] mt-1" id="h2h-left-desc">Akun Utama Exness #463897979 • 100% Bebas Kebocoran Data</p>
-
-                                    <div class="grid grid-cols-3 gap-3 my-6 text-center">
-                                        <div class="p-3 rounded-xl bg-[var(--card-subtle-bg)] border border-[var(--card-border)]">
-                                            <div class="text-[10px] text-[var(--text-muted)] font-semibold uppercase">Win Rate</div>
-                                            <div class="text-xl font-black text-[var(--text-primary)] mt-1" id="h2h-left-wr">--%</div>
-                                        </div>
-                                        <div class="p-3 rounded-xl bg-[var(--card-subtle-bg)] border border-[var(--card-border)]">
-                                            <div class="text-[10px] text-[var(--text-muted)] font-semibold uppercase">Total Trades</div>
-                                            <div class="text-xl font-black text-[var(--text-primary)] mt-1" id="h2h-left-trades">0 Posisi</div>
-                                        </div>
-                                        <div class="p-3 rounded-xl bg-[var(--card-subtle-bg)] border border-[var(--card-border)]">
-                                            <div class="text-[10px] text-[var(--text-muted)] font-semibold uppercase">Net Profit</div>
-                                            <div class="text-xl font-black text-[#007a4d] mt-1" id="h2h-left-pnl">+$0.00</div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="text-xs space-y-2 border-t border-[var(--card-border)] pt-4 text-[var(--text-secondary)]">
-                                    <div class="flex justify-between"><span>Risk / Reward:</span> <span class="font-semibold text-[var(--text-primary)]" id="h2h-left-rr">TP +$8.50 / SL -$6.50</span></div>
-                                    <div class="flex justify-between"><span>Filtrasi Hard Rule:</span> <span class="font-semibold text-emerald-400">Nonaktif (100% Pure Model Bebas Heuristik)</span></div>
-                                    <div class="flex justify-between"><span>Status Eksekusi:</span> <span class="font-semibold text-blue-400" id="h2h-left-status">Aktif Berjalan</span></div>
-                                </div>
-                            </div>
-
-                            <!-- Card Model Kanan -->
-                            <div class="ui-card p-6 flex flex-col justify-between border-t-4 border-t-amber-400 relative overflow-hidden">
-                                <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-amber-500/5 rounded-full pointer-events-none"></div>
-                                <div>
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-xs font-bold uppercase tracking-wider text-amber-400" id="h2h-right-badge">MODEL PRO AKTIF</span>
-                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30" id="h2h-right-arch-badge">Proven 65F Causal</span>
-                                    </div>
-                                    <h3 class="text-xl font-black text-[var(--text-primary)] mt-1 flex items-center gap-2" id="h2h-right-title">
-                                        <span>⭐ Model PRO Aktif</span>
-                                    </h3>
-                                    <p class="text-xs text-[var(--text-muted)] mt-1" id="h2h-right-desc">Akun Khusus Exness MT5Trial17 (#463897979 • Magic: 155701)</p>
-
-                                    <div class="grid grid-cols-3 gap-3 my-6 text-center">
-                                        <div class="p-3 rounded-xl bg-[var(--card-subtle-bg)] border border-[var(--card-border)]">
-                                            <div class="text-[10px] text-[var(--text-muted)] font-semibold uppercase">Win Rate</div>
-                                            <div class="text-xl font-black text-amber-400 mt-1" id="h2h-right-wr">--%</div>
-                                        </div>
-                                        <div class="p-3 rounded-xl bg-[var(--card-subtle-bg)] border border-[var(--card-border)]">
-                                            <div class="text-[10px] text-[var(--text-muted)] font-semibold uppercase">Total Trades</div>
-                                            <div class="text-xl font-black text-amber-400 mt-1" id="h2h-right-trades">0 Posisi</div>
-                                        </div>
-                                        <div class="p-3 rounded-xl bg-[var(--card-subtle-bg)] border border-[var(--card-border)]">
-                                            <div class="text-[10px] text-[var(--text-muted)] font-semibold uppercase">Net Profit</div>
-                                            <div class="text-xl font-black text-amber-400 mt-1" id="h2h-right-pnl">+$0.00</div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="text-xs space-y-2 border-t border-[var(--card-border)] pt-4 text-[var(--text-secondary)]">
-                                    <div class="flex justify-between"><span>Risk / Reward:</span> <span class="font-semibold text-emerald-400" id="h2h-right-rr">TP +$8.50 / SL -$6.50</span></div>
-                                    <div class="flex justify-between"><span>Filtrasi Hard Rule:</span> <span class="font-semibold text-emerald-400">Pure AI Institutional (Shockwave Crash Shield)</span></div>
-                                    <div class="flex justify-between"><span>Status Eksekusi:</span> <span class="font-semibold text-amber-400" id="h2h-right-status">Aktif Berjalan</span></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Dynamic Comparison Matrix Table -->
-                        <div class="ui-card p-6">
-                            <h3 class="text-sm font-bold text-[var(--text-primary)] uppercase tracking-wider mb-4 flex items-center gap-2">
-                                <span>⚖️</span> Matriks Perbandingan Komprehensif Antar Model
-                            </h3>
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-left text-xs">
-                                    <thead class="text-[var(--text-secondary)] border-b border-[var(--card-border)]">
-                                        <tr>
-                                            <th class="py-3">Dimensi Evaluasi</th>
-                                            <th id="h2h-th-left">Model Kiri</th>
-                                            <th id="h2h-th-right">Model Kanan</th>
-                                            <th>Signifikansi &amp; Metodologi</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="h2h-matrix-tbody" class="divide-y divide-[var(--card-border)]">
-                                        <tr>
-                                            <td colspan="4" class="text-center py-4 text-[var(--text-muted)]">Memuat perbandingan model...</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </section>
 
 
-                <!-- ═════════════════════════════════════════════════════════════════
-                     PAGE 6: ABOUT
-                     ═════════════════════════════════════════════════════════════════ -->
-                                <section id="view-about" class="tab-view hidden space-y-6">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div>
-                            <h1 class="text-3xl font-bold tracking-tight text-[var(--text-primary)]">About &amp; Arsitektur Model AI</h1>
-                            <p class="text-xs text-[var(--text-secondary)] mt-1">Dokumentasi komprehensif arsitektur Model Skripsi 65F Boundary-Aware (Ref 19) dan Model PRO 79F Institutional Slanted Ray (Ref 21). 100% In-Model Intelligence, bebas rule luar/heuristik, feature engineering kausal bebas data leakage, dan integrasi Exness MetaTrader 5.</p>
-                        </div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-bold">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                                Model Skripsi 65F Boundary-Aware (Ref 19)
-                            </span>
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-xs font-bold">
-                                Model PRO 79F Institutional (Ref 21)
-                            </span>
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 text-xs font-bold">
-                                100% Pure In-Model Intelligence
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- HERO SUMMARY CARD -->
-                    <div class="ui-card p-6 border-l-4 border-l-emerald-500 relative overflow-hidden">
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-                            <div class="p-3.5 rounded-xl bg-[var(--card-subtle-bg)] border border-[var(--card-border)]">
-                                <span class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider block">Peneliti / Pengembang</span>
-                                <span class="text-sm font-bold text-[var(--text-primary)] mt-1 block">Nouval Ditya Maheswara</span>
-                                <span class="text-[11px] text-[var(--text-secondary)]">NIM: 123230165 • S1 Informatika UPNVY</span>
-                            </div>
-                            <div class="p-3.5 rounded-xl bg-[var(--card-subtle-bg)] border border-[var(--card-border)]">
-                                <span class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider block">Instrumen &amp; Arsitektur</span>
-                                <span class="text-sm font-bold text-[var(--text-primary)] mt-1 block">XAUUSD (Gold Spot) • M15</span>
-                                <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Dual-Engine Paralel Independen (Pure AI)</span>
-                            </div>
-                            <div class="p-3.5 rounded-xl bg-[var(--card-subtle-bg)] border border-[var(--card-border)]">
-                                <span class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider block">Akun Live Forward Testing</span>
-                                <span class="text-sm font-mono font-bold text-emerald-600 dark:text-emerald-400 mt-1 block">Exness #463897979</span>
-                                <span class="text-[11px] text-[var(--text-secondary)]">Skripsi Magic: 123242 | PRO Magic: 155701</span>
-                            </div>
-                            <div class="p-3.5 rounded-xl bg-[var(--card-subtle-bg)] border border-[var(--card-border)]">
-                                <span class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider block">Forward Testing Live Performance</span>
-                                <span class="text-sm font-bold text-emerald-500 mt-1 block">Skripsi 71.4% (5W/2L) • PRO 66.7% (2W/1L)</span>
-                                <span class="text-[11px] text-[var(--text-secondary)]">Fixed TP +$8.50/+$8.62 • Fixed SL -$6.50/-$6.28 (RRR 1:1.31)</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 3 DETAILED COLUMNS -->
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 leading-relaxed text-xs">
-                        <!-- Column 1: Model Skripsi 65F Boundary-Aware -->
-                        <div class="ui-card p-6 flex flex-col gap-4">
-                            <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-3">
-                                <h3 class="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                                    <span>🧬</span> 1. Model Skripsi 65F Boundary-Aware (Ref 19)
-                                </h3>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">Ref 19 • 65 Fitur</span>
-                            </div>
-
-                            <div class="space-y-4 text-[var(--text-secondary)]">
-                                <div>
-                                    <div class="flex items-center gap-1.5 mb-1.5">
-                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                        <strong class="text-[var(--text-primary)] text-xs">In-Model Asymmetrical Cost Matrix</strong>
-                                    </div>
-                                    <ul class="list-disc pl-5 space-y-1 text-[11px]">
-                                        <li><strong>2.5x Ceiling Penalty:</strong> Memberikan penalti bobot loss 2.5x lipat pada prediksi BUY di dekat area resistensi overbought, memotong 100% jebakan false breakout pucuk langsung dari pohon keputusan LightGBM.</li>
-                                        <li><strong>2.2x Support Boost:</strong> Memberikan insentif 2.2x lipat pada sinyal pantulan reversal di area demand/support valid.</li>
-                                        <li><em>100% In-Model:</em> Tidak ada filter 'if-else' di luar bot. Seluruh proteksi tertanam dalam model probabilistik.</li>
-                                    </ul>
-                                </div>
-
-                                <div class="border-t border-[var(--card-border)] pt-3">
-                                    <div class="flex items-center gap-1.5 mb-1.5">
-                                        <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-                                        <strong class="text-[var(--text-primary)] text-xs">65 Fitur Kausal Bebas Data Leakage</strong>
-                                    </div>
-                                    <ul class="list-disc pl-5 space-y-1 text-[11px]">
-                                        <li><strong>Struktur SMC t-2:</strong> Order Block Bull/Bear, FVG, Liquidity Sweeps dihitung menggunakan lookback masa lalu murni tanpa lookahead bias.</li>
-                                        <li><strong>EMA Ribbon 9/26:</strong> Spread dinamis, slope percepatan tren, dan konfluensi pullback.</li>
-                                        <li><strong>Inter-Market DXY &amp; SMT POI:</strong> Divergensi korelasi negatif Dolar AS (DXY) terhadap Emas untuk konfirmasi momentum institusional.</li>
-                                        <li><strong>Makro &amp; MTF H1/H4:</strong> Filter rezim volatilitas, NFP/CPI week flag, dan keselarasan multi-timeframe.</li>
-                                    </ul>
-                                </div>
-
-                                <div class="border-t border-[var(--card-border)] pt-3">
-                                    <div class="flex items-center gap-1.5 mb-1.5">
-                                        <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                                        <strong class="text-[var(--text-primary)] text-xs">Buku Besar Forward Testing</strong>
-                                    </div>
-                                    <ul class="list-disc pl-5 space-y-1 text-[11px]">
-                                        <li>File Ledger: <code class="font-mono text-emerald-500">Laporan_Forward_Testing_Skripsi_65F_V19.xlsx</code></li>
-                                        <li>Magic Identification: <strong class="text-[var(--text-primary)]">123242</strong></li>
-                                        <li>Horizon Evaluasi: 5 Candle (75 Menit) untuk verifikasi deviasi arah prediksi empiris.</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Column 2: Model PRO 79F Institutional -->
-                        <div class="ui-card p-6 flex flex-col gap-4">
-                            <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-3">
-                                <h3 class="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                                    <span>⚡</span> 2. Model PRO 79F Institutional (Ref 21)
-                                </h3>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 border border-blue-500/20">Ref 21 • 79 Fitur</span>
-                            </div>
-
-                            <div class="space-y-4 text-[var(--text-secondary)]">
-                                <div>
-                                    <div class="flex items-center gap-1.5 mb-1.5">
-                                        <span class="w-2 h-2 rounded-full bg-blue-500"></span>
-                                        <strong class="text-[var(--text-primary)] text-xs">Slanted Ray &amp; Breaker Retest Channels (6 Fitur)</strong>
-                                    </div>
-                                    <ul class="list-disc pl-5 space-y-1 text-[11px]">
-                                        <li><strong>In-Model Slanted Trendline Angle:</strong> Menghitung kemiringan sudut tren diagonal multi-pivot M15 secara real-time di level matematis.</li>
-                                        <li><strong>Breaker Block Retest Proximity:</strong> Deteksi presisi fase retest pasca breakout blok order institusional sebelum entry dieksekusi.</li>
-                                        <li><strong>Multi-Pivot Channel Retest:</strong> Mengeliminasi false breakout diagonal pada fase konsolidasi menyempit (wedge/triangle).</li>
-                                    </ul>
-                                </div>
-
-                                <div class="border-t border-[var(--card-border)] pt-3">
-                                    <div class="flex items-center gap-1.5 mb-1.5">
-                                        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-                                        <strong class="text-[var(--text-primary)] text-xs">8 Institutional Boundary Features (Ref 20 Heritage)</strong>
-                                    </div>
-                                    <ul class="list-disc pl-5 space-y-1 text-[11px]">
-                                        <li><strong>Ceiling Danger Score &amp; Floor Confidence:</strong> Penilaian matematis probabilitas tembus plafon resistensi.</li>
-                                        <li><strong>Wick Rejection Intensity &amp; Volatility Factor:</strong> Mengukur rasio penolakan jarum sumbu candle pada level institusional.</li>
-                                    </ul>
-                                </div>
-
-                                <div class="border-t border-[var(--card-border)] pt-3">
-                                    <div class="flex items-center gap-1.5 mb-1.5">
-                                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                                        <strong class="text-[var(--text-primary)] text-xs">Buku Besar Forward Testing PRO</strong>
-                                    </div>
-                                    <ul class="list-disc pl-5 space-y-1 text-[11px]">
-                                        <li>File Ledger: <code class="font-mono text-blue-500">Laporan_Forward_Testing_PRO_79F_V21.xlsx</code></li>
-                                        <li>Magic Identification: <strong class="text-[var(--text-primary)]">155701</strong></li>
-                                        <li>Port Server Independen: 48903 (Proses terisolasi tanpa intervensi akun skripsi).</li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Column 3: Research Metadata -->
-                        <div class="ui-card p-6 flex flex-col gap-4">
-                            <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-3">
-                                <h3 class="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                                    <span>🎓</span> 3. Metadata Penelitian Skripsi
-                                </h3>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 border border-purple-500/20">S1 Informatika</span>
-                            </div>
-
-                            <div class="space-y-4 text-[var(--text-secondary)]">
-                                <div>
-                                    <strong class="text-[var(--text-primary)] text-xs block mb-1">Judul Skripsi</strong>
-                                    <p class="leading-relaxed text-[11px] bg-[var(--card-subtle-bg)] p-3 rounded-xl border border-[var(--card-border)] text-[var(--text-primary)] font-medium">
-                                        "Penerapan Algoritma LightGBM untuk Prediksi Probabilitas Arah Harga XAUUSD Berbasis Multi-Timeframe, Indeks Dolar AS (DXY), dan Makroekonomi"
-                                    </p>
-                                </div>
-
-                                <div class="border-t border-[var(--card-border)] pt-3 space-y-2 text-[11px]">
-                                    <div class="flex justify-between items-center py-1 border-b border-[var(--card-border)]/50">
-                                        <span class="text-[var(--text-muted)] font-medium">Peneliti:</span>
-                                        <span class="font-bold text-[var(--text-primary)]">Nouval Ditya Maheswara</span>
-                                    </div>
-                                    <div class="flex justify-between items-center py-1 border-b border-[var(--card-border)]/50">
-                                        <span class="text-[var(--text-muted)] font-medium">NIM / Program Studi:</span>
-                                        <span class="font-semibold text-[var(--text-primary)]">123230165 / S1 Informatika</span>
-                                    </div>
-                                    <div class="flex justify-between items-center py-1 border-b border-[var(--card-border)]/50">
-                                        <span class="text-[var(--text-muted)] font-medium">Institusi:</span>
-                                        <span class="font-semibold text-[var(--text-primary)]">UPN "Veteran" Yogyakarta</span>
-                                    </div>
-                                    <div class="flex justify-between items-center py-1 border-b border-[var(--card-border)]/50">
-                                        <span class="text-[var(--text-muted)] font-medium">Metode Validasi:</span>
-                                        <span class="font-semibold text-emerald-600 dark:text-emerald-400">Walk-Forward Live Testing (OOS)</span>
-                                    </div>
-                                    <div class="flex justify-between items-center py-1 border-b border-[var(--card-border)]/50">
-                                        <span class="text-[var(--text-muted)] font-medium">Target Pengujian:</span>
-                                        <span class="font-bold text-amber-500">100 Transaksi Forward Testing</span>
-                                    </div>
-                                    <div class="flex justify-between items-center py-1 border-b border-[var(--card-border)]/50">
-                                        <span class="text-[var(--text-muted)] font-medium">Akun Broker MT5:</span>
-                                        <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">Exness-MT5Trial17 (#463897979)</span>
-                                    </div>
-                                    <div class="flex justify-between items-center py-1 border-b border-[var(--card-border)]/50">
-                                        <span class="text-[var(--text-muted)] font-medium">Magic Numbers:</span>
-                                        <span class="font-mono font-bold text-[var(--text-primary)]">123242 (Skripsi) | 155701 (PRO)</span>
-                                    </div>
-                                    <div class="flex justify-between items-center py-1">
-                                        <span class="text-[var(--text-muted)] font-medium">Database Laporan:</span>
-                                        <span class="font-semibold text-blue-500">Excel Forward Testing Auto-Sync</span>
-                                    </div>
-                                </div>
-
-                                <div class="border-t border-[var(--card-border)] pt-3">
-                                    <div class="p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/20 text-[10px] text-emerald-700 dark:text-emerald-300 leading-relaxed">
-                                        💡 <strong>Sistem Terisolasi &amp; Tahan Kegagalan:</strong> Dilengkapi port lock single-instance (`port 48901 & 48903`), intelligent supervisor watchdog, dan sinkronisasi real-time tunnel statis bebas human-error.
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
 
                 <!-- ═════════════════════════════════════════════════════════════════
                      PAGE 7: AKUN & MODEL REGISTRY (MULTI-MODEL PROFILE)
                      ═════════════════════════════════════════════════════════════════ -->
-                <section id="view-models" class="tab-view hidden space-y-6">
+                <section id="view-models" class="tab-view hidden space-y-6" style="display: none !important;">
                     <!-- Title & Overview Header -->
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
@@ -2268,7 +1790,6 @@
                                             <th class="p-3 font-semibold">Profit (USD)</th>
                                             <th class="p-3 font-semibold">Saldo Akun</th>
                                             <th class="p-3 font-semibold">Hasil</th>
-                                            <th class="p-3 font-semibold">Validasi Model (75M)</th>
                                         </tr>
                                     </thead>
                                     <tbody id="model-trades-tbody" class="divide-y divide-[var(--card-border)]">
@@ -2330,7 +1851,7 @@
                 <!-- ═════════════════════════════════════════════════════════════════
                      PAGE 9: SIMULATOR POV & REPLAY KEPUTUSAN MULTI-MODEL AI (XAI)
                      ═════════════════════════════════════════════════════════════════ -->
-                <section id="view-simulator" class="tab-view hidden space-y-6">
+                <section id="view-simulator" class="tab-view hidden space-y-6" style="display: none !important;">
                     <!-- Top Title Card -->
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
@@ -2635,8 +2156,16 @@
         const evalSegH2h = document.getElementById('eval-seg-h2h');
 
         if (_presentationMode) {
-            // Sembunyikan Proprietary dari Nav & Dashboard
+            // Sembunyikan Proprietary, Akun & Model, Barcode HP, Simulator POV dari Nav & Dashboard
             if (navProp) navProp.classList.add('hidden');
+            const navModels = document.getElementById('nav-item-models');
+            if (navModels) navModels.classList.add('hidden');
+            const navBarcode = document.getElementById('nav-item-barcode');
+            if (navBarcode) navBarcode.classList.add('hidden');
+            const navSim = document.getElementById('nav-item-simulator');
+            if (navSim) navSim.classList.add('hidden');
+            document.querySelectorAll('.header-barcode-trigger').forEach(el => el.classList.add('hidden'));
+
             if (dashPropPod) dashPropPod.classList.add('hidden');
             if (dashGrid) {
                 dashGrid.classList.remove('grid-cols-2');
@@ -2647,8 +2176,8 @@
             if (evalSegPro) evalSegPro.classList.add('hidden');
             if (evalSegH2h) evalSegH2h.classList.add('hidden');
 
-            // Redirect jika user sedang di tab proprietary
-            if (typeof currentTab !== 'undefined' && currentTab === 'proprietary') {
+            // Redirect jika user sedang di tab proprietary / models / simulator
+            if (typeof currentTab !== 'undefined' && ['proprietary', 'models', 'simulator'].includes(currentTab)) {
                 switchTab('dashboard');
             }
 
@@ -2669,8 +2198,16 @@
                 }
             });
         } else {
-            // Tampilkan kembali Proprietary
+            // Tampilkan kembali Proprietary, Akun & Model, Barcode HP, Simulator POV
             if (navProp) navProp.classList.remove('hidden');
+            const navModels = document.getElementById('nav-item-models');
+            if (navModels) navModels.classList.remove('hidden');
+            const navBarcode = document.getElementById('nav-item-barcode');
+            if (navBarcode) navBarcode.classList.remove('hidden');
+            const navSim = document.getElementById('nav-item-simulator');
+            if (navSim) navSim.classList.remove('hidden');
+            document.querySelectorAll('.header-barcode-trigger').forEach(el => el.classList.remove('hidden'));
+
             if (dashPropPod) dashPropPod.classList.remove('hidden');
             if (dashGrid) {
                 dashGrid.classList.remove('grid-cols-1');
@@ -2736,7 +2273,7 @@
         const container = document.getElementById('live-positions-container');
         const countLabel = document.getElementById('live-pos-count-label');
         if (container) {
-            const skripsiPositions = positions.filter(p => p.engine === 'skripsi' || (!p.bot_tag.includes('PRO') && !p.bot_tag.includes('Proprietary')));
+            const skripsiPositions = positions.filter(p => p.engine === 'skripsi' || p.bot_tag.includes('Skripsi'));
             if (countLabel) countLabel.textContent = skripsiPositions.length + ' Posisi';
             if (skripsiPositions.length === 0) {
                 container.innerHTML = `

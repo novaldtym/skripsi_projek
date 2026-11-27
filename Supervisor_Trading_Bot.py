@@ -147,12 +147,14 @@ def main():
     restart_counters = {
         "m15": 0,
         "pro": 0,
-        "server": 0
+        "server": 0,
+        "tunnel": 0
     }
     last_restart_time = {
         "m15": 0.0,
         "pro": 0.0,
-        "server": 0.0
+        "server": 0.0,
+        "tunnel": 0.0
     }
     COOLDOWN = 20.0
 
@@ -186,6 +188,18 @@ def main():
                     restart_counters["pro"] += 1
                     log_event(f"🏆 [WATCHDOG] Bot PRO V6 Dual-Engine belum aktif! Menyalakan Bot PRO V6 (Ke-{restart_counters['pro']})...")
                     start_script_process("Eksekusi_Otomatis_Trading_Bot_M15_PRO.py", "bot_m15_pro_daemon.log")
+
+            # E. Pantau Ngrok Tunnel (agar link HP tidak pernah ERR_NGROK_3200 offline)
+            if is_port_in_use(5000) and not is_port_in_use(4040):
+                if now - last_restart_time["tunnel"] >= 30.0:
+                    last_restart_time["tunnel"] = now
+                    restart_counters["tunnel"] += 1
+                    log_event(f"🌐 [WATCHDOG] Ngrok Tunnel offline (Port 4040 mati)! Memicu auto-reconnect (Ke-{restart_counters['tunnel']})...")
+                    try:
+                        import urllib.request
+                        urllib.request.urlopen("http://127.0.0.1:5000/api/tunnel/restart", timeout=12).read()
+                    except Exception as te:
+                        log_event(f"⚠️ [WATCHDOG] Gagal trigger /api/tunnel/restart: {te}")
 
             time.sleep(5)
 

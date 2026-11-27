@@ -1,0 +1,742 @@
+[
+  {
+    "type": "h2",
+    "text": "2.1 Emas Spot Dunia (XAUUSD) dan Karakteristik Deret Waktu Finansial"
+  },
+  {
+    "type": "formula",
+    "text": "XAUUSD merupakan simbol yang umum digunakan untuk menunjukkan harga emas terhadap Dolar Amerika Serikat. Data harga XAUUSD dalam penelitian ini diperlakukan sebagai deret waktu finansial yang tersusun berdasarkan interval pengamatan 15 menit (M15). Setiap observasi merepresentasikan informasi harga pada suatu interval waktu dan mencakup atribut Open, High, Low, Close, serta atribut tambahan yang tersedia dari sumber data."
+  },
+  {
+    "type": "formula",
+    "text": "Deret waktu finansial memiliki karakteristik yang berbeda dari data yang diasumsikan independen dan identik distribusinya. Karakteristik tersebut antara lain perubahan rata-rata dan varians dari waktu ke waktu, fluktuasi ekstrem, serta pengelompokan volatilitas. Kondisi tersebut menyebabkan pemodelan harga finansial memerlukan perhatian terhadap transformasi data, pemilihan fitur, dan metode evaluasi yang mempertahankan urutan waktu."
+  },
+  {
+    "type": "formula",
+    "text": "Beberapa karakteristik deret waktu finansial yang relevan dengan penelitian ini adalah sebagai berikut."
+  },
+  {
+    "type": "formula",
+    "text": "**1. Ketakstasioneran (*Non-Stationarity*)**"
+  },
+  {
+    "type": "formula",
+    "text": "Ketakstasioneran merupakan kondisi ketika karakteristik statistik suatu deret waktu, seperti rata-rata dan varians, berubah sepanjang waktu. Harga nominal dapat menunjukkan kecenderungan tren sehingga pemodelan langsung terhadap harga perlu dilakukan secara hati-hati. Salah satu transformasi yang umum digunakan adalah imbal hasil logaritmik (*log return*), yang dirumuskan sebagai:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ R_t=\\ln\\left(\\frac{P_t}{P\\_{t-1}}\\right) \\"
+  },
+  {
+    "type": "formula",
+    "text": "Keterangan:"
+  },
+  {
+    "type": "formula",
+    "text": "- \\\\(R_t\\\\): imbal hasil logaritmik pada periode \\\\(t\\\\);\n- \\\\(P_t\\\\): harga penutupan pada periode \\\\(t\\\\);\n- \\\\(P\\_{t-1}\\\\): harga penutupan pada periode sebelumnya."
+  },
+  {
+    "type": "formula",
+    "text": "Transformasi tersebut menyatakan perubahan relatif harga dalam bentuk logaritmik. Penggunaannya tidak secara otomatis menjamin bahwa deret menjadi stasioner, sehingga sifat statistik hasil transformasi tetap perlu diperiksa."
+  },
+  {
+    "type": "formula",
+    "text": "**2. Rasio Sinyal terhadap Derau (*Signal-to-Noise Ratio*)**"
+  },
+  {
+    "type": "formula",
+    "text": "Data harga intraday dapat mengandung fluktuasi jangka pendek yang tidak selalu mencerminkan kecenderungan arah yang berkelanjutan. Kondisi ini menyulitkan pemisahan antara pola yang memiliki informasi prediktif dan variasi harga yang bersifat sementara. Oleh karena itu, penelitian ini menggunakan sejumlah fitur untuk merepresentasikan momentum, tren, volatilitas, dan struktur harga."
+  },
+  {
+    "type": "formula",
+    "text": "**3. Ekor Tebal dan Pengelompokan Volatilitas (*Fat Tails and Volatility Clustering*)**"
+  },
+  {
+    "type": "formula",
+    "text": "Imbal hasil instrumen finansial dapat menunjukkan frekuensi perubahan ekstrem yang lebih besar dibandingkan asumsi distribusi normal. Selain itu, volatilitas sering memperlihatkan pola pengelompokan, yaitu periode dengan fluktuasi tinggi cenderung diikuti periode dengan fluktuasi tinggi, sedangkan periode dengan fluktuasi rendah cenderung diikuti kondisi serupa. Karakteristik ini menjadi salah satu alasan penggunaan fitur volatilitas dalam penelitian."
+  },
+  {
+    "type": "h2",
+    "text": "2.2 Transmisi Intermarket Indeks Dolar AS (DXY)"
+  },
+  {
+    "type": "formula",
+    "text": "Indeks Dolar Amerika Serikat (DXY) merupakan indeks yang menggambarkan nilai relatif Dolar AS terhadap sekeranjang mata uang utama. Dalam penelitian ini, DXY digunakan sebagai sumber informasi intermarket karena harga emas XAUUSD dinyatakan dalam denominasi Dolar AS. Perubahan nilai Dolar dapat berkaitan dengan perubahan harga emas, sehingga informasi DXY berpotensi memberikan konteks tambahan dalam analisis arah harga."
+  },
+  {
+    "type": "formula",
+    "text": "Hubungan antara DXY dan XAUUSD tidak harus selalu bergerak berlawanan pada setiap periode. Hubungan tersebut dapat berubah mengikuti kondisi pasar, ekspektasi suku bunga, permintaan aset lindung nilai, dan faktor ekonomi lainnya. Oleh sebab itu, penelitian ini tidak menetapkan DXY sebagai penentu langsung arah harga emas. Informasi DXY direpresentasikan dalam bentuk fitur prediktor dan kontribusinya dievaluasi melalui proses pemodelan serta pengujian ablasi."
+  },
+  {
+    "type": "formula",
+    "text": "Fitur DXY yang digunakan mencakup informasi perubahan harga, tren, volatilitas, dan hubungan bergulir antara imbal hasil XAUUSD dan DXY. Seluruh fitur tersebut harus dibentuk dengan memperhatikan kesesuaian waktu agar nilai DXY yang digunakan pada suatu observasi tidak berasal dari informasi yang belum tersedia pada waktu prediksi."
+  },
+  {
+    "type": "h2",
+    "text": "2.3 Analisis Konteks Multi-Timeframe"
+  },
+  {
+    "type": "formula",
+    "text": "Analisis *multi-timeframe* merupakan pendekatan yang menggunakan informasi dari beberapa kerangka waktu untuk memperoleh gambaran pergerakan harga pada skala yang berbeda. Dalam penelitian ini, M15 digunakan sebagai kerangka waktu utama, sedangkan H1 dan H4 digunakan untuk membentuk fitur konteks tren."
+  },
+  {
+    "type": "formula",
+    "text": "Penggunaan kerangka waktu yang lebih tinggi bertujuan memberikan informasi tambahan mengenai kecenderungan pergerakan harga yang mungkin tidak terlihat pada pengamatan M15. Salah satu indikator yang digunakan untuk merepresentasikan kecenderungan tersebut adalah *Exponential Moving Average* (EMA). Perbandingan harga penutupan terhadap EMA serta hubungan antara EMA periode berbeda dapat digunakan untuk membentuk variabel yang menggambarkan kondisi tren."
+  },
+  {
+    "type": "formula",
+    "text": "Meskipun demikian, penggunaan data H1 dan H4 harus memperhatikan waktu penutupan lilin. Sebagai contoh, nilai penutupan H1 hanya dapat digunakan setelah interval H1 terkait selesai terbentuk. Dengan demikian, fitur *multi-timeframe* pada waktu keputusan tertentu harus berasal dari lilin H1 dan H4 yang telah selesai dan tersedia pada waktu tersebut."
+  },
+  {
+    "type": "h2",
+    "text": "2.4 Indikator Teknis dan Osilator Momentum"
+  },
+  {
+    "type": "formula",
+    "text": "Bagian ini sebaiknya memuat definisi dan rumus indikator secara konsisten. Gunakan rumus berikut jika memang sesuai dengan implementasi kode."
+  },
+  {
+    "type": "h3",
+    "text": "2.4.1 Exponential Moving Average (EMA)"
+  },
+  {
+    "type": "formula",
+    "text": "EMA merupakan rata-rata bergerak yang memberikan bobot lebih besar pada observasi terbaru. Faktor penghalusan dihitung sebagai:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ \\alpha=\\frac{2}{n+1} \\"
+  },
+  {
+    "type": "formula",
+    "text": "Nilai EMA dihitung secara rekursif:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ EMA_t=\\alpha C_t+(1-\\alpha)EMA\\_{t-1} \\"
+  },
+  {
+    "type": "formula",
+    "text": "Keterangan:"
+  },
+  {
+    "type": "formula",
+    "text": "- \\\\(n\\\\): periode perhitungan EMA;\n- \\\\(C_t\\\\): harga penutupan pada periode \\\\(t\\\\);\n- \\\\(\\alpha\\\\): faktor penghalusan."
+  },
+  {
+    "type": "formula",
+    "text": "Nilai awal EMA dapat diinisialisasi menggunakan rata-rata sederhana dari sejumlah observasi awal sesuai periode *warm-up* yang digunakan."
+  },
+  {
+    "type": "h3",
+    "text": "2.4.2 Relative Strength Index (RSI)"
+  },
+  {
+    "type": "formula",
+    "text": "RSI merupakan indikator momentum yang membandingkan rata-rata kenaikan dan penurunan harga selama periode tertentu."
+  },
+  {
+    "type": "formula",
+    "text": "Perubahan harga dihitung sebagai:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ \\Delta C_t=C_t-C\\_{t-1} \\"
+  },
+  {
+    "type": "formula",
+    "text": "Kenaikan dan penurunan harga:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ Gain_t=\\max(\\Delta C_t,0) \\"
+  },
+  {
+    "type": "formula",
+    "text": "\\ Loss_t=\\max(-\\Delta C_t,0) \\"
+  },
+  {
+    "type": "formula",
+    "text": "Rata-rata kenaikan dan penurunan dihitung menggunakan metode perataan Wilder:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ AvgGain_t=\\frac{(n-1)AvgGain\\_{t-1}+Gain_t}{n} \\"
+  },
+  {
+    "type": "formula",
+    "text": "\\ AvgLoss_t=\\frac{(n-1)AvgLoss\\_{t-1}+Loss_t}{n} \\"
+  },
+  {
+    "type": "formula",
+    "text": "Nilai RSI diperoleh melalui:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ RS_t=\\frac{AvgGain_t}{AvgLoss_t+\\varepsilon} \\"
+  },
+  {
+    "type": "formula",
+    "text": "\\ RSI_t=100-\\frac{100}{1+RS_t} \\"
+  },
+  {
+    "type": "formula",
+    "text": "dengan \\\\(\\varepsilon\\\\) sebagai konstanta kecil untuk menjaga stabilitas numerik."
+  },
+  {
+    "type": "h3",
+    "text": "2.4.3 Stochastic RSI"
+  },
+  {
+    "type": "formula",
+    "text": "Stochastic RSI mengukur posisi RSI saat ini terhadap nilai minimum dan maksimum RSI dalam jendela pengamatan tertentu."
+  },
+  {
+    "type": "formula",
+    "text": "\\ StochRSI_t= \\frac{RSI_t-\\min(RSI\\_{t-n+1:t})} {\\max(RSI\\_{t-n+1:t})-\\min(RSI\\_{t-n+1:t})+\\varepsilon} \\"
+  },
+  {
+    "type": "formula",
+    "text": "Jika hasil dinyatakan dalam skala 0–100, maka:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ StochRSI\\_{100,t}=100\\times StochRSI_t \\"
+  },
+  {
+    "type": "formula",
+    "text": "Apabila implementasi menggunakan garis %K dan %D, tuliskan juga periode penghalusan yang benar-benar digunakan."
+  },
+  {
+    "type": "h3",
+    "text": "2.4.4 Bollinger Bands"
+  },
+  {
+    "type": "formula",
+    "text": "Bollinger Bands membentuk batas atas dan batas bawah berdasarkan rata-rata bergerak serta simpangan baku harga."
+  },
+  {
+    "type": "formula",
+    "text": "\\ MB_t=SMA_n(C_t) \\"
+  },
+  {
+    "type": "formula",
+    "text": "\\ UB_t=MB_t+k\\sigma_t \\"
+  },
+  {
+    "type": "formula",
+    "text": "\\ LB_t=MB_t-k\\sigma_t \\"
+  },
+  {
+    "type": "formula",
+    "text": "Keterangan:"
+  },
+  {
+    "type": "formula",
+    "text": "- \\\\(MB_t\\\\): garis tengah;\n- \\\\(UB_t\\\\): batas atas;\n- \\\\(LB_t\\\\): batas bawah;\n- \\\\(\\sigma_t\\\\): simpangan baku harga dalam jendela \\\\(n\\\\);\n- \\\\(k\\\\): faktor pengali simpangan baku."
+  },
+  {
+    "type": "formula",
+    "text": "Posisi harga terhadap pita dapat dihitung sebagai:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ BBPos_t=\\frac{C_t-LB_t}{UB_t-LB_t+\\varepsilon} \\"
+  },
+  {
+    "type": "formula",
+    "text": "Lebar pita dapat dihitung sebagai:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ BBWidth_t=\\frac{UB_t-LB_t}{MB_t+\\varepsilon} \\"
+  },
+  {
+    "type": "h3",
+    "text": "2.4.5 Average True Range (ATR)"
+  },
+  {
+    "type": "formula",
+    "text": "True Range merupakan nilai maksimum dari tiga komponen rentang harga berikut:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ TR_t=\\max \\begin{cases} H_t-L_t\\\\\\ |H_t-C\\_{t-1}|\\\\\\ |L_t-C\\_{t-1}| \\end{cases} \\"
+  },
+  {
+    "type": "formula",
+    "text": "ATR dengan metode perataan Wilder dihitung sebagai:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ ATR\\_{n,t}= \\frac{(n-1)ATR\\_{n,t-1}+TR_t}{n} \\"
+  },
+  {
+    "type": "formula",
+    "text": "Normalisasi ATR terhadap harga penutupan:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ ATR\\\\\\_Pct_t=\\frac{ATR\\_{n,t}}{C_t+\\varepsilon} \\"
+  },
+  {
+    "type": "formula",
+    "text": "Pastikan rumus yang ditampilkan sesuai dengan metode perhitungan pada kode. Jangan mencampur ATR sederhana dengan ATR Wilder dalam satu penjelasan tanpa membedakannya."
+  },
+  {
+    "type": "h2",
+    "text": "2.5 Mikrostruktur Harga dan Smart Money Concepts"
+  },
+  {
+    "type": "formula",
+    "text": "Penelitian ini menggunakan sejumlah pola struktur harga yang dikenal dalam pendekatan *Smart Money Concepts* (SMC). Pola tersebut diterjemahkan menjadi variabel komputasi berdasarkan kondisi harga yang dapat diamati. Dengan demikian, setiap fitur SMC harus memiliki definisi matematis yang jelas, aturan waktu konfirmasi, dan batas pengamatan yang dapat direplikasi."
+  },
+  {
+    "type": "formula",
+    "text": "Penggunaan istilah seperti akumulasi institusional, distribusi institusional, atau perburuan likuiditas perlu dibatasi. Data OHLC saja tidak cukup untuk memastikan identitas atau niat pelaku pasar. Oleh karena itu, fitur SMC dalam penelitian ini diperlakukan sebagai indikator pola geometri dan struktur harga, bukan sebagai bukti aktivitas institusional."
+  },
+  {
+    "type": "h3",
+    "text": "2.5.1 Fair Value Gap (FVG)"
+  },
+  {
+    "type": "formula",
+    "text": "FVG merupakan pola ketidakseimbangan harga yang diidentifikasi melalui perbandingan rentang tiga lilin berurutan."
+  },
+  {
+    "type": "formula",
+    "text": "Bullish FVG:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ FVG^{Bull}\\_t= \\begin{cases} 1,& Low_t>High\\_{t-2}\\\\\\ 0,& \\text{lainnya} \\end{cases} \\"
+  },
+  {
+    "type": "formula",
+    "text": "Bearish FVG:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ FVG^{Bear}\\_t= \\begin{cases} 1,& High_t\\<Low\\_{t-2}\\\\\\ 0,& \\text{lainnya} \\end{cases} \\"
+  },
+  {
+    "type": "formula",
+    "text": "Ukuran celah bullish dapat dihitung sebagai:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ FVGGap^{Bull}\\_t= \\frac{Low_t-High\\_{t-2}}{C_t+\\varepsilon} \\"
+  },
+  {
+    "type": "formula",
+    "text": "Untuk bearish:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ FVGGap^{Bear}\\_t= \\frac{Low\\_{t-2}-High_t}{C_t+\\varepsilon} \\"
+  },
+  {
+    "type": "h3",
+    "text": "2.5.2 Order Block dengan Delayed Confirmation"
+  },
+  {
+    "type": "formula",
+    "text": "Order Block dalam penelitian ini direpresentasikan sebagai pola lilin yang memenuhi aturan tertentu berdasarkan lilin acuan dan lilin konfirmasi."
+  },
+  {
+    "type": "formula",
+    "text": "Salah satu bentuk definisi bullish yang tercantum dalam rancangan adalah:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ OB^{Bull}\\_t= \\begin{cases} 1,& (C\\_{t-2}\\<O\\_{t-2}) \\land(C\\_{t-1}>O\\_{t-1})\\\\\\ &\\land(|C\\_{t-1}-O\\_{t-1}|\\geq1.5\\\\,MeanBody\\_{20,t-1})\\\\\\ 0,&\\text{lainnya} \\end{cases} \\"
+  },
+  {
+    "type": "formula",
+    "text": "dengan:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ MeanBody\\_{20,t-1}= \\frac{1}{20}\\sum\\_{j=1}^{20}|C\\_{t-j}-O\\_{t-j}| \\"
+  },
+  {
+    "type": "formula",
+    "text": "Keterangan:"
+  },
+  {
+    "type": "formula",
+    "text": "- \\\\(O_t\\\\): harga pembukaan;\n- \\\\(C_t\\\\): harga penutupan;\n- \\\\(MeanBody\\_{20,t-1}\\\\): rata-rata ukuran tubuh lilin pada jendela sebelumnya."
+  },
+  {
+    "type": "formula",
+    "text": "Rumus ini perlu dicocokkan dengan implementasi kode, khususnya apakah lilin konfirmasi benar-benar \\\\(t-1\\\\) dan apakah fitur baru tersedia pada keputusan di awal \\\\(t\\\\)."
+  },
+  {
+    "type": "h3",
+    "text": "2.5.3 Break of Structure dan Change of Character"
+  },
+  {
+    "type": "formula",
+    "text": "BOS dan CHoCH digunakan untuk merepresentasikan kondisi penembusan struktur harga. Penentuan titik *swing high* dan *swing low* harus menggunakan jendela pengamatan yang ditetapkan serta aturan konfirmasi yang jelas."
+  },
+  {
+    "type": "formula",
+    "text": "BOS dapat didefinisikan sebagai kondisi ketika harga penutupan menembus titik struktur sebelumnya searah dengan kecenderungan tren. CHoCH dapat didefinisikan sebagai kondisi ketika harga menembus titik struktur yang berlawanan dengan kecenderungan sebelumnya."
+  },
+  {
+    "type": "formula",
+    "text": "Jangan menuliskan bahwa suatu pola BOS atau CHoCH telah terkonfirmasi pada waktu \\\\(t\\\\) jika titik *swing* yang digunakan baru dapat diketahui setelah beberapa lilin berikutnya. Waktu konfirmasi harus dimasukkan dalam definisi fitur."
+  },
+  {
+    "type": "h3",
+    "text": "2.5.4 Liquidity Sweep"
+  },
+  {
+    "type": "formula",
+    "text": "*Liquidity Sweep* dalam penelitian ini direpresentasikan sebagai kondisi ketika harga menembus level tertinggi atau terendah pada jendela sebelumnya, tetapi harga penutupan kembali berada di dalam rentang yang telah ditentukan."
+  },
+  {
+    "type": "formula",
+    "text": "Contoh definisi *sweep high*:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ SweepHigh_t= \\begin{cases} 1,&H_t>PrevHigh_t\\land C_t\\<PrevHigh_t\\\\\\ 0,&\\text{lainnya} \\end{cases} \\"
+  },
+  {
+    "type": "formula",
+    "text": "Contoh definisi *sweep low*:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ SweepLow_t= \\begin{cases} 1,&L_t\\<PrevLow_t\\land C_t>PrevLow_t\\\\\\ 0,&\\text{lainnya} \\end{cases} \\"
+  },
+  {
+    "type": "formula",
+    "text": "dengan \\\\(PrevHigh_t\\\\) dan \\\\(PrevLow_t\\\\) merupakan level tertinggi dan terendah dari jendela historis yang tidak memasukkan data masa depan."
+  },
+  {
+    "type": "h2",
+    "text": "2.6 Kebocoran Data dan Integritas Temporal"
+  },
+  {
+    "type": "formula",
+    "text": "Kebocoran data (*data leakage*) terjadi ketika informasi yang seharusnya tidak tersedia pada waktu pelatihan atau prediksi ikut digunakan dalam pembentukan fitur, pemrosesan data, atau evaluasi model. Dalam pemodelan deret waktu, salah satu bentuk kebocoran yang perlu diperhatikan adalah penggunaan informasi dari periode setelah waktu keputusan."
+  },
+  {
+    "type": "formula",
+    "text": "Pada penelitian ini, integritas temporal dijaga melalui pembentukan fitur berdasarkan data yang telah tersedia, penyelarasan data intermarket secara kronologis, serta pemisahan dataset berdasarkan urutan waktu. Selain itu, karena label dibentuk menggunakan lintasan harga hingga horizon tertentu, pembagian data perlu memperhatikan kemungkinan tumpang tindih rentang label di sekitar batas partisi."
+  },
+  {
+    "type": "formula",
+    "text": "Penerapan purging dimaksudkan untuk mengeluarkan observasi yang rentang informasi labelnya berpotensi beririsan dengan bagian data lain. Lebar purging harus ditentukan berdasarkan definisi horizon label dan indeks partisi yang benar-benar digunakan. Prosedur ini mengurangi risiko tumpang tindih label, tetapi tidak menghilangkan seluruh bentuk ketergantungan statistik yang secara alami terdapat pada deret waktu."
+  },
+  {
+    "type": "formula",
+    "text": "\\ P=\\\\{i\\mid i\\_{\\text{awal}}\\leq i\\leq i\\_{\\text{akhir}}\\\\} \\"
+  },
+  {
+    "type": "formula",
+    "text": "\\ N\\_{\\text{purge}}=i\\_{\\text{akhir}}-i\\_{\\text{awal}}+1 \\"
+  },
+  {
+    "type": "formula",
+    "text": "Nilai \\\\(i\\_{\\text{awal}}\\\\) dan \\\\(i\\_{\\text{akhir}}\\\\) harus diisi berdasarkan indeks yang benar-benar dikeluarkan program. Jangan menggunakan rumus simetris sebelum definisi batasnya dipastikan."
+  },
+  {
+    "type": "h2",
+    "text": "2.7 Formulasi Masalah Klasifikasi Triple Barrier"
+  },
+  {
+    "type": "formula",
+    "text": "Penelitian ini memformulasikan prediksi arah harga sebagai permasalahan klasifikasi probabilistik tiga kelas. Pendekatan ini digunakan untuk mengelompokkan lintasan harga berdasarkan batas keuntungan, batas kerugian, dan batas waktu pengamatan. Metode yang digunakan adalah *Triple Barrier*, yang menentukan label berdasarkan batas pertama yang tersentuh selama horizon pengamatan."
+  },
+  {
+    "type": "formula",
+    "text": "Misalkan \\\\(P_t\\\\) merupakan harga acuan pada waktu \\\\(t\\\\), sedangkan \\\\(H\\\\) merupakan horizon pengamatan. Batas atas dan batas bawah ditentukan berdasarkan jarak yang telah ditetapkan. Waktu sentuh pertama batas atas dapat dituliskan sebagai:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ \\tau_U=\\inf\\\\{\\Delta t\\in(0,H]\\mid High\\_{t+\\Delta t}\\geq U_t\\\\} \\"
+  },
+  {
+    "type": "formula",
+    "text": "Waktu sentuh pertama batas bawah:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ \\tau_L=\\inf\\\\{\\Delta t\\in(0,H]\\mid Low\\_{t+\\Delta t}\\leq L_t\\\\} \\"
+  },
+  {
+    "type": "formula",
+    "text": "Batas vertikal ditetapkan pada:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ \\tau_V=H \\"
+  },
+  {
+    "type": "formula",
+    "text": "Label ditentukan berdasarkan batas yang pertama kali tersentuh sesuai aturan pelabelan yang digunakan. Apabila tidak terdapat batas arah yang tersentuh hingga batas vertikal, label ditentukan sebagai Noise. Jika batas atas dan batas bawah terindikasi tersentuh dalam lilin yang sama, urutan intralilin tidak dapat diketahui hanya dari data OHLC. Oleh karena itu, penelitian harus menetapkan aturan konservatif yang konsisten untuk menangani kondisi tersebut."
+  },
+  {
+    "type": "h2",
+    "text": "2.8 LightGBM"
+  },
+  {
+    "type": "h3",
+    "text": "2.8.1 Gradient Boosting dan Fungsi Objektif Multikelas"
+  },
+  {
+    "type": "formula",
+    "text": "LightGBM merupakan implementasi *Gradient Boosting Decision Tree* yang membangun ansambel pohon keputusan secara bertahap untuk meminimalkan fungsi kerugian. Dalam penelitian ini, model digunakan untuk klasifikasi tiga kelas, yaitu Noise, Buy, dan Sell."
+  },
+  {
+    "type": "formula",
+    "text": "Fungsi objektif klasifikasi multikelas menggunakan *cross-entropy loss*:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ \\mathcal{L} =-\\sum\\_{i=1}^{N}\\sum\\_{k=0}^{K-1} y\\_{i,k}\\ln(p\\_{i,k}) \\"
+  },
+  {
+    "type": "formula",
+    "text": "dengan:"
+  },
+  {
+    "type": "formula",
+    "text": "- \\\\(N\\\\): jumlah observasi;\n- \\\\(K\\\\): jumlah kelas, yaitu 3;\n- \\\\(y\\_{i,k}\\\\): label aktual dalam bentuk *one-hot encoding*;\n- \\\\(p\\_{i,k}\\\\): probabilitas prediksi untuk kelas \\\\(k\\\\)."
+  },
+  {
+    "type": "formula",
+    "text": "Probabilitas kelas diperoleh melalui fungsi Softmax:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ p\\_{i,k}= \\frac{\\exp(z\\_{i,k})} {\\sum\\_{j=0}^{K-1}\\exp(z\\_{i,j})} \\"
+  },
+  {
+    "type": "formula",
+    "text": "dengan \\\\(z\\_{i,k}\\\\) sebagai skor logit untuk kelas \\\\(k\\\\)."
+  },
+  {
+    "type": "formula",
+    "text": "Untuk kasus tiga kelas, probabilitas memenuhi:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ p\\_{i,0}+p\\_{i,1}+p\\_{i,2}=1 \\"
+  },
+  {
+    "type": "formula",
+    "text": "Gradien terhadap logit untuk kelas \\\\(k\\\\) adalah:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ g\\_{i,k}=p\\_{i,k}-y\\_{i,k} \\"
+  },
+  {
+    "type": "formula",
+    "text": "Untuk pendekatan diagonal Hessian yang umum digunakan dalam optimasi pohon multikelas:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ h\\_{i,k}=p\\_{i,k}(1-p\\_{i,k}) \\"
+  },
+  {
+    "type": "h3",
+    "text": "2.8.2 Regularisasi Pohon"
+  },
+  {
+    "type": "formula",
+    "text": "Kompleksitas pohon dapat dikendalikan menggunakan fungsi regularisasi:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ \\Omega(f)=\\gamma T+ \\frac{1}{2}\\lambda\\sum\\_{j=1}^{T}w_j^2+ \\alpha\\sum\\_{j=1}^{T}|w_j| \\"
+  },
+  {
+    "type": "formula",
+    "text": "dengan:"
+  },
+  {
+    "type": "formula",
+    "text": "- \\\\(T\\\\): jumlah daun pada pohon;\n- \\\\(w_j\\\\): bobot pada daun ke-\\\\(j\\\\);\n- \\\\(\\gamma\\\\): penalti kompleksitas pohon;\n- \\\\(\\lambda\\\\): koefisien regularisasi L2;\n- \\\\(\\alpha\\\\): koefisien regularisasi L1."
+  },
+  {
+    "type": "formula",
+    "text": "Fungsi objektif pada iterasi boosting ke-\\\\(t\\\\) dapat dinyatakan sebagai:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ \\mathcal{L}^{(t)} = \\sum\\_{i=1}^{N} l(y_i,\\hat{y}\\_i^{(t-1)}+f_t(x_i)) +\\Omega(f_t) \\"
+  },
+  {
+    "type": "formula",
+    "text": "LightGBM menggunakan pendekatan aproksimasi untuk mengoptimalkan penambahan pohon pada setiap iterasi. Penjelasan mengenai implementasi GOSS dan EFB dapat dipertahankan, tetapi hindari menyebut bahwa keduanya selalu menghasilkan percepatan tertentu tanpa hasil pengujian."
+  },
+  {
+    "type": "h3",
+    "text": "2.8.3 Model Pembanding"
+  },
+  {
+    "type": "formula",
+    "text": "Model pembanding yang digunakan dalam penelitian ini adalah Random Forest, XGBoost, dan Dummy Classifier. Random Forest digunakan sebagai metode ansambel berbasis *bagging*, XGBoost sebagai metode *gradient boosting*, sedangkan Dummy Classifier digunakan sebagai tolok ukur dasar untuk menilai apakah model pembelajaran mesin menghasilkan kinerja yang lebih informatif daripada strategi prediksi sederhana."
+  },
+  {
+    "type": "formula",
+    "text": "Perbandingan dilakukan menggunakan pembagian data dan metrik evaluasi yang setara. Hasil perbandingan tidak hanya ditentukan berdasarkan satu metrik, tetapi juga mempertimbangkan kinerja klasifikasi dan kualitas estimasi probabilitas."
+  },
+  {
+    "type": "h2",
+    "text": "2.9 Prediksi Selektif dengan Opsi Tolak"
+  },
+  {
+    "type": "formula",
+    "text": "Prediksi selektif merupakan pendekatan klasifikasi yang memungkinkan model menolak memberikan keputusan apabila kriteria kelayakan prediksi tidak terpenuhi. Dalam penelitian ini, mekanisme tersebut digunakan untuk membedakan keluaran prediksi model dari keputusan akhir sistem pendukung keputusan."
+  },
+  {
+    "type": "formula",
+    "text": "Misalkan probabilitas kelas Buy dan Sell masing-masing adalah \\\\(P(Buy\\mid x)\\\\) dan \\\\(P(Sell\\mid x)\\\\). Margin arah didefinisikan sebagai:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ M(x)=|P(Buy\\mid x)-P(Sell\\mid x)| \\"
+  },
+  {
+    "type": "formula",
+    "text": "Keputusan selektif dapat dirumuskan sebagai:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ f(x)= \\begin{cases} BUY,&P(Buy\\mid x)-P(Sell\\mid x)\\geq\\theta\\\\\\ &\\land GK\\\\\\_Vol\\\\\\_Ratio(x)\\geq\\gamma\\\\\\ SELL,&P(Sell\\mid x)-P(Buy\\mid x)\\geq\\theta\\\\\\ &\\land GK\\\\\\_Vol\\\\\\_Ratio(x)\\geq\\gamma\\\\\\ STANDBY,&\\text{lainnya} \\end{cases} \\"
+  },
+  {
+    "type": "formula",
+    "text": "dengan:"
+  },
+  {
+    "type": "formula",
+    "text": "- \\\\(\\theta\\\\): ambang margin probabilitas;\n- \\\\(\\gamma\\\\): ambang fitur volatilitas;\n- \\\\(GK\\\\\\_Vol\\\\\\_Ratio\\\\): rasio volatilitas Garman-Klass sesuai definisi fitur yang digunakan."
+  },
+  {
+    "type": "formula",
+    "text": "Nilai ambang yang tercantum pada rancangan penelitian adalah \\\\(\\theta=0{,}08\\\\) dan \\\\(\\gamma=0{,}85\\\\). Kedua nilai tersebut harus dijelaskan berdasarkan proses penetapannya. Apabila dipilih melalui pengujian, jelaskan bahwa proses pemilihan dilakukan pada data validasi dan bukan dengan mengoptimalkan hasil pada data uji."
+  },
+  {
+    "type": "formula",
+    "text": "Perlu diperhatikan bahwa keluaran Softmax merupakan probabilitas prediksi model, tetapi tidak otomatis berarti probabilitas tersebut telah terkalibrasi. Klaim kalibrasi memerlukan pengujian tersendiri."
+  },
+  {
+    "type": "h2",
+    "text": "2.10 Metrik Evaluasi"
+  },
+  {
+    "type": "formula",
+    "text": "Gunakan rumus berikut dan hapus rumus akurasi biner yang masih muncul pada naskah."
+  },
+  {
+    "type": "formula",
+    "text": "**1. Accuracy**"
+  },
+  {
+    "type": "formula",
+    "text": "\\ Accuracy=\\frac{1}{N}\\sum\\_{i=1}^{N} I(\\hat{y}\\_i=y_i) \\"
+  },
+  {
+    "type": "formula",
+    "text": "**2. Precision untuk kelas&#x20;**\\\\(c\\\\)"
+  },
+  {
+    "type": "formula",
+    "text": "\\ Precision_c=\\frac{TP_c}{TP_c+FP_c} \\"
+  },
+  {
+    "type": "formula",
+    "text": "**3. Recall untuk kelas&#x20;**\\\\(c\\\\)"
+  },
+  {
+    "type": "formula",
+    "text": "\\ Recall_c=\\frac{TP_c}{TP_c+FN_c} \\"
+  },
+  {
+    "type": "formula",
+    "text": "**4. F1-Score untuk kelas&#x20;**\\\\(c\\\\)"
+  },
+  {
+    "type": "formula",
+    "text": "\\ F1_c= 2\\frac{Precision_c\\times Recall_c} {Precision_c+Recall_c} \\"
+  },
+  {
+    "type": "formula",
+    "text": "**5. Macro F1-Score**"
+  },
+  {
+    "type": "formula",
+    "text": "\\ MacroF1=\\frac{1}{K}\\sum\\_{c=0}^{K-1}F1_c \\"
+  },
+  {
+    "type": "formula",
+    "text": "Untuk penelitian ini, \\\\(K=3\\\\)."
+  },
+  {
+    "type": "formula",
+    "text": "**6. Multiclass Log Loss**"
+  },
+  {
+    "type": "formula",
+    "text": "\\ LogLoss= -\\frac{1}{N} \\sum\\_{i=1}^{N}\\sum\\_{k=0}^{2} y\\_{i,k}\\ln(p\\_{i,k}) \\"
+  },
+  {
+    "type": "formula",
+    "text": "**7. Multiclass Brier Score**"
+  },
+  {
+    "type": "formula",
+    "text": "\\ Brier= \\frac{1}{N} \\sum\\_{i=1}^{N}\\sum\\_{k=0}^{2} (p\\_{i,k}-y\\_{i,k})^2 \\"
+  },
+  {
+    "type": "formula",
+    "text": "**8. Directional ROC-AUC**"
+  },
+  {
+    "type": "formula",
+    "text": "Untuk evaluasi arah Buy dan Sell pada observasi non-Noise, probabilitas Buy dapat dinormalisasi sebagai:"
+  },
+  {
+    "type": "formula",
+    "text": "\\ P^\\*(Buy\\mid x)= \\frac{P(Buy\\mid x)} {P(Buy\\mid x)+P(Sell\\mid x)} \\"
+  },
+  {
+    "type": "formula",
+    "text": "Evaluasi dilakukan dengan membandingkan skor tersebut terhadap label Buy dan Sell pada sampel yang label aktualnya bukan Noise."
+  },
+  {
+    "type": "h2",
+    "text": "2.11 Analisis Kontribusi Fitur"
+  },
+  {
+    "type": "formula",
+    "text": "Analisis kontribusi fitur dilakukan untuk memperoleh gambaran mengenai peran fitur dalam proses pembentukan model. Salah satu pendekatan yang digunakan adalah *Normalized Relative Feature Gain*, yaitu perbandingan akumulasi nilai *split gain* suatu fitur terhadap keseluruhan *split gain* fitur."
+  },
+  {
+    "type": "formula",
+    "text": "\\ GainNorm(f)= \\frac{\\sum\\_{t\\in T_f}\\Delta Gain_t} {\\sum\\_{j\\in F}\\sum\\_{t\\in T_j}\\Delta Gain_t} \\times100\\\\% \\"
+  },
+  {
+    "type": "formula",
+    "text": "dengan:"
+  },
+  {
+    "type": "formula",
+    "text": "- \\\\(F\\\\): himpunan seluruh fitur;\n- \\\\(T_f\\\\): himpunan pemisahan pohon yang menggunakan fitur \\\\(f\\\\);\n- \\\\(\\Delta Gain_t\\\\): nilai peningkatan objektif pada pemisahan ke-\\\\(t\\\\)."
+  },
+  {
+    "type": "formula",
+    "text": "Selain itu, penelitian menggunakan pengujian ablasi *Leave-One-Domain-Out*. Pada pengujian ini, satu kelompok fitur dihilangkan secara bergantian, kemudian model dilatih dan dievaluasi kembali menggunakan protokol eksperimen yang sama. Perubahan metrik digunakan untuk mengamati sensitivitas kinerja model terhadap keberadaan kelompok fitur tertentu."
+  },
+  {
+    "type": "formula",
+    "text": "Nilai *feature gain* dan hasil ablasi menunjukkan kontribusi prediktif dalam konteks model dan eksperimen yang dilakukan. Hasil tersebut tidak secara langsung membuktikan hubungan sebab-akibat."
+  }
+]

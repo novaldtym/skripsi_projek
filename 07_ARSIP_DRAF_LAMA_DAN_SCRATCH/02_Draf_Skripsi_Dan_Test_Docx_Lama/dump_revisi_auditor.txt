@@ -1,0 +1,289 @@
+[0] DOKUMEN TEKS REVISI SKRIPSI
+[1] Fokus: Formulasi Target, Rekayasa Fitur, Pemodelan LightGBM, dan Evaluasi
+[2] 
+[3] Bahan revisi Bab I–III dan rumus Bab III
+[4] 
+[5] Petunjuk Penggunaan Dokumen
+[6] Dokumen ini memuat teks pengganti, rumus, dan catatan koreksi yang disusun dari jawaban revisi sebelumnya. Teks dapat dipindahkan ke naskah skripsi dengan menyesuaikan nomor subbab, nomor tabel, nomor persamaan, istilah, dan konfigurasi yang benar-benar digunakan dalam program.
+[7] Penting: contoh angka pada simulasi merupakan ilustrasi apabila tidak dinyatakan sebagai hasil perhitungan dari data aktual. Seluruh rumus, indeks waktu, jumlah fitur, konfigurasi model, pembagian dataset, dan hasil pengujian wajib dicocokkan dengan kode Python serta keluaran eksperimen sebelum naskah difinalkan.
+[8] Dokumen ini bukan pengganti verifikasi implementasi dan sumber pustaka. Klaim empiris, referensi, serta angka hasil penelitian tidak boleh diubah tanpa pemeriksaan sumber aslinya.
+[9] A. Revisi Rumusan Masalah dan Tujuan Penelitian
+[10] 1.2 Rumusan Masalah
+[11] Berdasarkan latar belakang penelitian, permasalahan yang menjadi fokus penelitian ini meliputi hal-hal berikut.
+[12] Belum diketahui kinerja klasifikasi model LightGBM Baseline dalam memprediksi arah pergerakan harga XAUUSD pada horizon prediksi 75 menit (T+5) dengan menggunakan 65 fitur kanonikal multidomain yang dibangun berdasarkan prinsip kausalitas temporal.
+[13] Belum diketahui perbedaan kinerja klasifikasi model LightGBM Tuned setelah penyetelan hiperparameter dan penerapan regularisasi dibandingkan dengan model LightGBM Baseline pada data pengujian out-of-sample.
+[14] Belum diketahui kontribusi relatif kelompok fitur intermarket DXY, proksi struktur makroekonomi jangka panjang, dan konteks multi-timeframe terhadap kinerja model LightGBM melalui analisis Normalized Relative Feature Gain dan pengujian Leave-One-Domain-Out Ablation.
+[15] 1.4 Tujuan Penelitian
+[16] Mengukur dan menganalisis kinerja klasifikasi model LightGBM Baseline dalam memprediksi arah pergerakan harga XAUUSD pada horizon prediksi 75 menit (T+5) menggunakan 65 fitur kanonikal multidomain yang dibangun berdasarkan prinsip kausalitas temporal.
+[17] Mengevaluasi perbedaan kinerja klasifikasi model LightGBM Tuned setelah penyetelan hiperparameter dan penerapan regularisasi dibandingkan dengan model LightGBM Baseline pada data pengujian out-of-sample.
+[18] Menganalisis kontribusi relatif kelompok fitur intermarket DXY, proksi struktur makroekonomi jangka panjang, dan konteks multi-timeframe terhadap kinerja model LightGBM melalui analisis Normalized Relative Feature Gain dan pengujian Leave-One-Domain-Out Ablation.
+[19] Catatan: jika penelitian final tetap menguji XGBoost dan Random Forest, rumusan masalah dan tujuan nomor 2 perlu diperluas agar konsisten dengan eksperimen yang benar-benar dilakukan. Jangan mencantumkan model pembanding yang tidak diuji.
+[20] B. Revisi Teks Bab III
+[21] 3.5 Formulasi Target Prediksi
+[22] Target prediksi dalam penelitian ini dirumuskan sebagai klasifikasi biner berdasarkan perubahan harga penutupan XAUUSD pada horizon lima lilin M15 atau 75 menit. Indeks t menunjukkan waktu pengamatan ketika lilin M15 terakhir telah selesai terbentuk. Model menggunakan fitur yang tersedia sampai dengan waktu t untuk memprediksi arah harga pada waktu t+5.
+[23] Formulasi target ditentukan sebagai berikut:
+[24] Y_t = 1, jika C_(t+5) > C_t
+[25] Y_t = 0, jika C_(t+5) ≤ C_t
+[26] Keterangan:
+[27] Y_t: label target pada waktu pengamatan t.
+[28] C_t: harga penutupan lilin M15 pada waktu pengamatan t.
+[29] C_(t+5): harga penutupan lima lilin M15 setelah waktu pengamatan.
+[30] Y_t = 1: harga mengalami kenaikan.
+[31] Y_t = 0: harga tidak mengalami kenaikan, yaitu turun atau tetap.
+[32] Kelas 0 mencakup dua kondisi, yaitu harga penutupan pada waktu t+5 lebih rendah daripada harga penutupan pada waktu t, atau kedua harga tersebut bernilai sama. Oleh karena itu, kelas 0 dalam penelitian ini diinterpretasikan sebagai kategori non-increasing atau tidak meningkat, bukan hanya sebagai kondisi bearish.
+[33] Catatan: istilah “turun atau tetap” lebih tepat daripada menyebut kelas 0 hanya sebagai bearish karena label tersebut menggabungkan kondisi penurunan dan harga yang tetap.
+[34] 3.6 Simulasi Perhitungan Manual Rekayasa Fitur
+[35] 3.6.1 Perhitungan Geometri Candlestick
+[36] Berdasarkan data lilin pada waktu t, diperoleh nilai O_t = 4040,00, H_t = 4045,00, L_t = 4039,50, dan C_t = 4044,00. Dengan konstanta ε = 10⁻⁶, perhitungan fitur geometri lilin adalah sebagai berikut.
+[37] Range_t = H_t − L_t = 4045,00 − 4039,50 = 5,50
+[38] Body_t = |C_t − O_t| = |4044,00 − 4040,00| = 4,00
+[39] BodyRatio_t = 4,00 / (5,50 + 0,000001) ≈ 0,7273
+[40] UpperWick_t = 4045,00 − max(4040,00; 4044,00) = 1,00
+[41] UpperWickRatio_t = 1,00 / (5,50 + 0,000001) ≈ 0,1818
+[42] LowerWick_t = min(4040,00; 4044,00) − 4039,50 = 0,50
+[43] LowerWickRatio_t = 0,50 / (5,50 + 0,000001) ≈ 0,0909
+[44] Hasil tersebut menunjukkan bahwa tubuh lilin memiliki proporsi sekitar 72,73% dari rentang keseluruhan lilin, sedangkan sumbu atas dan sumbu bawah masing-masing memiliki proporsi sekitar 18,18% dan 9,09%. Nilai tersebut merupakan representasi numerik geometri lilin dan tidak secara langsung membuktikan dominasi pelaku pasar tertentu.
+[45] 3.6.2 Perhitungan True Range dan ATR
+[46] True Range pada waktu t dihitung berdasarkan nilai terbesar dari rentang lilin saat ini, selisih antara harga tertinggi saat ini dan harga penutupan sebelumnya, serta selisih antara harga terendah saat ini dan harga penutupan sebelumnya.
+[47] TR_t = max(H_t − L_t, |H_t − C_(t−1)|, |L_t − C_(t−1)|)
+[48] TR_t = max(5,50; 5,00; 0,50) = 5,50
+[49] Jika nilai ATR_(14,t−1) = 3,85, perhitungan ATR menggunakan perataan Wilder adalah:
+[50] ATR_(14,t) = [13 × ATR_(14,t−1) + TR_t] / 14
+[51] ATR_(14,t) = [13 × 3,85 + 5,50] / 14 ≈ 3,9679
+[52] ATR_14_Pct,t = 3,9679 / 4044,00 ≈ 0,000981
+[53] Nilai ATR sebesar 3,9679 menunjukkan rata-rata rentang pergerakan harga berdasarkan perhitungan ATR 14 periode. Setelah dibagi dengan harga penutupan, diperoleh rasio volatilitas relatif sekitar 0,0981%.
+[54] Catatan: angka ATR sebelumnya sebesar 3,85 merupakan asumsi nilai ATR periode sebelumnya untuk keperluan simulasi. Jika hendak disebut sebagai hasil data historis, tampilkan data dan proses perhitungannya.
+[55] 3.6.3 Perhitungan Fair Value Gap
+[56] Identifikasi Fair Value Gap menggunakan pola tiga lilin. Lilin pertama berada pada waktu t−2, lilin kedua pada waktu t−1, dan lilin ketiga pada waktu t. Pola bullish terbentuk apabila harga terendah lilin ketiga lebih tinggi daripada harga tertinggi lilin pertama.
+[57] Berdasarkan data pada Tabel 3.2, diketahui L_t = 4039,50 dan H_(t−2) = 4033,00. Dengan demikian:
+[58] FVG_Bull_t = 1, jika L_t > H_(t−2)
+[59] FVG_Bull_t = 1, karena 4039,50 > 4033,00
+[60] FVG_Gap_Size_t = (4039,50 − 4033,00) / 4044,00 ≈ 0,001607
+[61] Hasil perhitungan menunjukkan bahwa terdapat celah harga sebesar 6,50 satuan harga atau sekitar 0,1607% terhadap harga penutupan pada waktu pengamatan. Fitur tersebut baru dapat digunakan setelah lilin ketiga selesai terbentuk. Identifikasi ini merupakan deteksi pola berdasarkan aturan OHLC, bukan bukti adanya ketidakseimbangan transaksi institusional.
+[62] 3.6.4 Perhitungan Order Block
+[63] Identifikasi Order Block dalam penelitian ini menggunakan dua lilin utama, yaitu lilin acuan pada waktu t−2 dan lilin konfirmasi pada waktu t−1. Untuk bullish OB, lilin acuan harus memiliki karakteristik bearish, sedangkan lilin konfirmasi harus memiliki karakteristik bullish dan ukuran tubuh yang memenuhi ambang ekspansi.
+[64] Berdasarkan Tabel 3.2, diketahui:
+[65] Lilin acuan t−2: O_(t−2) = 4032,50 dan C_(t−2) = 4029,00.
+[66] Lilin konfirmasi t−1: O_(t−1) = 4029,00 dan C_(t−1) = 4040,00.
+[67] Rata-rata ukuran tubuh 20 lilin sebelum lilin konfirmasi diasumsikan sebesar 2,50.
+[68] C_(t−2) < O_(t−2)  →  4029,00 < 4032,50
+[69] C_(t−1) > O_(t−1)  →  4040,00 > 4029,00
+[70] Body_(t−1) = |4040,00 − 4029,00| = 11,00
+[71] Threshold = 1,5 × 2,50 = 3,75
+[72] 11,00 ≥ 3,75  →  OB_Bull_t = 1
+[73] Hasil tersebut menunjukkan bahwa pola yang memenuhi kriteria bullish OB terdeteksi berdasarkan urutan lilin acuan dan lilin konfirmasi. Nilai tersebut tidak secara langsung menunjukkan bahwa zona harga akan bertahan pada periode selanjutnya.
+[74] Catatan: angka rata-rata tubuh 2,50 pada contoh ini masih merupakan nilai asumsi. Apabila ingin menyebutnya sebagai data historis riil, lampirkan 20 nilai tubuh lilin yang menjadi dasar perhitungannya atau tampilkan hasil perhitungan langsung dari data program.
+[75] 3.6.5 Perhitungan Return Intermarket DXY dan Divergensi SMT
+[76] Perhitungan return DXY pada contoh dilakukan menggunakan log return:
+[77] DXY_Return_(1,t) = ln(103,80 / 103,95) ≈ −0,001444
+[78] Nilai tersebut menunjukkan bahwa harga penutupan DXY pada waktu pengamatan lebih rendah dibandingkan harga penutupan pada periode sebelumnya. Nilai negatif menggambarkan penurunan relatif DXY selama satu periode pengamatan.
+[79] Bagian perhitungan SMT pada contoh sebelumnya perlu dihapus atau dihitung ulang. Tabel contoh hanya mencantumkan DXY Close, sedangkan rumus SMT membutuhkan DXY High dan DXY Low. Selain itu, perhitungan harus mengikuti indeks waktu yang sama dengan rumus fitur pada Tabel 3.1.
+[80] Penghitungan fitur SMT Divergence membutuhkan data harga tertinggi dan terendah XAUUSD serta DXY pada waktu pengamatan, disertai nilai ekstrem dari sepuluh periode sebelumnya. Data yang digunakan harus memiliki stempel waktu yang selaras agar perbandingan antarinstrumen dilakukan pada periode yang sama.
+[81] Oleh karena itu, perhitungan manual SMT tidak disajikan menggunakan Tabel 3.2 karena tabel tersebut belum memuat seluruh data OHLC DXY dan nilai ekstrem historis yang diperlukan. Penghitungan fitur SMT dapat ditampilkan apabila data DXY High, DXY Low, serta nilai maksimum dan minimum XAUUSD dan DXY selama sepuluh periode sebelumnya telah tersedia.
+[82] 3.6.6 Rekapitulasi Vektor Fitur
+[83] Tabel berikut menunjukkan sebagian fitur yang dapat dihitung berdasarkan data sampel dan asumsi perhitungan yang telah dijelaskan.
+[84] 
+[85] Fitur yang memerlukan data historis tambahan, seperti SMT Divergence dan konteks H1/H4, tidak dicantumkan sebagai hasil hitung apabila data pendukungnya belum tersedia dalam tabel simulasi. Dalam implementasi sebenarnya, vektor fitur terdiri atas 65 elemen sesuai urutan kolom yang digunakan pada proses pelatihan dan inferensi model.
+[86] 3.7 Pemodelan dan Pelatihan Machine Learning
+[87] 3.7.1 Konfigurasi LightGBM Baseline
+[88] Model LightGBM Baseline digunakan sebagai konfigurasi acuan untuk mengukur kinerja awal algoritma LightGBM pada dataset penelitian. Model ini menggunakan konfigurasi dasar yang ditetapkan dalam pustaka LightGBM, dengan penyesuaian hanya pada parameter yang diperlukan untuk memastikan kesesuaian dengan tugas klasifikasi biner dan bentuk data yang digunakan. Nilai parameter yang dicantumkan pada Tabel 3.4 harus sesuai dengan konfigurasi aktual pada kode pelatihan.
+[89] Catatan: tabel yang menyebut n_estimators = 100, learning_rate = 0,10, dan parameter lain sebagai default harus diperiksa berdasarkan versi pustaka dan konfigurasi objek model yang benar-benar digunakan. Jangan menyebut semua nilai tersebut sebagai default bawaan tanpa verifikasi.
+[90] 3.7.2 Penyetelan Hyperparameter LightGBM Tuned
+[91] Model LightGBM Tuned dibangun melalui proses penyetelan hiperparameter dengan menggunakan data pelatihan dan validasi. Penyetelan dilakukan untuk memperoleh konfigurasi model yang memberikan kinerja validasi lebih baik berdasarkan metrik evaluasi yang telah ditentukan. Parameter seperti jumlah pohon, laju pembelajaran, jumlah daun, kedalaman pohon, jumlah minimum sampel pada daun, proporsi sampel, proporsi fitur, serta parameter regularisasi ditetapkan berdasarkan hasil proses penyetelan.
+[92] Data pengujian tidak digunakan untuk memilih konfigurasi hiperparameter. Setelah konfigurasi ditetapkan berdasarkan data validasi, model dilatih sesuai prosedur akhir dan kemudian dievaluasi menggunakan data uji out-of-sample.
+[93] Parameter class_weight ditetapkan berdasarkan konfigurasi eksperimen. Apabila menggunakan nilai None, model tidak menerapkan pembobotan kelas secara eksplisit. Keputusan tersebut perlu didukung oleh pemeriksaan distribusi kelas pada data pelatihan. Apabila distribusi kelas tidak seimbang, dampaknya terhadap kinerja klasifikasi perlu dianalisis melalui metrik per kelas dan Macro F1-Score.
+[94] Hindari frasa “regularisasi ketat” dan “anti-overfitting” yang bernada jaminan. Regularisasi dapat mengurangi kompleksitas model, tetapi tidak menjamin model bebas dari overfitting.
+[95] 3.7.3 Konfigurasi Model Pembanding
+[96] Jika ruang lingkup final penelitian adalah LightGBM Baseline dan LightGBM Tuned, hapus subbab konfigurasi XGBoost dan Random Forest sebagai eksperimen utama. Ganti uraian tersebut dengan:
+[97] Penelitian ini memusatkan evaluasi eksperimental pada dua konfigurasi LightGBM, yaitu Baseline dan Tuned. Kedua konfigurasi menggunakan sumber data, definisi target, daftar fitur, dan pembagian dataset yang sama. Perbandingan dilakukan untuk mengetahui perbedaan kinerja model sebelum dan setelah penyetelan hiperparameter.
+[98] XGBoost dan Random Forest tetap dapat dijelaskan di Bab II sebagai algoritma pembanding dalam literatur, tetapi jangan ditulis seolah-olah sudah diuji apabila tidak ada hasil eksperimen aktual.
+[99] 3.7.4 Protokol Pembekuan Model
+[100] Setelah konfigurasi model ditetapkan berdasarkan proses pelatihan dan validasi, model disimpan dalam format serialisasi yang dapat digunakan kembali. Model yang telah ditetapkan tidak diperbarui menggunakan data pengujian. Pembekuan model dilakukan untuk menjaga agar evaluasi out-of-sample menggunakan konfigurasi dan bobot yang sama dengan model yang telah ditentukan sebelum pengujian.
+[101] Nama berkas, versi model, parameter, urutan fitur, dan versi pustaka yang digunakan dicatat agar proses evaluasi dapat direproduksi. Apabila dilakukan perubahan terhadap model atau daftar fitur, perubahan tersebut harus dicatat sebagai eksperimen yang berbeda.
+[102] 3.8 Simulasi Perhitungan Prediksi LightGBM Manual
+[103] Bagian ini perlu dikoreksi karena simulasi tiga pohon dengan learning_rate = 0,10 tidak konsisten dengan konfigurasi Tuned yang mencantumkan learning_rate = 0,03 dan 300 pohon. Selain itu, nilai margin yang sebelumnya dicantumkan tidak dapat diperoleh dari penjumlahan tiga pohon yang ditampilkan.
+[104] 3.8.1 Vektor Input Fitur
+[105] Vektor input merupakan kumpulan nilai fitur yang telah dihitung berdasarkan data sampai dengan waktu pengamatan t. Dalam implementasi, model menerima vektor dengan 65 elemen sesuai urutan fitur pada Tabel 3.1. Untuk mempermudah penjelasan proses inferensi, simulasi berikut hanya menampilkan beberapa fitur yang relevan sebagai ilustrasi penelusuran pohon keputusan. Nilai ilustrasi tidak dimaksudkan sebagai representasi lengkap dari bobot dan struktur pohon model hasil pelatihan.
+[106] 3.8.2 Penelusuran Pohon Keputusan
+[107] F_M(x) = F_0 + η × Σ_(m=1)^M f_m(x)
+[108] Keterangan:
+[109] F_M(x): skor mentah atau raw margin setelah seluruh pohon diproses.
+[110] F_0: skor awal model.
+[111] η: learning rate.
+[112] M: jumlah pohon.
+[113] f_m(x): nilai keluaran pohon ke-m untuk vektor fitur x.
+[114] Pada model klasifikasi biner dengan fungsi objektif logistik, setiap pohon menghasilkan nilai yang ditambahkan secara bertahap pada skor model. Nilai awal F_0 bergantung pada konfigurasi dan distribusi kelas pada data pelatihan. Oleh karena itu, nilai F_0 tidak selalu bernilai nol.
+[115] Struktur pohon dan nilai daun yang digunakan dalam model aktual diperoleh dari proses pelatihan. Simulasi manual hanya digunakan untuk menjelaskan mekanisme penjumlahan skor pohon, bukan untuk menggantikan hasil inferensi model yang tersimpan.
+[116] 3.8.3 Akumulasi Skor Logit
+[117] Sebagai ilustrasi matematis, diasumsikan terdapat tiga keluaran pohon, yaitu f₁(x) = 0,3200, f₂(x) = 0,2450, dan f₃(x) = 0,1850. Dengan menggunakan laju pembelajaran ilustratif sebesar η = 0,03 dan skor awal F₀ = 0, skor sementara dihitung sebagai berikut:
+[118] F_3(x) = 0 + 0,03 × (0,3200 + 0,2450 + 0,1850)
+[119] F_3(x) = 0,03 × 0,7500 = 0,0225
+[120] Nilai tersebut merupakan skor sementara dari ilustrasi tiga pohon, bukan skor akhir model LightGBM Tuned. Model aktual menggunakan jumlah pohon sesuai konfigurasi pelatihan dan menghitung skor akhir berdasarkan seluruh pohon yang terbentuk.
+[121] 3.8.4 Transformasi Sigmoid
+[122] P(Y=1 | x) = 1 / [1 + e^(−F_M(x))]
+[123] P(Y=0 | x) = 1 − P(Y=1 | x)
+[124] Untuk melanjutkan ilustrasi tiga pohon:
+[125] P(Y=1 | x) = 1 / [1 + e^(−0,0225)] ≈ 0,5056
+[126] P(Y=0 | x) = 1 − 0,5056 = 0,4944
+[127] Hasil tersebut menunjukkan bahwa skor mentah positif menghasilkan probabilitas kelas 1 yang sedikit lebih besar daripada 0,50. Nilai probabilitas ini hanya merupakan hasil ilustrasi matematis. Probabilitas aktual diperoleh dari proses inferensi menggunakan model LightGBM yang telah dilatih.
+[128] Apabila penelitian tidak menerapkan metode kalibrasi probabilitas tambahan, nilai yang dihasilkan harus disebut sebagai probabilitas keluaran model dan tidak langsung dinyatakan sebagai probabilitas yang telah terkalibrasi.
+[129] 3.8.5 Selective Prediction with Reject Option
+[130] Mekanisme selective prediction with reject option digunakan untuk menentukan apakah model mengeluarkan prediksi kelas atau menolak memberikan prediksi. Keputusan didasarkan pada probabilitas kelas tertinggi yang dihasilkan model dan ambang keyakinan τ.
+[131] P_max(x) = max(P(Y=1 | x), P(Y=0 | x))
+[132] Decision(x) = 1, jika P(Y=1 | x) ≥ τ
+[133] Decision(x) = 0, jika P(Y=0 | x) ≥ τ
+[134] Decision(x) = Reject, jika P_max(x) < τ
+[135] Nilai ambang τ digunakan untuk mengatur tingkat keyakinan minimum sebelum model mengeluarkan prediksi. Ketika probabilitas kedua kelas tidak mencapai ambang yang ditetapkan, model menghasilkan keputusan reject atau abstain. Dengan demikian, model tidak harus memberikan prediksi kelas pada setiap sampel.
+[136] Sebagai contoh, jika probabilitas kelas 1 adalah 0,6283 dan kelas 0 adalah 0,3717, maka:
+[137] Jika τ = 0,60, model mengeluarkan prediksi kelas 1 karena 0,6283 ≥ 0,60.
+[138] Jika τ = 0,65, model menghasilkan reject karena probabilitas kedua kelas tidak mencapai ambang.
+[139] Mekanisme ini bertujuan mengurangi jumlah prediksi pada sampel dengan tingkat keyakinan di bawah ambang. Penelitian ini mengevaluasi klasifikasi dan tidak menjamin perlindungan modal.
+[140] 3.9 Metrik Evaluasi Kinerja Model
+[141] Evaluasi kinerja model dilakukan menggunakan data uji out-of-sample yang tidak digunakan selama proses pelatihan dan penyetelan hiperparameter. Evaluasi mencakup metrik klasifikasi, metrik kualitas probabilitas, serta analisis prediksi selektif.
+[142] Confusion Matrix: menghitung jumlah prediksi benar dan salah berdasarkan kelas aktual dan kelas prediksi.
+[143] Precision: mengukur proporsi prediksi positif yang benar.
+[144] Recall: mengukur proporsi kelas positif aktual yang berhasil dikenali model.
+[145] Macro F1-Score: mengukur rata-rata F1-Score dari kedua kelas dengan bobot yang sama.
+[146] Log Loss: mengukur kualitas probabilitas yang dihasilkan model berdasarkan penalti terhadap probabilitas yang diberikan pada kelas aktual.
+[147] Brier Score: mengukur rata-rata kuadrat selisih antara probabilitas prediksi dan label aktual.
+[148] ROC-AUC: mengukur kemampuan model membedakan kedua kelas pada berbagai ambang klasifikasi.
+[149] Directional Accuracy: mengukur proporsi prediksi arah yang sesuai dengan label aktual pada sampel yang menghasilkan prediksi.
+[150] Selective Prediction: mengukur kinerja prediksi pada beberapa nilai ambang keyakinan serta proporsi sampel yang tetap memperoleh prediksi.
+[151] Normalized Relative Feature Gain: mengukur kontribusi relatif setiap fitur berdasarkan akumulasi nilai gain dalam pohon keputusan.
+[152] Leave-One-Domain-Out Ablation: mengukur perubahan kinerja model setelah suatu kelompok fitur dihilangkan dan model dilatih ulang.
+[153] Directional Accuracy:
+[154] DA = [Σ_(i=1)^N 𝟙(ŷ_i = y_i) / N] × 100%
+[155] Coverage pada ambang τ:
+[156] Coverage(τ) = [N_accepted(τ) / N] × 100%
+[157] Selective Accuracy pada ambang τ:
+[158] SelectiveAccuracy(τ) = [Σ_(i∈Aτ) 𝟙(ŷ_i = y_i) / |Aτ|] × 100%
+[159] Keterangan: N adalah jumlah seluruh sampel data uji; N_accepted(τ) adalah jumlah sampel yang memperoleh prediksi kelas pada ambang τ; Aτ adalah himpunan sampel yang diterima oleh mekanisme prediksi selektif; ŷ_i adalah kelas hasil prediksi; dan y_i adalah kelas aktual.
+[160] Nilai coverage menunjukkan persentase sampel yang memperoleh prediksi, sedangkan selective accuracy menunjukkan ketepatan prediksi pada sampel yang diterima. Kedua nilai perlu dilaporkan secara bersamaan karena peningkatan ketepatan prediksi selektif dapat terjadi bersamaan dengan penurunan jumlah sampel yang memperoleh prediksi.
+[161] Nilai ambang yang diuji harus ditetapkan dan dilaporkan secara konsisten pada Bab I, Bab III, Bab IV, dan kode program. Pada τ = 0,50, semua sampel klasifikasi biner akan diterima karena probabilitas maksimum dari dua kelas selalu minimal 0,50.
+[162] 3.10 Rancangan Pengujian Model
+[163] 3.10.1 Pengujian Kinerja Model
+[164] Pengujian model dilakukan pada partisi data uji independen yang telah dipisahkan secara kronologis. Model LightGBM Baseline dan LightGBM Tuned dievaluasi menggunakan data uji yang sama dengan urutan fitur dan definisi target yang sama.
+[165] Evaluasi dilakukan tanpa melakukan pelatihan ulang, penyetelan hiperparameter, atau pemilihan ambang berdasarkan hasil data uji. Hasil pengujian digunakan untuk membandingkan kinerja kedua konfigurasi berdasarkan ROC-AUC, Log Loss, Brier Score, Precision, Recall, Macro F1-Score, Directional Accuracy, serta metrik prediksi selektif.
+[166] Selain evaluasi kinerja prediksi, analisis kontribusi fitur dilakukan untuk mengetahui fitur dan kelompok fitur yang memberikan kontribusi relatif lebih besar dalam proses pembentukan model. Pengujian ablasi dilakukan dengan menghilangkan satu kelompok fitur pada setiap eksperimen, kemudian melatih ulang model menggunakan prosedur pembagian data yang sama.
+[167] 3.10.2 Pengujian Fungsionalitas Sistem
+[168] Pengujian fungsionalitas perangkat lunak dilakukan secara terpisah dari evaluasi kinerja prediksi model. Pengujian ini bertujuan memastikan bahwa setiap komponen program berjalan sesuai spesifikasi.
+[169] 
+[170] Kriteria “100% invarian skala” sebaiknya diganti dengan “65 fitur terbentuk sesuai definisi matematis dan urutan kolom yang ditetapkan”. Kriteria lama tidak dapat dibuktikan hanya melalui pengujian fungsional.
+[171] 3.11 Ringkasan Prosedur Operasional Penelitian
+[172] Mengumpulkan data historis XAUUSD M15, XAUUSD H1, XAUUSD H4, dan DXY M15.
+[173] Memeriksa kelengkapan, validitas, dan urutan waktu setiap dataset.
+[174] Menetapkan XAUUSD M15 sebagai indeks waktu utama.
+[175] Menyelaraskan data DXY terhadap waktu XAUUSD M15 menggunakan forward fill secara kausal.
+[176] Mengalokasikan 305 observasi awal sebagai periode warm-up.
+[177] Menghitung 65 fitur kanonikal berdasarkan data yang telah tersedia pada waktu pengamatan.
+[178] Membentuk label target klasifikasi arah harga pada horizon lima lilin M15 atau 75 menit.
+[179] Mengeluarkan observasi yang tidak memiliki label karena keterbatasan data pada akhir periode.
+[180] Membagi data secara kronologis menjadi data pelatihan, validasi, dan pengujian dengan proporsi 70:15:15.
+[181] Menerapkan boundary purging pada batas partisi untuk mencegah tumpang tindih horizon label.
+[182] Melatih model LightGBM Baseline dan LightGBM Tuned.
+[183] Menentukan konfigurasi akhir model dan ambang prediksi selektif berdasarkan data validasi.
+[184] Mengevaluasi kinerja model pada data uji out-of-sample, melakukan analisis Normalized Relative Feature Gain, serta melaksanakan pengujian Leave-One-Domain-Out Ablation.
+[185] Mendokumentasikan konfigurasi model, hasil evaluasi, dan seluruh prosedur eksperimen agar dapat direproduksi.
+[186] C. Definisi Rumus Indikator pada Tabel 3.1
+[187] 1. Exponential Moving Average (EMA)
+[188] EMA_n(t) = αC_t + (1 − α)EMA_n(t−1)
+[189] α = 2 / (n + 1)
+[190] Keterangan: n adalah periode EMA; C_t adalah harga penutupan pada waktu t; dan α adalah faktor penghalusan. Nilai awal EMA perlu ditentukan menggunakan metode inisialisasi yang konsisten, misalnya rata-rata sederhana dari sejumlah observasi awal.
+[191] 2. Relative Strength Index (RSI)
+[192] RS_t = C_t − C_(t−1)
+[193] Gain_t = max(RS_t, 0)
+[194] Loss_t = max(−RS_t, 0)
+[195] RSI_n(t) = 100 − 100 / (1 + RS_n(t))
+[196] RS_n(t) = AverageGain_n(t) / AverageLoss_n(t)
+[197] Rata-rata kenaikan dan penurunan dihitung menggunakan metode perataan yang konsisten, misalnya metode Wilder.
+[198] 3. Stochastic RSI
+[199] StochRSI_t = [RSI_t − min(RSI_n)] / [max(RSI_n) − min(RSI_n) + ε]
+[200] StochRSI_K,t = StochRSI_t × 100
+[201] StochRSI_D,t = SMA_m(StochRSI_K,t)
+[202] K adalah nilai Stochastic RSI sebelum penghalusan; D adalah rata-rata bergerak dari nilai K; dan m adalah periode penghalusan. Periode RSI, jendela Stochastic RSI, dan periode penghalusan harus ditulis sesuai parameter program.
+[203] 4. Bollinger Bands
+[204] BB_Middle,t = SMA_n(C_t)
+[205] BB_Upper,t = SMA_n(C_t) + kσ_n(t)
+[206] BB_Lower,t = SMA_n(C_t) − kσ_n(t)
+[207] BB_Pos_t = [C_t − BB_Lower,t] / [BB_Upper,t − BB_Lower,t + ε]
+[208] BB_Bandwidth_t = [BB_Upper,t − BB_Lower,t] / [BB_Middle,t + ε]
+[209] n adalah periode perhitungan; k adalah pengali simpangan baku; dan σ_n(t) adalah simpangan baku harga penutupan pada jendela n. Nilai n dan k harus disesuaikan dengan implementasi aktual.
+[210] 5. Average Directional Index (ADX)
+[211] ADX merupakan indikator untuk mengukur kekuatan tren tanpa menentukan arah tren secara langsung. Perhitungan ADX melibatkan Directional Movement positif dan negatif, True Range, serta proses penghalusan berdasarkan periode yang ditentukan. Nilai ADX yang lebih tinggi menunjukkan kekuatan tren yang lebih besar, sedangkan arah tren perlu dilihat melalui komponen +DI dan −DI.
+[212] Jika kode menggunakan ADX 14 dari pustaka tertentu, sebutkan nama pustaka, fungsi, periode, dan metode perhitungan yang digunakan. Jangan mencampurkan rumus ADX dari satu implementasi dengan nilai hasil pustaka yang berbeda tanpa pemeriksaan.
+[213] D. Penyesuaian Istilah dan Kalimat Akademik
+[214] 
+[215] Istilah teknis bahasa Inggris dapat dipertahankan apabila diperlukan, tetapi penggunaannya harus konsisten di seluruh naskah. Istilah seperti hyperparameter/hiperparameter, out-of-sample, feature gain, dan selective prediction sebaiknya diperkenalkan dengan definisi yang jelas.
+[216] E. Bagian yang Harus Dihapus atau Disesuaikan
+[217] 
+[218] Untuk tabel penelitian terdahulu, jangan mengubah angka hasil penelitian atau identitas penulis tanpa memeriksa sumber aslinya. Referensi, tahun, instrumen, nilai akurasi, ROC-AUC, dan klaim keunggulan algoritma perlu diverifikasi melalui publikasi yang dirujuk.
+[219] F. Pemeriksaan Wajib terhadap Kode Python
+[220] Lima hal berikut tidak boleh diputuskan hanya berdasarkan redaksi skripsi. Seluruhnya harus dicocokkan dengan kode dan keluaran eksperimen.
+[221] Indeks waktu fitur: pastikan program menggunakan lilin M15 terakhir yang telah selesai pada waktu t atau memang menggeser fitur satu periode menjadi t−1. Hal ini menentukan konsistensi seluruh rumus fitur dan label T+5.
+[222] Rumus Order Block: pastikan program menggunakan lilin anchor t−2, lilin ekspansi t−1, dan rata-rata tubuh 20 lilin sebelumnya apabila definisi tersebut yang dipakai dalam naskah.
+[223] Rumus SMT: pastikan program menggunakan XAUUSD Low/High dan DXY High/Low pada waktu t dibandingkan dengan sepuluh observasi sebelumnya, sesuai rumus yang dicantumkan.
+[224] Pembagian dataset: pastikan 305 observasi warm-up, lima observasi akhir tanpa label, dan pemotongan sampel pada setiap batas partisi benar-benar diterapkan. Jumlah sampel final harus diambil dari keluaran program.
+[225] Konfigurasi LightGBM Tuned: cocokkan learning_rate, n_estimators, num_leaves, max_depth, min_child_samples, subsample, colsample_bytree, reg_alpha, reg_lambda, dan class_weight dengan konfigurasi yang dilatih dan dievaluasi.
+[226] Selain itu, data H1 dan H4 beserta nilai EMA-nya perlu ditampilkan apabila nilai Trend_H1_Bull dan Trend_H4_Bull hendak dicantumkan sebagai hasil perhitungan pada Tabel 3.2. Tanpa data pendukung tersebut, nilai fitur tidak dapat diverifikasi dari tabel simulasi.
+[227] G. Kesimpulan dan Arah Konsistensi Naskah
+[228] Setelah perubahan ini, struktur metodologi diharapkan menjadi lebih konsisten. Bab I menjelaskan masalah, kesenjangan, rumusan masalah, dan tujuan yang berfokus pada LightGBM Baseline versus Tuned. Bab II memberikan dasar teori dan rumus evaluasi yang sesuai, terutama Macro F1, Feature Gain, dan Ablation. Bab III menjelaskan definisi waktu, pembentukan target T+5, 65 fitur, prosedur purging, pelatihan, inferensi, dan evaluasi secara lebih replikatif.
+[229] Hal yang paling penting untuk diperhatikan adalah tidak mengklaim seluruh fitur bersifat stasioner dan invarian skala tanpa pengujian; tidak menyebut proksi kalender sebagai tanggal rilis aktual; serta tidak menyajikan hasil ilustrasi tiga pohon sebagai hasil inferensi model 300 pohon.
+[230] Langkah berikutnya yang paling tepat adalah mencocokkan rumus revisi ini dengan kode Python yang digunakan dalam penelitian, khususnya fungsi pembentukan 65 fitur, pelabelan T+5, dan pembagian dataset. Dengan demikian, naskah tidak hanya konsisten secara akademik, tetapi juga benar-benar menggambarkan program yang dijalankan.
+
+--- TABLES ---
+
+[TABLE 0]
+Kode fitur | Nama fitur | Nilai hasil hitung
+F1 | Body_Ratio | 0,7273
+F2 | Upper_Wick_Ratio | 0,1818
+F3 | Lower_Wick_Ratio | 0,0909
+F4 | FVG_Bull | 1
+F7 | OB_Bull | 1
+F27 | ATR_14_Pct | 0,000981
+F44 | DXY_Return_1 | −0,001444
+
+[TABLE 1]
+No. | Komponen | Skenario pengujian | Hasil yang diharapkan
+1 | Pembacaan data | Membaca data XAUUSD dan DXY | Data berhasil dibaca dan atribut tersedia
+2 | Validasi waktu | Memeriksa urutan dan duplikasi timestamp | Urutan waktu valid dan duplikasi teridentifikasi
+3 | Penyelarasan data | Melakukan forward fill DXY | Nilai hanya berasal dari observasi sebelumnya atau pada waktu yang sama
+4 | Rekayasa fitur | Menghitung 65 fitur | Seluruh fitur terbentuk sesuai urutan dan definisi
+5 | Validasi fitur | Memeriksa nilai kosong dan tak hingga | Nilai tidak valid ditangani sesuai prosedur
+6 | Inferensi model | Memasukkan vektor fitur ke model | Model menghasilkan probabilitas dua kelas
+7 | Prediksi selektif | Menguji probabilitas terhadap nilai τ | Sistem menghasilkan kelas atau reject sesuai aturan
+8 | Pencatatan hasil | Menyimpan hasil inferensi | Hasil dan stempel waktu tersimpan dengan benar
+
+[TABLE 2]
+Istilah/kalimat lama | Pengganti yang disarankan
+Sebagai respon terhadap | Sebagai respons terhadap
+Kebutuhan mutlak | Salah satu pendekatan yang perlu dipertimbangkan
+Kecacatan metodologis paling fatal | Permasalahan metodologis yang serius
+Dilarang secara ilmiah | Berpotensi menimbulkan permasalahan metodologis
+Menuntaskan kesenjangan | Menjawab kesenjangan penelitian
+Terobosan komputasi | Pendekatan optimasi komputasi
+Terpenuhi secara sempurna | Telah memenuhi kriteria yang ditetapkan
+Manipulasi bandar | Pola pergerakan harga yang memenuhi kriteria penembusan semu
+Membentengi modal | Mengurangi prediksi pada sampel dengan tingkat keyakinan rendah
+Solusi terpadu | Pendekatan yang diusulkan dalam penelitian
+Presisi tinggi | Tingkat ketepatan prediksi berdasarkan metrik evaluasi
+Memaksa pohon keputusan | Membatasi kompleksitas pohon keputusan
+Selalu terlambat | Berpotensi mengalami keterlambatan dalam merespons perubahan pasar
+Zero lookahead bias | Pencegahan penggunaan informasi masa depan berdasarkan prosedur temporal yang ditetapkan
+Overfitting-proof | Mengurangi risiko overfitting
+100% bebas leakage | Dirancang untuk mencegah kebocoran informasi berdasarkan prosedur yang diterapkan
+Probabilitas terkalibrasi | Probabilitas keluaran model, kecuali telah dilakukan pengujian atau kalibrasi
+
+[TABLE 3]
+Bagian draf | Tindakan revisi
+Perbandingan utama XGBoost dan Random Forest | Hapus dari eksperimen utama jika fokus final hanya LightGBM Baseline vs Tuned.
+Klaim lima fitur makroekonomi | Ubah menjadi dua fitur proksi kalender sesuai Tabel 3.1, jika memang hanya dua yang diimplementasikan.
+Klaim FOMC sebagai fitur | Hapus karena belum ada pada daftar 65 fitur, kecuali fitur tersebut benar-benar ditambahkan.
+Klaim semua fitur stasioner dan invarian skala | Ubah karena MACD masih berupa selisih harga nominal dan perlu pemeriksaan fitur lain.
+Klaim model bebas leakage 100% | Ubah menjadi uraian prosedur pencegahan leakage dan jelaskan keterbatasannya.
+Klaim peningkatan performa LightGBM Tuned | Ubah menjadi evaluasi perbedaan kinerja sampai hasil pengujian tersedia.
+Klaim SMT membuktikan manipulasi bandar | Ubah menjadi deteksi pola divergensi antarinstrumen.
+Klaim NFP/CPI sebagai tanggal rilis aktual | Ubah menjadi proksi kalender berdasarkan aturan tanggal, jika tidak menggunakan kalender rilis aktual.
+Simulasi SMT pada Tabel 3.2 | Hapus sementara atau lengkapi data OHLC DXY dan ekstrem historis.
+Simulasi tiga pohon sebagai hasil model 300 pohon | Ubah menjadi ilustrasi matematis, bukan inferensi model aktual.
+Dashboard monitoring dan forward testing real-time | Keluarkan dari fokus evaluasi utama jika tidak menjadi bagian penelitian yang benar-benar diuji.
+Profit Factor, Maximum Drawdown, dan hasil transaksi | Jangan dimasukkan sebagai metrik utama apabila penelitian berfokus pada klasifikasi dan tidak melakukan backtest strategi.

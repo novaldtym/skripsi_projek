@@ -1,0 +1,206 @@
+[
+  {
+    "type": "h2",
+    "text": "1.1 Latar Belakang Masalah"
+  },
+  {
+    "type": "p",
+    "text": "Emas yang diperdagangkan terhadap Dolar Amerika Serikat dengan simbol XAUUSD merupakan instrumen keuangan yang merepresentasikan harga emas dalam denominasi Dolar AS. Dalam praktiknya, perdagangan XAUUSD umumnya berlangsung melalui mekanisme *over-the-counter* (OTC), sehingga karakteristik perdagangan dan spesifikasi kontraknya dapat berbeda antarpenyedia layanan. Pergerakan harga XAUUSD dipengaruhi oleh berbagai faktor, antara lain kondisi penawaran dan permintaan emas, nilai tukar Dolar AS, ekspektasi kebijakan moneter, kondisi perekonomian global, serta aktivitas perdagangan pada berbagai kerangka waktu. Interaksi faktor-faktor tersebut dapat menyebabkan perubahan harga yang relatif tinggi, khususnya pada periode ketika ketidakpastian pasar meningkat."
+  },
+  {
+    "type": "p",
+    "text": "Salah satu pendekatan yang umum digunakan untuk menganalisis pergerakan harga adalah analisis teknikal. Pendekatan ini memanfaatkan indikator, seperti *Relative Strength Index* (RSI), *Moving Average Convergence Divergence* (MACD), dan *Bollinger Bands*, untuk memperoleh informasi mengenai momentum, kecenderungan tren, serta volatilitas harga. Meskipun demikian, indikator teknikal pada umumnya dihitung berdasarkan data historis sehingga responsnya dapat tertinggal ketika kondisi pasar berubah dengan cepat. Pada kondisi pasar yang bergerak mendatar (*sideways*), sinyal indikator juga dapat mengalami perubahan berulang dan menghasilkan interpretasi arah yang kurang konsisten. Oleh karena itu, penggunaan indikator teknikal perlu dikaji bersama informasi lain yang relevan dengan kondisi pasar."
+  },
+  {
+    "type": "p",
+    "text": "Pendekatan lain yang digunakan dalam analisis pergerakan harga adalah *Smart Money Concepts* (SMC) dan konsep yang berkaitan dengan *Inner Circle Trader* (ICT). Pendekatan tersebut mencakup pola pergerakan harga, seperti *Fair Value Gap* (FVG), *Order Block* (OB), *Break of Structure* (BOS), *Change of Character* (CHoCH), dan *Liquidity Sweep*. Identifikasi pola-pola tersebut dapat melibatkan interpretasi subjektif apabila hanya dilakukan melalui pengamatan visual. Untuk digunakan dalam penelitian komputasional, pola tersebut perlu diterjemahkan menjadi definisi operasional yang terukur, deterministik, dan dapat direplikasi berdasarkan data harga yang tersedia pada waktu pengamatan. Dengan demikian, penelitian ini memperlakukan pola SMC sebagai representasi matematis karakteristik pergerakan harga dan tidak menganggapnya sebagai bukti langsung mengenai aktivitas pelaku institusional."
+  },
+  {
+    "type": "p",
+    "text": "Selain informasi internal XAUUSD, pergerakan harga emas dapat dianalisis dengan mempertimbangkan informasi intermarket, salah satunya Indeks Dolar Amerika Serikat (DXY). Hal ini berkaitan dengan denominasi harga emas yang menggunakan Dolar AS. Perubahan nilai Dolar dapat berhubungan dengan perubahan harga emas, tetapi hubungan tersebut tidak selalu bersifat negatif atau tetap pada setiap periode. Kondisi pasar, ekspektasi kebijakan moneter, dan faktor ekonomi lainnya dapat memengaruhi hubungan antara kedua instrumen tersebut. Oleh karena itu, penelitian ini menggunakan DXY sebagai salah satu kelompok fitur intermarket yang kontribusinya terhadap kinerja model akan dievaluasi secara empiris."
+  },
+  {
+    "type": "p",
+    "text": "Informasi dari kerangka waktu yang lebih tinggi juga dapat digunakan untuk memberikan konteks terhadap pergerakan harga pada kerangka waktu utama. Penelitian ini memanfaatkan data XAUUSD pada kerangka waktu satu jam (H1) dan empat jam (H4) sebagai sumber fitur *multi-timeframe*. Informasi tersebut digunakan untuk merepresentasikan kecenderungan tren yang mungkin tidak terlihat secara lengkap apabila analisis hanya menggunakan data M15. Namun, penggunaan data H1 dan H4 harus memperhatikan waktu penutupan setiap lilin. Nilai dari kerangka waktu yang lebih tinggi hanya dapat digunakan apabila telah tersedia pada waktu keputusan prediksi sehingga tidak melibatkan informasi yang belum terjadi."
+  },
+  {
+    "type": "p",
+    "text": "Berdasarkan karakteristik tersebut, penelitian ini memandang prediksi arah harga XAUUSD sebagai permasalahan klasifikasi probabilistik. Model tidak diarahkan untuk memperkirakan harga nominal secara langsung, melainkan untuk mengestimasi probabilitas tiga kategori pergerakan, yaitu Noise, Buy, dan Sell. Kategori tersebut dibentuk menggunakan metode *Triple Barrier*, yang menentukan label berdasarkan batas keuntungan, batas kerugian, dan batas waktu pengamatan. Metode ini memungkinkan pembentukan target berdasarkan lintasan harga dalam horizon tertentu, sehingga proses klasifikasi tidak hanya bergantung pada perubahan harga satu periode berikutnya."
+  },
+  {
+    "type": "p",
+    "text": "Permasalahan berikutnya adalah representasi informasi yang digunakan oleh model. Penggunaan satu kelompok data harga berpotensi belum menggambarkan seluruh karakteristik yang relevan terhadap pergerakan XAUUSD. Oleh karena itu, penelitian ini membangun fitur prediktor multidomain yang mencakup informasi intermarket DXY, konteks *multi-timeframe* XAUUSD, proksi kalender dan kondisi makroekonomi, serta struktur SMC, geometri lilin, dan volatilitas mikrostruktur. Setiap fitur dirancang untuk merepresentasikan karakteristik tertentu dari data pasar dan harus dihitung berdasarkan informasi yang telah tersedia pada waktu prediksi."
+  },
+  {
+    "type": "p",
+    "text": "Dalam pemodelan deret waktu finansial, integritas temporal merupakan aspek penting yang harus diperhatikan. Kebocoran data dapat terjadi apabila fitur menggunakan nilai lilin yang belum selesai terbentuk, penyelarasan data antarinstrumen mengambil observasi dari masa depan, atau proses pembagian data tidak memperhatikan rentang waktu yang digunakan dalam pembentukan label. Untuk mengurangi risiko tersebut, penelitian ini menggunakan pemisahan dataset secara kronologis dan menerapkan penyelarasan data berdasarkan observasi terakhir yang telah tersedia. Selain itu, jeda antarpemisahan data diterapkan dengan mempertimbangkan horizon pembentukan label. Implementasi dan jumlah observasi yang dikeluarkan pada proses tersebut dijelaskan lebih lanjut pada Bab III."
+  },
+  {
+    "type": "p",
+    "text": "Model klasifikasi juga dapat menghasilkan keputusan pada kondisi ketika probabilitas antarkelas memiliki selisih yang kecil. Dalam konteks pasar finansial, keputusan yang dipaksakan pada seluruh kondisi pasar berpotensi menghasilkan sinyal yang tidak cukup selektif. Untuk mengatasi hal tersebut, penelitian ini mengkaji mekanisme *Selective Prediction with Reject Option*. Mekanisme ini memungkinkan sistem menghasilkan keputusan BUY atau SELL apabila kriteria seleksi terpenuhi, sedangkan ketika kriteria tersebut tidak terpenuhi sistem memberikan keluaran STANDBY. Dengan demikian, sistem tidak harus menerbitkan sinyal arah pada setiap waktu pengamatan."
+  },
+  {
+    "type": "p",
+    "text": "Berdasarkan permasalahan tersebut, penelitian ini menerapkan algoritma *Light Gradient Boosting Machine* (LightGBM) untuk mengklasifikasikan probabilitas arah pergerakan harga XAUUSD pada kerangka waktu M15 ke dalam tiga kelas, yaitu Noise, Buy, dan Sell. Pembentukan label dilakukan menggunakan metode *Triple Barrier* dengan horizon pengamatan 48 bar M15. Model dibangun menggunakan fitur multidomain yang mencakup informasi XAUUSD, DXY, konteks *multi-timeframe*, proksi kalender dan kondisi makroekonomi, serta karakteristik struktur harga. Kinerja LightGBM Baseline dan LightGBM Tuned dibandingkan dengan model Random Forest, XGBoost, dan Dummy Classifier pada data uji yang dipisahkan secara kronologis."
+  },
+  {
+    "type": "p",
+    "text": "Selain evaluasi kinerja klasifikasi, penelitian ini menganalisis kontribusi fitur melalui *Normalized Relative Feature Gain* dan pengujian ablasi *Leave-One-Domain-Out* (LODO). Analisis tersebut digunakan untuk mengamati kontribusi relatif fitur menurut mekanisme model dan perubahan kinerja ketika suatu kelompok fitur dihilangkan. Hasilnya digunakan sebagai dasar pembahasan mengenai peran masing-masing domain fitur, tanpa menyimpulkan hubungan sebab-akibat secara langsung."
+  },
+  {
+    "type": "h2",
+    "text": "1.2 Rumusan Masalah"
+  },
+  {
+    "type": "p",
+    "text": "Berdasarkan latar belakang yang telah diuraikan, rumusan masalah dalam penelitian ini dinyatakan sebagai berikut:"
+  },
+  {
+    "type": "bullet",
+    "text": "1. Pergerakan harga XAUUSD pada kerangka waktu intraday memiliki karakteristik volatilitas dan perubahan pola yang memerlukan perancangan sistem klasifikasi probabilistik tiga kelas, yaitu Noise, Buy, dan Sell, menggunakan metode *Triple Barrier* dengan horizon pengamatan 48 bar M15 serta fitur prediktor multidomain yang dibentuk berdasarkan informasi yang tersedia pada waktu prediksi."
+  },
+  {
+    "type": "bullet",
+    "text": "2. Kinerja generalisasi dan kualitas estimasi probabilitas model LightGBM Tuned perlu dievaluasi dan dibandingkan dengan LightGBM Baseline, Random Forest, XGBoost, dan Dummy Classifier pada data uji *out-of-sample* menggunakan metrik evaluasi klasifikasi yang sesuai."
+  },
+  {
+    "type": "bullet",
+    "text": "3. Kontribusi relatif kelompok fitur intermarket DXY, konteks *multi-timeframe* XAUUSD, proksi kalender dan kondisi makroekonomi, serta struktur SMC, geometri harga, dan volatilitas mikrostruktur perlu dianalisis melalui *Normalized Relative Feature Gain* dan pengujian ablasi *Leave-One-Domain-Out*."
+  },
+  {
+    "type": "h2",
+    "text": "1.3 Batasan Masalah"
+  },
+  {
+    "type": "p",
+    "text": "Penelitian ini dibatasi agar pembahasan tetap berfokus pada penerapan algoritma pembelajaran mesin untuk klasifikasi probabilistik arah harga XAUUSD. Batasan penelitian ditetapkan sebagai berikut:"
+  },
+  {
+    "type": "bullet",
+    "text": "1. Objek penelitian adalah instrumen XAUUSD dengan kerangka waktu utama 15 menit (M15). Data historis diperoleh melalui terminal MetaTrader 5 yang terhubung dengan server penyedia data."
+  },
+  {
+    "type": "bullet",
+    "text": "2. Target penelitian berupa klasifikasi tiga kelas, yaitu Noise, Buy, dan Sell, yang dibentuk menggunakan metode *Triple Barrier* dengan horizon pengamatan maksimal 48 bar M15. Batas harga ditentukan berdasarkan ukuran volatilitas yang dihitung menggunakan Average True Range (ATR) dan aturan pembatas yang digunakan dalam eksperimen."
+  },
+  {
+    "type": "bullet",
+    "text": "3. Algoritma utama yang digunakan adalah LightGBM dalam dua konfigurasi, yaitu LightGBM Baseline dan LightGBM Tuned. Model pembanding meliputi Random Forest, XGBoost, dan Dummy Classifier."
+  },
+  {
+    "type": "bullet",
+    "text": "4. Fitur prediktor dibatasi pada inventaris fitur multidomain yang digunakan dalam eksperimen final. Berdasarkan pengelompokan yang tercantum dalam rancangan penelitian, fitur tersebut terdiri atas:"
+  },
+  {
+    "type": "bullet",
+    "text": "- Intermarket DXY sebanyak 12 fitur;\n- Konteks *multi-timeframe* XAUUSD H1 dan H4 sebanyak 13 fitur;\n- Kalender dan proksi kondisi makroekonomi sebanyak 11 fitur;\n- SMC, geometri lilin, dan volatilitas mikrostruktur sebanyak 61 fitur."
+  },
+  {
+    "type": "p",
+    "text": "Jumlah keseluruhan fitur dan nama setiap fitur harus disesuaikan dengan inventaris fitur yang benar-benar digunakan dalam pelatihan serta inferensi model."
+  },
+  {
+    "type": "bullet",
+    "text": "5. Fitur kalender ekonomi yang digunakan merupakan proksi berbasis aturan penanggalan. Fitur tersebut tidak merepresentasikan nilai aktual rilis ekonomi, nilai konsensus, ataupun selisih antara nilai aktual dan konsensus."
+  },
+  {
+    "type": "bullet",
+    "text": "6. Seluruh fitur dibentuk berdasarkan informasi yang telah tersedia pada waktu prediksi. Data M15, H1, H4, dan DXY harus diselaraskan berdasarkan stempel waktu dan waktu penutupan lilin yang relevan."
+  },
+  {
+    "type": "bullet",
+    "text": "7. Dataset dibagi secara kronologis menjadi data pelatihan, bagian jeda antarsplit, data uji OOS, dan data tambahan untuk melengkapi horizon pembentukan label. Jumlah observasi dan rentang waktu setiap bagian mengikuti hasil verifikasi dataset final."
+  },
+  {
+    "type": "bullet",
+    "text": "8. Evaluasi model dibatasi pada metrik klasifikasi, antara lain Accuracy, Precision, Recall, Macro F1-Score, ROC-AUC, Log Loss, dan Brier Score, serta evaluasi prediksi selektif menggunakan cakupan prediksi dan metrik yang relevan."
+  },
+  {
+    "type": "bullet",
+    "text": "9. Model yang digunakan pada evaluasi data uji merupakan model yang telah selesai dilatih dan ditetapkan sebelum pengujian. Data uji tidak digunakan untuk melatih ulang model."
+  },
+  {
+    "type": "bullet",
+    "text": "10. Sistem menghasilkan rekomendasi BUY, SELL, atau STANDBY berdasarkan aturan prediksi selektif yang ditetapkan. Sistem digunakan sebagai sistem pendukung keputusan dan bukan sebagai jaminan hasil transaksi."
+  },
+  {
+    "type": "bullet",
+    "text": "11. Lingkungan pengembangan menggunakan Python beserta pustaka pendukung pengolahan data dan pembelajaran mesin. Versi perangkat lunak dicantumkan berdasarkan lingkungan eksperimen yang benar-benar digunakan."
+  },
+  {
+    "type": "h2",
+    "text": "1.4 Tujuan Penelitian"
+  },
+  {
+    "type": "p",
+    "text": "Tujuan penelitian ini disusun berdasarkan rumusan masalah sebagai berikut:"
+  },
+  {
+    "type": "bullet",
+    "text": "1. Merancang dan mengimplementasikan sistem klasifikasi probabilistik tiga kelas untuk arah pergerakan harga XAUUSD menggunakan metode *Triple Barrier* dengan horizon 48 bar M15 dan fitur prediktor multidomain."
+  },
+  {
+    "type": "bullet",
+    "text": "2. Melatih dan mengevaluasi model LightGBM Tuned serta membandingkan kinerja generalisasi dan kualitas estimasi probabilitasnya dengan LightGBM Baseline, Random Forest, XGBoost, dan Dummy Classifier pada data uji *out-of-sample*."
+  },
+  {
+    "type": "bullet",
+    "text": "3. Menganalisis kontribusi relatif kelompok fitur intermarket DXY, konteks *multi-timeframe* XAUUSD, proksi kalender dan kondisi makroekonomi, serta struktur SMC dan geometri harga melalui *Normalized Relative Feature Gain* dan pengujian ablasi *Leave-One-Domain-Out*."
+  },
+  {
+    "type": "h2",
+    "text": "1.5 Manfaat Penelitian"
+  },
+  {
+    "type": "p",
+    "text": "**Manfaat teoretis.** Penelitian ini diharapkan dapat memberikan kontribusi terhadap kajian penerapan algoritma pembelajaran mesin pada data deret waktu finansial, khususnya dalam klasifikasi probabilistik arah harga XAUUSD. Kajian tersebut mencakup pembentukan target klasifikasi berbasis lintasan harga, rekayasa fitur multidomain, evaluasi kualitas estimasi probabilitas, serta analisis kontribusi kelompok fitur."
+  },
+  {
+    "type": "p",
+    "text": "**Manfaat praktis.** Penelitian ini diharapkan menghasilkan model klasifikasi yang dapat digunakan sebagai bahan kajian dan pendukung analisis probabilitas arah pergerakan harga XAUUSD. Hasil penelitian juga dapat menjadi referensi bagi pengembang sistem dan peneliti yang mengkaji penerapan pembelajaran mesin pada data pasar finansial. Keluaran model tidak dimaksudkan sebagai jaminan keuntungan ataupun pengganti pertimbangan risiko dalam pengambilan keputusan transaksi."
+  },
+  {
+    "type": "h2",
+    "text": "1.6 Tahapan Penelitian"
+  },
+  {
+    "type": "p",
+    "text": "Penelitian ini menggunakan kerangka *Cross-Industry Standard Process for Data Mining* (CRISP-DM) yang disesuaikan dengan karakteristik pemodelan deret waktu finansial. Tahapan penelitian terdiri atas enam fase berikut:"
+  },
+  {
+    "type": "bullet",
+    "text": "1. **Pemahaman masalah.** Tahap ini dilakukan dengan mengidentifikasi karakteristik pergerakan harga XAUUSD, merumuskan permasalahan klasifikasi probabilistik tiga kelas, menentukan horizon pembentukan label, dan menetapkan batasan penelitian."
+  },
+  {
+    "type": "bullet",
+    "text": "2. **Pemahaman data.** Tahap ini meliputi pengumpulan dan pemeriksaan data historis XAUUSD pada kerangka waktu M15, H1, dan H4, serta data DXY yang digunakan sebagai informasi intermarket. Pemeriksaan dilakukan terhadap kelengkapan data, urutan waktu, atribut harga, dan kesesuaian stempel waktu."
+  },
+  {
+    "type": "bullet",
+    "text": "3. **Penyiapan data dan rekayasa fitur.** Tahap ini meliputi pembersihan data, penyelarasan waktu antarinstrumen, pembentukan fitur prediktor, pembentukan label menggunakan metode *Triple Barrier*, serta pembagian dataset secara kronologis. Seluruh proses harus memperhatikan batas informasi yang tersedia pada waktu prediksi."
+  },
+  {
+    "type": "bullet",
+    "text": "4. **Pemodelan.** Tahap ini meliputi pelatihan LightGBM Baseline, penyetelan hiperparameter LightGBM Tuned, dan pelatihan model pembanding. Seluruh model dievaluasi menggunakan protokol pembagian data yang telah ditetapkan."
+  },
+  {
+    "type": "bullet",
+    "text": "5. **Evaluasi.** Tahap ini dilakukan dengan mengukur kinerja klasifikasi dan kualitas estimasi probabilitas pada data uji OOS. Selain itu, dilakukan evaluasi prediksi selektif, analisis kontribusi fitur, dan pengujian ablasi kelompok fitur."
+  },
+  {
+    "type": "bullet",
+    "text": "6. **Penerapan dan pengujian sistem.** Model yang telah ditetapkan diintegrasikan ke dalam modul inferensi. Pengujian dilakukan untuk memeriksa proses pengambilan data, pembentukan fitur, pemanggilan model, penerapan aturan prediksi selektif, dan pencatatan keluaran sistem."
+  },
+  {
+    "type": "h2",
+    "text": "1.7 Sistematika Penulisan"
+  },
+  {
+    "type": "p",
+    "text": "Naskah tugas akhir ini disusun ke dalam lima bab sebagai berikut:"
+  },
+  {
+    "type": "bullet",
+    "text": "- **BAB I PENDAHULUAN**, menjelaskan latar belakang masalah, rumusan masalah, batasan masalah, tujuan penelitian, manfaat penelitian, tahapan penelitian, dan sistematika penulisan.\n- **BAB II TINJAUAN PUSTAKA DAN LANDASAN TEORI**, membahas teori yang mendasari penelitian, karakteristik deret waktu finansial, informasi intermarket DXY, analisis *multi-timeframe*, indikator teknikal, SMC, integritas temporal, algoritma LightGBM, model pembanding, prediksi selektif, metrik evaluasi, serta penelitian terdahulu.\n- **BAB III METODE PENELITIAN**, menjelaskan kerangka kerja penelitian, pengumpulan data, prapemrosesan, penyelarasan temporal, pembentukan fitur, formulasi label, konfigurasi model, proses pelatihan, dan rancangan evaluasi.\n- **BAB IV HASIL DAN PEMBAHASAN**, menyajikan hasil pengolahan data, pelatihan model, evaluasi kinerja, pengujian prediksi selektif, analisis kontribusi fitur, dan pembahasan hasil eksperimen.\n- **BAB V PENUTUP**, berisi kesimpulan berdasarkan tujuan dan rumusan masalah serta saran untuk penelitian selanjutnya."
+  }
+]

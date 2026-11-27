@@ -1,0 +1,2106 @@
+{
+  "reverse_audit": {
+    "HighFreq (mg=0.04, gk>=0.75)": {
+      "normal": {
+        "trades": 290,
+        "win": 106,
+        "loss": 184,
+        "wr": 36.55,
+        "pnl": 228.35,
+        "pf": 1.11,
+        "dd": 211.11,
+        "tr_mo": 113.7
+      },
+      "reverse_same_rr12": {
+        "trades": 295,
+        "win": 81,
+        "loss": 214,
+        "wr": 27.46,
+        "pnl": -699.58,
+        "pf": 0.72,
+        "dd": 771.82,
+        "tr_mo": 115.7
+      },
+      "reverse_swapped_tpsl": {
+        "trades": 290,
+        "win": 183,
+        "loss": 107,
+        "wr": 63.1,
+        "pnl": -475.9,
+        "pf": 0.81,
+        "dd": 620.83,
+        "tr_mo": 113.7
+      }
+    },
+    "Champion (mg=0.08, gk>=0.85)": {
+      "normal": {
+        "trades": 140,
+        "win": 54,
+        "loss": 86,
+        "wr": 38.57,
+        "pnl": 368.13,
+        "pf": 1.35,
+        "dd": 119.78,
+        "tr_mo": 54.9
+      },
+      "reverse_same_rr12": {
+        "trades": 142,
+        "win": 44,
+        "loss": 98,
+        "wr": 30.99,
+        "pnl": -251.88,
+        "pf": 0.8,
+        "dd": 251.88,
+        "tr_mo": 55.7
+      },
+      "reverse_swapped_tpsl": {
+        "trades": 140,
+        "win": 86,
+        "loss": 54,
+        "wr": 61.43,
+        "pnl": -466.13,
+        "pf": 0.68,
+        "dd": 516.04,
+        "tr_mo": 54.9
+      }
+    }
+  },
+  "rr_sweep": {
+    "1.0": {
+      "ml": {
+        "acc": 48.38,
+        "f1": 33.82,
+        "ovr_auc": 0.5733,
+        "dir_auc": 0.5402,
+        "ll": 0.9283
+      },
+      "oos": {
+        "trades": 425,
+        "win": 207,
+        "loss": 218,
+        "wr": 48.71,
+        "pnl": -175.34,
+        "pf": 0.91,
+        "dd": 253.74,
+        "tr_mo": 166.7
+      },
+      "mc": {
+        "med": -171.26,
+        "var95": 597.92,
+        "prob": 20.12,
+        "ror250": 70.56
+      },
+      "wfa": [
+        -346.7,
+        -495.1,
+        -600.3,
+        -175.3
+      ],
+      "wfa_pos": 0
+    },
+    "1.25": {
+      "ml": {
+        "acc": 43.14,
+        "f1": 31.43,
+        "ovr_auc": 0.5309,
+        "dir_auc": 0.5342,
+        "ll": 1.0316
+      },
+      "oos": {
+        "trades": 274,
+        "win": 121,
+        "loss": 153,
+        "wr": 44.16,
+        "pnl": -186.55,
+        "pf": 0.89,
+        "dd": 321.17,
+        "tr_mo": 107.5
+      },
+      "mc": {
+        "med": -187.59,
+        "var95": 593.34,
+        "prob": 18.1,
+        "ror250": 71.32
+      },
+      "wfa": [
+        -25.6,
+        -186.7,
+        -182.1,
+        -186.6
+      ],
+      "wfa_pos": 0
+    },
+    "1.5": {
+      "ml": {
+        "acc": 39.82,
+        "f1": 31.31,
+        "ovr_auc": 0.5366,
+        "dir_auc": 0.5522,
+        "ll": 1.0799
+      },
+      "oos": {
+        "trades": 188,
+        "win": 72,
+        "loss": 116,
+        "wr": 38.3,
+        "pnl": -101.7,
+        "pf": 0.92,
+        "dd": 216.11,
+        "tr_mo": 73.7
+      },
+      "mc": {
+        "med": -106.46,
+        "var95": 513.49,
+        "prob": 29.74,
+        "ror250": 57.0
+      },
+      "wfa": [
+        -5.1,
+        -1009.3,
+        121.0,
+        -101.7
+      ],
+      "wfa_pos": 1
+    },
+    "2.0": {
+      "ml": {
+        "acc": 37.64,
+        "f1": 36.27,
+        "ovr_auc": 0.5401,
+        "dir_auc": 0.5712,
+        "ll": 1.0939
+      },
+      "oos": {
+        "trades": 140,
+        "win": 54,
+        "loss": 86,
+        "wr": 38.57,
+        "pnl": 368.13,
+        "pf": 1.35,
+        "dd": 119.78,
+        "tr_mo": 54.9
+      },
+      "mc": {
+        "med": 369.18,
+        "var95": 285.74,
+        "prob": 94.18,
+        "ror250": 9.9
+      },
+      "wfa": [
+        171.9,
+        -165.7,
+        225.6,
+        368.1
+      ],
+      "wfa_pos": 3
+    }
+  },
+  "ablation": {
+    "Full_94F": {
+      "n_feats": 94,
+      "ml": {
+        "acc": 37.64,
+        "f1": 36.27,
+        "ovr_auc": 0.5401,
+        "dir_auc": 0.5712,
+        "ll": 1.0939
+      },
+      "oos": {
+        "trades": 140,
+        "win": 54,
+        "loss": 86,
+        "wr": 38.57,
+        "pnl": 368.13,
+        "pf": 1.35,
+        "dd": 119.78,
+        "tr_mo": 54.9
+      },
+      "wfa_pos": 3,
+      "wfa": [
+        171.9,
+        -165.7,
+        225.6,
+        368.1
+      ],
+      "wfa_sum": 600.0
+    },
+    "Drop_Domain_SMC_Geom_Vol": {
+      "n_feats": 33,
+      "ml": {
+        "acc": 36.86,
+        "f1": 35.74,
+        "ovr_auc": 0.5368,
+        "dir_auc": 0.5689,
+        "ll": 1.0966
+      },
+      "oos": {
+        "trades": 126,
+        "win": 50,
+        "loss": 76,
+        "wr": 39.68,
+        "pnl": 407.03,
+        "pf": 1.42,
+        "dd": 125.11,
+        "tr_mo": 49.4
+      },
+      "wfa_pos": 3,
+      "wfa": [
+        246.0,
+        -175.6,
+        279.8,
+        407.0
+      ],
+      "wfa_sum": 757.1
+    },
+    "Drop_Domain_MTF": {
+      "n_feats": 81,
+      "ml": {
+        "acc": 34.72,
+        "f1": 33.24,
+        "ovr_auc": 0.5306,
+        "dir_auc": 0.5456,
+        "ll": 1.0955
+      },
+      "oos": {
+        "trades": 183,
+        "win": 63,
+        "loss": 120,
+        "wr": 34.43,
+        "pnl": 183.58,
+        "pf": 1.13,
+        "dd": 179.01,
+        "tr_mo": 71.8
+      },
+      "wfa_pos": 3,
+      "wfa": [
+        237.6,
+        -677.0,
+        154.2,
+        183.6
+      ],
+      "wfa_sum": -101.6
+    },
+    "Drop_Domain_Makro_Sesi": {
+      "n_feats": 83,
+      "ml": {
+        "acc": 36.1,
+        "f1": 34.6,
+        "ovr_auc": 0.5354,
+        "dir_auc": 0.562,
+        "ll": 1.0957
+      },
+      "oos": {
+        "trades": 122,
+        "win": 41,
+        "loss": 81,
+        "wr": 33.61,
+        "pnl": 3.63,
+        "pf": 1.0,
+        "dd": 233.09,
+        "tr_mo": 47.8
+      },
+      "wfa_pos": 2,
+      "wfa": [
+        403.8,
+        -917.4,
+        -176.6,
+        3.6
+      ],
+      "wfa_sum": -686.6
+    },
+    "Drop_Domain_DXY": {
+      "n_feats": 85,
+      "ml": {
+        "acc": 36.06,
+        "f1": 34.7,
+        "ovr_auc": 0.5432,
+        "dir_auc": 0.577,
+        "ll": 1.0925
+      },
+      "oos": {
+        "trades": 133,
+        "win": 54,
+        "loss": 79,
+        "wr": 40.6,
+        "pnl": 391.22,
+        "pf": 1.4,
+        "dd": 165.38,
+        "tr_mo": 52.2
+      },
+      "wfa_pos": 4,
+      "wfa": [
+        179.9,
+        35.4,
+        49.7,
+        391.2
+      ],
+      "wfa_sum": 656.2
+    },
+    "Layer1_Core57F": {
+      "n_feats": 57,
+      "ml": {
+        "acc": 36.44,
+        "f1": 35.05,
+        "ovr_auc": 0.5287,
+        "dir_auc": 0.5518,
+        "ll": 1.0969
+      },
+      "oos": {
+        "trades": 142,
+        "win": 46,
+        "loss": 96,
+        "wr": 32.39,
+        "pnl": 38.82,
+        "pf": 1.03,
+        "dd": 203.76,
+        "tr_mo": 55.7
+      },
+      "wfa_pos": 4,
+      "wfa": [
+        324.8,
+        636.4,
+        207.7,
+        38.8
+      ],
+      "wfa_sum": 1207.7
+    },
+    "Layer2_+Regime5": {
+      "n_feats": 62,
+      "ml": {
+        "acc": 36.7,
+        "f1": 35.42,
+        "ovr_auc": 0.5367,
+        "dir_auc": 0.5671,
+        "ll": 1.0952
+      },
+      "oos": {
+        "trades": 128,
+        "win": 45,
+        "loss": 83,
+        "wr": 35.16,
+        "pnl": 217.22,
+        "pf": 1.21,
+        "dd": 140.43,
+        "tr_mo": 50.2
+      },
+      "wfa_pos": 4,
+      "wfa": [
+        351.0,
+        357.4,
+        113.9,
+        217.2
+      ],
+      "wfa_sum": 1039.5
+    },
+    "Layer3_+Inst8": {
+      "n_feats": 70,
+      "ml": {
+        "acc": 36.7,
+        "f1": 35.3,
+        "ovr_auc": 0.5421,
+        "dir_auc": 0.5769,
+        "ll": 1.0955
+      },
+      "oos": {
+        "trades": 142,
+        "win": 52,
+        "loss": 90,
+        "wr": 36.62,
+        "pnl": 158.55,
+        "pf": 1.14,
+        "dd": 166.98,
+        "tr_mo": 55.7
+      },
+      "wfa_pos": 3,
+      "wfa": [
+        262.2,
+        -655.4,
+        286.1,
+        158.6
+      ],
+      "wfa_sum": 51.5
+    },
+    "Layer4_+POV12": {
+      "n_feats": 82,
+      "ml": {
+        "acc": 36.76,
+        "f1": 35.55,
+        "ovr_auc": 0.5388,
+        "dir_auc": 0.5724,
+        "ll": 1.0944
+      },
+      "oos": {
+        "trades": 127,
+        "win": 49,
+        "loss": 78,
+        "wr": 38.58,
+        "pnl": 309.13,
+        "pf": 1.3,
+        "dd": 193.37,
+        "tr_mo": 49.8
+      },
+      "wfa_pos": 3,
+      "wfa": [
+        219.5,
+        -605.9,
+        129.0,
+        309.1
+      ],
+      "wfa_sum": 51.7
+    },
+    "Layer5_+ZoneSweep12(Full94F)": {
+      "n_feats": 94,
+      "ml": {
+        "acc": 37.58,
+        "f1": 36.32,
+        "ovr_auc": 0.543,
+        "dir_auc": 0.5798,
+        "ll": 1.0929
+      },
+      "oos": {
+        "trades": 134,
+        "win": 56,
+        "loss": 78,
+        "wr": 41.79,
+        "pnl": 391.8,
+        "pf": 1.4,
+        "dd": 120.86,
+        "tr_mo": 52.5
+      },
+      "wfa_pos": 4,
+      "wfa": [
+        447.8,
+        117.4,
+        219.4,
+        391.8
+      ],
+      "wfa_sum": 1176.3
+    },
+    "Clean_NonNoise": {
+      "n_feats": 58,
+      "ml": {
+        "acc": 36.84,
+        "f1": 35.61,
+        "ovr_auc": 0.5409,
+        "dir_auc": 0.5696,
+        "ll": 1.0941
+      },
+      "oos": {
+        "trades": 171,
+        "win": 61,
+        "loss": 110,
+        "wr": 35.67,
+        "pnl": 167.27,
+        "pf": 1.13,
+        "dd": 160.74,
+        "tr_mo": 67.1
+      },
+      "wfa_pos": 3,
+      "wfa": [
+        503.6,
+        -569.8,
+        228.7,
+        167.3
+      ],
+      "wfa_sum": 329.7
+    },
+    "Clean_LL_Pos": {
+      "n_feats": 33,
+      "ml": {
+        "acc": 35.36,
+        "f1": 33.91,
+        "ovr_auc": 0.5379,
+        "dir_auc": 0.5685,
+        "ll": 1.0936
+      },
+      "oos": {
+        "trades": 182,
+        "win": 64,
+        "loss": 118,
+        "wr": 35.16,
+        "pnl": 125.6,
+        "pf": 1.09,
+        "dd": 221.76,
+        "tr_mo": 71.4
+      },
+      "wfa_pos": 3,
+      "wfa": [
+        -159.2,
+        190.4,
+        415.1,
+        125.6
+      ],
+      "wfa_sum": 571.8
+    }
+  },
+  "feat_audit_all94": [
+    {
+      "feature": "Dist_PDH",
+      "gain": 3.057,
+      "perm_ll_help": 40.457,
+      "perm_auc_help": 186.285
+    },
+    {
+      "feature": "GK_Vol_Ratio",
+      "gain": 2.416,
+      "perm_ll_help": 23.447,
+      "perm_auc_help": -11.643
+    },
+    {
+      "feature": "Macro_Volatility_Regime",
+      "gain": 2.269,
+      "perm_ll_help": 17.902,
+      "perm_auc_help": 27.885
+    },
+    {
+      "feature": "Hour_Sin",
+      "gain": 1.678,
+      "perm_ll_help": 14.394,
+      "perm_auc_help": 39.924
+    },
+    {
+      "feature": "Dist_Asia_Low",
+      "gain": 1.667,
+      "perm_ll_help": 7.806,
+      "perm_auc_help": 20.312
+    },
+    {
+      "feature": "VarRatio_4_16",
+      "gain": 3.815,
+      "perm_ll_help": 5.535,
+      "perm_auc_help": 27.24
+    },
+    {
+      "feature": "DXY_Struct_Bias",
+      "gain": 1.263,
+      "perm_ll_help": 4.767,
+      "perm_auc_help": 32.264
+    },
+    {
+      "feature": "Weekly_Range_Pos",
+      "gain": 2.745,
+      "perm_ll_help": 2.133,
+      "perm_auc_help": 47.444
+    },
+    {
+      "feature": "Fibo_Pos_100",
+      "gain": 1.459,
+      "perm_ll_help": 4.166,
+      "perm_auc_help": 21.624
+    },
+    {
+      "feature": "Day_Cos",
+      "gain": 1.375,
+      "perm_ll_help": 4.097,
+      "perm_auc_help": 20.672
+    },
+    {
+      "feature": "DXY_Dist_Support",
+      "gain": 1.228,
+      "perm_ll_help": 2.018,
+      "perm_auc_help": 8.919
+    },
+    {
+      "feature": "Sell_SL_Depth_Ceil",
+      "gain": 0.897,
+      "perm_ll_help": 2.295,
+      "perm_auc_help": 5.636
+    },
+    {
+      "feature": "Day_Sin",
+      "gain": 2.027,
+      "perm_ll_help": 2.38,
+      "perm_auc_help": 3.442
+    },
+    {
+      "feature": "Sweep_Rej_Bull_Score",
+      "gain": 1.125,
+      "perm_ll_help": 1.169,
+      "perm_auc_help": 8.831
+    },
+    {
+      "feature": "Dist_24H_High",
+      "gain": 1.863,
+      "perm_ll_help": -0.422,
+      "perm_auc_help": 23.389
+    },
+    {
+      "feature": "Zone_SL_Pct_S",
+      "gain": 1.303,
+      "perm_ll_help": 0.84,
+      "perm_auc_help": 8.999
+    },
+    {
+      "feature": "Macro_Pre_Event_Tension",
+      "gain": 1.629,
+      "perm_ll_help": 0.643,
+      "perm_auc_help": 7.216
+    },
+    {
+      "feature": "DXY_RSI_14",
+      "gain": 0.747,
+      "perm_ll_help": 1.348,
+      "perm_auc_help": -0.842
+    },
+    {
+      "feature": "Zone_Clearance_Buy",
+      "gain": 0.81,
+      "perm_ll_help": 0.936,
+      "perm_auc_help": 3.104
+    },
+    {
+      "feature": "Dist_Support",
+      "gain": 0.784,
+      "perm_ll_help": 0.406,
+      "perm_auc_help": 5.229
+    },
+    {
+      "feature": "Hour_Cos",
+      "gain": 0.675,
+      "perm_ll_help": 0.177,
+      "perm_auc_help": 3.104
+    },
+    {
+      "feature": "Zone_SL_Pct_B",
+      "gain": 1.427,
+      "perm_ll_help": -0.213,
+      "perm_auc_help": 6.543
+    },
+    {
+      "feature": "Buy_TP_Headroom",
+      "gain": 1.237,
+      "perm_ll_help": 0.065,
+      "perm_auc_help": 3.666
+    },
+    {
+      "feature": "Bull_Sweep_Rec20",
+      "gain": 0.167,
+      "perm_ll_help": 0.277,
+      "perm_auc_help": 1.493
+    },
+    {
+      "feature": "Bull_Sweep_Rec6",
+      "gain": 0.26,
+      "perm_ll_help": 0.206,
+      "perm_auc_help": 2.095
+    },
+    {
+      "feature": "XAU_Return_5",
+      "gain": 0.3,
+      "perm_ll_help": 0.225,
+      "perm_auc_help": 1.828
+    },
+    {
+      "feature": "Entry_Dist_Floor_ATR",
+      "gain": 0.386,
+      "perm_ll_help": 0.039,
+      "perm_auc_help": 1.947
+    },
+    {
+      "feature": "Dist_Projected_Upper",
+      "gain": 0.773,
+      "perm_ll_help": -0.146,
+      "perm_auc_help": 3.648
+    },
+    {
+      "feature": "UpWick_ATR",
+      "gain": 0.104,
+      "perm_ll_help": 0.17,
+      "perm_auc_help": 0.402
+    },
+    {
+      "feature": "XAU_Return_3",
+      "gain": 0.199,
+      "perm_ll_help": 0.215,
+      "perm_auc_help": -0.225
+    },
+    {
+      "feature": "Body_ATR_Signed",
+      "gain": 0.098,
+      "perm_ll_help": 0.094,
+      "perm_auc_help": 0.391
+    },
+    {
+      "feature": "Channel_MidAir_Trap",
+      "gain": 0.17,
+      "perm_ll_help": 0.031,
+      "perm_auc_help": 0.767
+    },
+    {
+      "feature": "Lower_Wick_Ratio",
+      "gain": 0.098,
+      "perm_ll_help": 0.121,
+      "perm_auc_help": -0.159
+    },
+    {
+      "feature": "Kaufman_ER_12",
+      "gain": 0.303,
+      "perm_ll_help": 0.039,
+      "perm_auc_help": 0.573
+    },
+    {
+      "feature": "RSI_14",
+      "gain": 0.392,
+      "perm_ll_help": -0.058,
+      "perm_auc_help": 1.119
+    },
+    {
+      "feature": "XAU_Return_1",
+      "gain": 0.081,
+      "perm_ll_help": 0.027,
+      "perm_auc_help": 0.249
+    },
+    {
+      "feature": "Post_Sweep_Bear_Conf",
+      "gain": 0.061,
+      "perm_ll_help": -0.036,
+      "perm_auc_help": 0.615
+    },
+    {
+      "feature": "Dist_Resistance",
+      "gain": 0.755,
+      "perm_ll_help": 0.023,
+      "perm_auc_help": -0.096
+    },
+    {
+      "feature": "Slanted_Position",
+      "gain": 0.248,
+      "perm_ll_help": -0.137,
+      "perm_auc_help": 1.321
+    },
+    {
+      "feature": "DXY_XAU_BetaDiverg",
+      "gain": 0.118,
+      "perm_ll_help": -0.03,
+      "perm_auc_help": 0.027
+    },
+    {
+      "feature": "Pivot_Res_Dist_ATR",
+      "gain": 0.525,
+      "perm_ll_help": -0.109,
+      "perm_auc_help": 0.788
+    },
+    {
+      "feature": "Upper_Wick_Ratio",
+      "gain": 0.11,
+      "perm_ll_help": -0.055,
+      "perm_auc_help": 0.233
+    },
+    {
+      "feature": "XAU_DXY_Divergence_Z",
+      "gain": 0.069,
+      "perm_ll_help": -0.041,
+      "perm_auc_help": -0.008
+    },
+    {
+      "feature": "ADX_14",
+      "gain": 1.894,
+      "perm_ll_help": -0.61,
+      "perm_auc_help": 5.513
+    },
+    {
+      "feature": "Wick_Absorption_Bear",
+      "gain": 0.219,
+      "perm_ll_help": -0.033,
+      "perm_auc_help": -0.269
+    },
+    {
+      "feature": "Post_Sweep_Bull_Conf",
+      "gain": 0.046,
+      "perm_ll_help": -0.027,
+      "perm_auc_help": -0.331
+    },
+    {
+      "feature": "Pivot_Sup_Dist_ATR",
+      "gain": 0.531,
+      "perm_ll_help": -0.039,
+      "perm_auc_help": -0.301
+    },
+    {
+      "feature": "Volume_Flow_Dir",
+      "gain": 0.089,
+      "perm_ll_help": -0.104,
+      "perm_auc_help": 0.338
+    },
+    {
+      "feature": "Macro_DXY_Shock_ZScore",
+      "gain": 0.118,
+      "perm_ll_help": -0.081,
+      "perm_auc_help": 0.07
+    },
+    {
+      "feature": "Volume_Ratio_5",
+      "gain": 0.196,
+      "perm_ll_help": -0.05,
+      "perm_auc_help": -0.284
+    },
+    {
+      "feature": "LoWick_ATR",
+      "gain": 0.061,
+      "perm_ll_help": -0.095,
+      "perm_auc_help": 0.029
+    },
+    {
+      "feature": "DXY_Return_3",
+      "gain": 0.187,
+      "perm_ll_help": -0.067,
+      "perm_auc_help": -0.264
+    },
+    {
+      "feature": "Body_Ratio",
+      "gain": 0.138,
+      "perm_ll_help": -0.053,
+      "perm_auc_help": -0.586
+    },
+    {
+      "feature": "Struct_RR_Buy",
+      "gain": 0.291,
+      "perm_ll_help": -0.152,
+      "perm_auc_help": 0.279
+    },
+    {
+      "feature": "Entry_Dist_Ceil_ATR",
+      "gain": 0.456,
+      "perm_ll_help": -0.259,
+      "perm_auc_help": 1.317
+    },
+    {
+      "feature": "Wick_Absorption_Bull",
+      "gain": 0.118,
+      "perm_ll_help": -0.103,
+      "perm_auc_help": -0.297
+    },
+    {
+      "feature": "DXY_Return_1",
+      "gain": 0.084,
+      "perm_ll_help": -0.113,
+      "perm_auc_help": -0.247
+    },
+    {
+      "feature": "Bear_Sweep_Rec6",
+      "gain": 0.3,
+      "perm_ll_help": -0.274,
+      "perm_auc_help": 0.446
+    },
+    {
+      "feature": "Dist_Active_FVG_Bear",
+      "gain": 0.989,
+      "perm_ll_help": -0.414,
+      "perm_auc_help": 0.562
+    },
+    {
+      "feature": "Dist_Asia_High",
+      "gain": 1.629,
+      "perm_ll_help": -0.611,
+      "perm_auc_help": 2.084
+    },
+    {
+      "feature": "Clean_Pullback_Bear",
+      "gain": 0.133,
+      "perm_ll_help": -0.501,
+      "perm_auc_help": -0.11
+    },
+    {
+      "feature": "DXY_EMA20_Dist",
+      "gain": 0.557,
+      "perm_ll_help": -0.424,
+      "perm_auc_help": -1.409
+    },
+    {
+      "feature": "Bear_Sweep_Rec20",
+      "gain": 0.19,
+      "perm_ll_help": -0.457,
+      "perm_auc_help": -1.627
+    },
+    {
+      "feature": "Dist_Projected_Lower",
+      "gain": 0.969,
+      "perm_ll_help": -0.464,
+      "perm_auc_help": -1.647
+    },
+    {
+      "feature": "Volatility_Burst_3",
+      "gain": 0.574,
+      "perm_ll_help": -0.522,
+      "perm_auc_help": -1.511
+    },
+    {
+      "feature": "Volume_Ratio",
+      "gain": 0.623,
+      "perm_ll_help": -0.897,
+      "perm_auc_help": 1.821
+    },
+    {
+      "feature": "XAU_Return_10",
+      "gain": 0.219,
+      "perm_ll_help": -0.605,
+      "perm_auc_help": -1.258
+    },
+    {
+      "feature": "Macro_Danger_Zone",
+      "gain": 0.978,
+      "perm_ll_help": -1.002,
+      "perm_auc_help": 2.611
+    },
+    {
+      "feature": "Sweep_Rej_Bear_Score",
+      "gain": 0.946,
+      "perm_ll_help": -0.862,
+      "perm_auc_help": -2.095
+    },
+    {
+      "feature": "Clean_Pullback_Bull",
+      "gain": 0.222,
+      "perm_ll_help": -0.963,
+      "perm_auc_help": -1.339
+    },
+    {
+      "feature": "Trend_H1_Bull",
+      "gain": 1.453,
+      "perm_ll_help": -1.587,
+      "perm_auc_help": 2.988
+    },
+    {
+      "feature": "EMA_21_Dist_ATR",
+      "gain": 0.49,
+      "perm_ll_help": -1.261,
+      "perm_auc_help": -1.572
+    },
+    {
+      "feature": "Slanted_Slope_ATR",
+      "gain": 0.891,
+      "perm_ll_help": -0.933,
+      "perm_auc_help": -5.896
+    },
+    {
+      "feature": "Zone_Clearance_Sell",
+      "gain": 0.507,
+      "perm_ll_help": -1.515,
+      "perm_auc_help": -0.498
+    },
+    {
+      "feature": "Dist_Active_FVG_Bull",
+      "gain": 0.983,
+      "perm_ll_help": -1.602,
+      "perm_auc_help": 0.265
+    },
+    {
+      "feature": "Dist_Active_OB_Bear",
+      "gain": 0.989,
+      "perm_ll_help": -1.434,
+      "perm_auc_help": -2.724
+    },
+    {
+      "feature": "Trend_H4_Bull",
+      "gain": 6.067,
+      "perm_ll_help": -1.363,
+      "perm_auc_help": -3.517
+    },
+    {
+      "feature": "Dist_24H_Low",
+      "gain": 1.788,
+      "perm_ll_help": -1.918,
+      "perm_auc_help": 0.597
+    },
+    {
+      "feature": "Swing_Range_Ratio",
+      "gain": 1.424,
+      "perm_ll_help": -1.75,
+      "perm_auc_help": -1.084
+    },
+    {
+      "feature": "Fibo_Dist_382",
+      "gain": 1.419,
+      "perm_ll_help": -1.835,
+      "perm_auc_help": -3.087
+    },
+    {
+      "feature": "HTF_H4_H1_Concordance",
+      "gain": 1.912,
+      "perm_ll_help": -2.281,
+      "perm_auc_help": 0.635
+    },
+    {
+      "feature": "Sell_TP_Headroom",
+      "gain": 1.344,
+      "perm_ll_help": -1.596,
+      "perm_auc_help": -8.275
+    },
+    {
+      "feature": "Dist_Active_OB_Bull",
+      "gain": 1.341,
+      "perm_ll_help": -1.888,
+      "perm_auc_help": -6.541
+    },
+    {
+      "feature": "H4_Dist_EMA50",
+      "gain": 2.866,
+      "perm_ll_help": -2.055,
+      "perm_auc_help": -7.473
+    },
+    {
+      "feature": "DXY_Dist_Resistance",
+      "gain": 1.37,
+      "perm_ll_help": -3.168,
+      "perm_auc_help": 0.218
+    },
+    {
+      "feature": "VWAP_Session_Z",
+      "gain": 1.142,
+      "perm_ll_help": -3.526,
+      "perm_auc_help": -1.902
+    },
+    {
+      "feature": "EMA_50_Dist_ATR",
+      "gain": 0.931,
+      "perm_ll_help": -4.002,
+      "perm_auc_help": -2.793
+    },
+    {
+      "feature": "H1_Dist_EMA50",
+      "gain": 1.641,
+      "perm_ll_help": -3.422,
+      "perm_auc_help": -9.65
+    },
+    {
+      "feature": "Dist_PDL",
+      "gain": 1.843,
+      "perm_ll_help": -4.375,
+      "perm_auc_help": -8.004
+    },
+    {
+      "feature": "ATR_Pct",
+      "gain": 1.796,
+      "perm_ll_help": -6.233,
+      "perm_auc_help": -9.39
+    },
+    {
+      "feature": "MTF_Trend_Align",
+      "gain": 3.798,
+      "perm_ll_help": -6.512,
+      "perm_auc_help": -11.228
+    },
+    {
+      "feature": "Buy_SL_Depth_Floor",
+      "gain": 1.009,
+      "perm_ll_help": -6.613,
+      "perm_auc_help": -24.717
+    },
+    {
+      "feature": "H1_Trend_Strength",
+      "gain": 2.457,
+      "perm_ll_help": -8.515,
+      "perm_auc_help": -15.667
+    },
+    {
+      "feature": "Range_24H_Ratio",
+      "gain": 5.069,
+      "perm_ll_help": -15.788,
+      "perm_auc_help": -57.178
+    }
+  ],
+  "clean_best_feats": [
+    "Lower_Wick_Ratio",
+    "Upper_Wick_Ratio",
+    "Dist_Active_FVG_Bull",
+    "Dist_Active_FVG_Bear",
+    "Dist_Support",
+    "Dist_Resistance",
+    "Pivot_Res_Dist_ATR",
+    "Struct_RR_Buy",
+    "Sweep_Rej_Bull_Score",
+    "Fibo_Pos_100",
+    "RSI_14",
+    "Dist_24H_High",
+    "Dist_24H_Low",
+    "Weekly_Range_Pos",
+    "Volume_Ratio",
+    "Volume_Flow_Dir",
+    "ADX_14",
+    "XAU_Return_1",
+    "XAU_Return_3",
+    "XAU_Return_5",
+    "Hour_Sin",
+    "Hour_Cos",
+    "Day_Sin",
+    "Day_Cos",
+    "Trend_H1_Bull",
+    "DXY_Dist_Resistance",
+    "DXY_Dist_Support",
+    "DXY_Struct_Bias",
+    "DXY_RSI_14",
+    "Macro_Pre_Event_Tension",
+    "Macro_Danger_Zone",
+    "Macro_DXY_Shock_ZScore",
+    "Macro_Volatility_Regime",
+    "VarRatio_4_16",
+    "GK_Vol_Ratio",
+    "Kaufman_ER_12",
+    "Dist_Asia_High",
+    "Dist_Asia_Low",
+    "Dist_PDH",
+    "Dist_Projected_Upper",
+    "Slanted_Position",
+    "Entry_Dist_Floor_ATR",
+    "Entry_Dist_Ceil_ATR",
+    "Sell_SL_Depth_Ceil",
+    "Buy_TP_Headroom",
+    "Post_Sweep_Bear_Conf",
+    "HTF_H4_H1_Concordance",
+    "Channel_MidAir_Trap",
+    "DXY_XAU_BetaDiverg",
+    "Zone_SL_Pct_B",
+    "Zone_SL_Pct_S",
+    "Zone_Clearance_Buy",
+    "Bull_Sweep_Rec6",
+    "Bear_Sweep_Rec6",
+    "Bull_Sweep_Rec20",
+    "Body_ATR_Signed",
+    "LoWick_ATR",
+    "UpWick_ATR"
+  ],
+  "strict_noise_feats": [
+    "Body_Ratio",
+    "Wick_Absorption_Bull",
+    "Wick_Absorption_Bear",
+    "Dist_Active_OB_Bull",
+    "Dist_Active_OB_Bear",
+    "Swing_Range_Ratio",
+    "Pivot_Sup_Dist_ATR",
+    "Sweep_Rej_Bear_Score",
+    "Fibo_Dist_382",
+    "Range_24H_Ratio",
+    "Volume_Ratio_5",
+    "ATR_Pct",
+    "Volatility_Burst_3",
+    "EMA_21_Dist_ATR",
+    "EMA_50_Dist_ATR",
+    "XAU_Return_10",
+    "H1_Trend_Strength",
+    "H1_Dist_EMA50",
+    "Trend_H4_Bull",
+    "H4_Dist_EMA50",
+    "DXY_Return_1",
+    "DXY_Return_3",
+    "DXY_EMA20_Dist",
+    "XAU_DXY_Divergence_Z",
+    "MTF_Trend_Align",
+    "VWAP_Session_Z",
+    "Dist_PDL",
+    "Dist_Projected_Lower",
+    "Slanted_Slope_ATR",
+    "Buy_SL_Depth_Floor",
+    "Sell_TP_Headroom",
+    "Post_Sweep_Bull_Conf",
+    "Clean_Pullback_Bull",
+    "Clean_Pullback_Bear",
+    "Zone_Clearance_Sell",
+    "Bear_Sweep_Rec20"
+  ],
+  "option_tests": {
+    "Skripsi_Opsi3_Pct030_94F": {
+      "n_feats": 94,
+      "ml": {
+        "acc": 35.26,
+        "f1": 34.49,
+        "ovr_auc": 0.5238,
+        "dir_auc": 0.5619,
+        "ll": 1.1002
+      },
+      "base": {
+        "trades": 152,
+        "win": 58,
+        "loss": 94,
+        "wr": 38.16,
+        "pnl": 213.56,
+        "pf": 1.21,
+        "dd": 109.51,
+        "tr_mo": 59.6
+      },
+      "mc": {
+        "med": 214.12,
+        "var95": 291.04,
+        "prob": 85.44,
+        "ror250": 10.07
+      },
+      "shocks": {
+        "$0.112": {
+          "trades": 152,
+          "win": 58,
+          "loss": 94,
+          "wr": 38.16,
+          "pnl": 249.73,
+          "pf": 1.25,
+          "dd": 98.26,
+          "tr_mo": 59.6
+        },
+        "$0.350": {
+          "trades": 152,
+          "win": 58,
+          "loss": 94,
+          "wr": 38.16,
+          "pnl": 213.56,
+          "pf": 1.21,
+          "dd": 109.51,
+          "tr_mo": 59.6
+        },
+        "$0.700": {
+          "trades": 152,
+          "win": 58,
+          "loss": 94,
+          "wr": 38.16,
+          "pnl": 160.36,
+          "pf": 1.15,
+          "dd": 129.11,
+          "tr_mo": 59.6
+        },
+        "$1.050": {
+          "trades": 152,
+          "win": 58,
+          "loss": 94,
+          "wr": 38.16,
+          "pnl": 107.16,
+          "pf": 1.1,
+          "dd": 148.71,
+          "tr_mo": 59.6
+        },
+        "$2.000": {
+          "trades": 152,
+          "win": 58,
+          "loss": 94,
+          "wr": 38.16,
+          "pnl": -37.24,
+          "pf": 0.97,
+          "dd": 201.91,
+          "tr_mo": 59.6
+        }
+      },
+      "wfa": {
+        "pos": 2,
+        "list": [
+          324.32,
+          -28.73,
+          -200.2,
+          213.56
+        ],
+        "sum": 308.95
+      },
+      "cpcv": {
+        "pos": 11,
+        "pbo": 26.7,
+        "mean": 99.29,
+        "min": -1898.31
+      },
+      "regime": {
+        "Bull": -21.0,
+        "Bear": 33.52,
+        "Chop": 201.03
+      },
+      "dummy": {
+        "beat": 10,
+        "mean": -168.38
+      },
+      "last7d": {
+        "trades": 21,
+        "win": 8,
+        "loss": 13,
+        "wr": 38.1,
+        "pnl": 15.78,
+        "pf": 1.11,
+        "dd": 71.33,
+        "tr_mo": 8.2
+      }
+    },
+    "Skripsi_Opsi3_Pct035_94F": {
+      "n_feats": 94,
+      "ml": {
+        "acc": 35.9,
+        "f1": 35.28,
+        "ovr_auc": 0.529,
+        "dir_auc": 0.567,
+        "ll": 1.0988
+      },
+      "base": {
+        "trades": 153,
+        "win": 58,
+        "loss": 95,
+        "wr": 37.91,
+        "pnl": 251.32,
+        "pf": 1.23,
+        "dd": 109.96,
+        "tr_mo": 60.0
+      },
+      "mc": {
+        "med": 249.82,
+        "var95": 298.18,
+        "prob": 87.4,
+        "ror250": 11.57
+      },
+      "shocks": {
+        "$0.112": {
+          "trades": 153,
+          "win": 58,
+          "loss": 95,
+          "wr": 37.91,
+          "pnl": 287.74,
+          "pf": 1.27,
+          "dd": 105.92,
+          "tr_mo": 60.0
+        },
+        "$0.350": {
+          "trades": 153,
+          "win": 58,
+          "loss": 95,
+          "wr": 37.91,
+          "pnl": 251.32,
+          "pf": 1.23,
+          "dd": 109.96,
+          "tr_mo": 60.0
+        },
+        "$0.700": {
+          "trades": 153,
+          "win": 58,
+          "loss": 95,
+          "wr": 37.91,
+          "pnl": 197.77,
+          "pf": 1.18,
+          "dd": 115.91,
+          "tr_mo": 60.0
+        },
+        "$1.050": {
+          "trades": 153,
+          "win": 58,
+          "loss": 95,
+          "wr": 37.91,
+          "pnl": 144.22,
+          "pf": 1.13,
+          "dd": 121.86,
+          "tr_mo": 60.0
+        },
+        "$2.000": {
+          "trades": 153,
+          "win": 58,
+          "loss": 95,
+          "wr": 37.91,
+          "pnl": -1.13,
+          "pf": 1.0,
+          "dd": 182.45,
+          "tr_mo": 60.0
+        }
+      },
+      "wfa": {
+        "pos": 3,
+        "list": [
+          162.08,
+          -207.37,
+          45.72,
+          251.32
+        ],
+        "sum": 251.75
+      },
+      "cpcv": {
+        "pos": 11,
+        "pbo": 26.7,
+        "mean": 224.77,
+        "min": -1127.94
+      },
+      "regime": {
+        "Bull": 143.63,
+        "Bear": 107.89,
+        "Chop": -0.19
+      },
+      "dummy": {
+        "beat": 10,
+        "mean": -119.51
+      },
+      "last7d": {
+        "trades": 21,
+        "win": 6,
+        "loss": 15,
+        "wr": 28.57,
+        "pnl": -54.87,
+        "pf": 0.7,
+        "dd": 109.96,
+        "tr_mo": 8.2
+      }
+    },
+    "Skripsi_Opsi3_Pct040_94F": {
+      "n_feats": 94,
+      "ml": {
+        "acc": 36.3,
+        "f1": 35.54,
+        "ovr_auc": 0.5361,
+        "dir_auc": 0.5707,
+        "ll": 1.0957
+      },
+      "base": {
+        "trades": 146,
+        "win": 61,
+        "loss": 85,
+        "wr": 41.78,
+        "pnl": 409.59,
+        "pf": 1.4,
+        "dd": 133.84,
+        "tr_mo": 57.3
+      },
+      "mc": {
+        "med": 405.01,
+        "var95": 249.15,
+        "prob": 96.84,
+        "ror250": 4.92
+      },
+      "shocks": {
+        "$0.112": {
+          "trades": 146,
+          "win": 61,
+          "loss": 85,
+          "wr": 41.78,
+          "pnl": 444.33,
+          "pf": 1.44,
+          "dd": 129.56,
+          "tr_mo": 57.3
+        },
+        "$0.350": {
+          "trades": 146,
+          "win": 61,
+          "loss": 85,
+          "wr": 41.78,
+          "pnl": 409.59,
+          "pf": 1.4,
+          "dd": 133.84,
+          "tr_mo": 57.3
+        },
+        "$0.700": {
+          "trades": 146,
+          "win": 61,
+          "loss": 85,
+          "wr": 41.78,
+          "pnl": 358.49,
+          "pf": 1.34,
+          "dd": 140.14,
+          "tr_mo": 57.3
+        },
+        "$1.050": {
+          "trades": 146,
+          "win": 61,
+          "loss": 85,
+          "wr": 41.78,
+          "pnl": 307.39,
+          "pf": 1.29,
+          "dd": 146.44,
+          "tr_mo": 57.3
+        },
+        "$2.000": {
+          "trades": 146,
+          "win": 61,
+          "loss": 85,
+          "wr": 41.78,
+          "pnl": 168.69,
+          "pf": 1.15,
+          "dd": 163.54,
+          "tr_mo": 57.3
+        }
+      },
+      "wfa": {
+        "pos": 2,
+        "list": [
+          127.63,
+          -585.97,
+          -198.69,
+          409.59
+        ],
+        "sum": -247.44
+      },
+      "cpcv": {
+        "pos": 12,
+        "pbo": 20.0,
+        "mean": 306.13,
+        "min": -1035.7
+      },
+      "regime": {
+        "Bull": 131.89,
+        "Bear": 178.79,
+        "Chop": 98.91
+      },
+      "dummy": {
+        "beat": 10,
+        "mean": -194.29
+      },
+      "last7d": {
+        "trades": 17,
+        "win": 5,
+        "loss": 12,
+        "wr": 29.41,
+        "pnl": -59.7,
+        "pf": 0.62,
+        "dd": 116.26,
+        "tr_mo": 6.7
+      }
+    },
+    "Skripsi_CleanNF_Opsi1_ScaleInv": {
+      "n_feats": 58,
+      "ml": {
+        "acc": 36.84,
+        "f1": 35.61,
+        "ovr_auc": 0.5409,
+        "dir_auc": 0.5696,
+        "ll": 1.0941
+      },
+      "base": {
+        "trades": 171,
+        "win": 61,
+        "loss": 110,
+        "wr": 35.67,
+        "pnl": 167.27,
+        "pf": 1.13,
+        "dd": 160.74,
+        "tr_mo": 67.1
+      },
+      "mc": {
+        "med": 157.93,
+        "var95": 406.5,
+        "prob": 74.6,
+        "ror250": 31.63
+      },
+      "shocks": {
+        "$0.112": {
+          "trades": 171,
+          "win": 61,
+          "loss": 110,
+          "wr": 35.67,
+          "pnl": 207.97,
+          "pf": 1.16,
+          "dd": 155.5,
+          "tr_mo": 67.1
+        },
+        "$0.350": {
+          "trades": 171,
+          "win": 61,
+          "loss": 110,
+          "wr": 35.67,
+          "pnl": 167.27,
+          "pf": 1.13,
+          "dd": 160.74,
+          "tr_mo": 67.1
+        },
+        "$0.700": {
+          "trades": 171,
+          "win": 61,
+          "loss": 110,
+          "wr": 35.67,
+          "pnl": 107.42,
+          "pf": 1.08,
+          "dd": 168.44,
+          "tr_mo": 67.1
+        },
+        "$1.050": {
+          "trades": 171,
+          "win": 61,
+          "loss": 110,
+          "wr": 35.67,
+          "pnl": 47.57,
+          "pf": 1.03,
+          "dd": 179.4,
+          "tr_mo": 67.1
+        },
+        "$2.000": {
+          "trades": 171,
+          "win": 61,
+          "loss": 110,
+          "wr": 35.67,
+          "pnl": -114.88,
+          "pf": 0.92,
+          "dd": 289.45,
+          "tr_mo": 67.1
+        }
+      },
+      "wfa": {
+        "pos": 3,
+        "list": [
+          503.58,
+          -569.83,
+          228.65,
+          167.27
+        ],
+        "sum": 329.67
+      },
+      "cpcv": {
+        "pos": 13,
+        "pbo": 13.3,
+        "mean": 403.13,
+        "min": -759.16
+      },
+      "regime": {
+        "Bull": 161.88,
+        "Bear": 46.17,
+        "Chop": -40.78
+      },
+      "dummy": {
+        "beat": 9,
+        "mean": -247.72
+      },
+      "last7d": {
+        "trades": 15,
+        "win": 7,
+        "loss": 8,
+        "wr": 46.67,
+        "pnl": 98.95,
+        "pf": 2.11,
+        "dd": 61.49,
+        "tr_mo": 5.9
+      }
+    },
+    "Skripsi_CleanNF_Opsi3_Pct035": {
+      "n_feats": 58,
+      "ml": {
+        "acc": 35.62,
+        "f1": 34.88,
+        "ovr_auc": 0.5325,
+        "dir_auc": 0.564,
+        "ll": 1.0983
+      },
+      "base": {
+        "trades": 180,
+        "win": 63,
+        "loss": 117,
+        "wr": 35.0,
+        "pnl": 114.85,
+        "pf": 1.09,
+        "dd": 261.29,
+        "tr_mo": 70.6
+      },
+      "mc": {
+        "med": 110.94,
+        "var95": 402.85,
+        "prob": 68.97,
+        "ror250": 31.4
+      },
+      "shocks": {
+        "$0.112": {
+          "trades": 180,
+          "win": 63,
+          "loss": 117,
+          "wr": 35.0,
+          "pnl": 157.69,
+          "pf": 1.12,
+          "dd": 251.77,
+          "tr_mo": 70.6
+        },
+        "$0.350": {
+          "trades": 180,
+          "win": 63,
+          "loss": 117,
+          "wr": 35.0,
+          "pnl": 114.85,
+          "pf": 1.09,
+          "dd": 261.29,
+          "tr_mo": 70.6
+        },
+        "$0.700": {
+          "trades": 180,
+          "win": 63,
+          "loss": 117,
+          "wr": 35.0,
+          "pnl": 51.85,
+          "pf": 1.04,
+          "dd": 275.29,
+          "tr_mo": 70.6
+        },
+        "$1.050": {
+          "trades": 180,
+          "win": 63,
+          "loss": 117,
+          "wr": 35.0,
+          "pnl": -11.15,
+          "pf": 0.99,
+          "dd": 296.44,
+          "tr_mo": 70.6
+        },
+        "$2.000": {
+          "trades": 180,
+          "win": 63,
+          "loss": 117,
+          "wr": 35.0,
+          "pnl": -182.15,
+          "pf": 0.88,
+          "dd": 435.4,
+          "tr_mo": 70.6
+        }
+      },
+      "wfa": {
+        "pos": 3,
+        "list": [
+          527.48,
+          -379.64,
+          72.63,
+          114.85
+        ],
+        "sum": 335.32
+      },
+      "cpcv": {
+        "pos": 11,
+        "pbo": 26.7,
+        "mean": 233.62,
+        "min": -1050.5
+      },
+      "regime": {
+        "Bull": 123.62,
+        "Bear": 10.55,
+        "Chop": -19.32
+      },
+      "dummy": {
+        "beat": 9,
+        "mean": -140.74
+      },
+      "last7d": {
+        "trades": 17,
+        "win": 4,
+        "loss": 13,
+        "wr": 23.53,
+        "pnl": -63.49,
+        "pf": 0.56,
+        "dd": 89.39,
+        "tr_mo": 6.7
+      }
+    },
+    "PRO_Opsi3_Pct030_94F": {
+      "n_feats": 94,
+      "ml": {
+        "acc": 34.92,
+        "f1": 34.09,
+        "ovr_auc": 0.5219,
+        "dir_auc": 0.5584,
+        "ll": 1.1
+      },
+      "base": {
+        "trades": 135,
+        "win": 51,
+        "loss": 84,
+        "wr": 37.78,
+        "pnl": 139.05,
+        "pf": 1.15,
+        "dd": 118.18,
+        "tr_mo": 52.9
+      },
+      "mc": {
+        "med": 136.54,
+        "var95": 299.64,
+        "prob": 77.34,
+        "ror250": 11.45
+      },
+      "shocks": {
+        "$0.112": {
+          "trades": 135,
+          "win": 51,
+          "loss": 84,
+          "wr": 37.78,
+          "pnl": 171.18,
+          "pf": 1.19,
+          "dd": 111.76,
+          "tr_mo": 52.9
+        },
+        "$0.350": {
+          "trades": 135,
+          "win": 51,
+          "loss": 84,
+          "wr": 37.78,
+          "pnl": 139.05,
+          "pf": 1.15,
+          "dd": 118.18,
+          "tr_mo": 52.9
+        },
+        "$0.700": {
+          "trades": 135,
+          "win": 51,
+          "loss": 84,
+          "wr": 37.78,
+          "pnl": 91.8,
+          "pf": 1.1,
+          "dd": 127.63,
+          "tr_mo": 52.9
+        },
+        "$1.050": {
+          "trades": 135,
+          "win": 51,
+          "loss": 84,
+          "wr": 37.78,
+          "pnl": 44.55,
+          "pf": 1.05,
+          "dd": 138.45,
+          "tr_mo": 52.9
+        },
+        "$2.000": {
+          "trades": 135,
+          "win": 51,
+          "loss": 84,
+          "wr": 37.78,
+          "pnl": -83.7,
+          "pf": 0.92,
+          "dd": 233.92,
+          "tr_mo": 52.9
+        }
+      },
+      "wfa": {
+        "pos": 2,
+        "list": [
+          94.61,
+          -83.34,
+          -115.03,
+          139.05
+        ],
+        "sum": 35.29
+      },
+      "cpcv": {
+        "pos": 11,
+        "pbo": 26.7,
+        "mean": 107.17,
+        "min": -1643.47
+      },
+      "regime": {
+        "Bull": -36.09,
+        "Bear": 34.09,
+        "Chop": 141.06
+      },
+      "dummy": {
+        "beat": 9,
+        "mean": -189.91
+      },
+      "last7d": {
+        "trades": 21,
+        "win": 7,
+        "loss": 14,
+        "wr": 33.33,
+        "pnl": -23.14,
+        "pf": 0.86,
+        "dd": 98.44,
+        "tr_mo": 8.2
+      }
+    },
+    "PRO_Opsi3_Pct035_94F": {
+      "n_feats": 94,
+      "ml": {
+        "acc": 35.28,
+        "f1": 34.57,
+        "ovr_auc": 0.5268,
+        "dir_auc": 0.5652,
+        "ll": 1.0985
+      },
+      "base": {
+        "trades": 134,
+        "win": 51,
+        "loss": 83,
+        "wr": 38.06,
+        "pnl": 223.32,
+        "pf": 1.23,
+        "dd": 143.08,
+        "tr_mo": 52.5
+      },
+      "mc": {
+        "med": 219.38,
+        "var95": 289.61,
+        "prob": 86.03,
+        "ror250": 9.95
+      },
+      "shocks": {
+        "$0.112": {
+          "trades": 134,
+          "win": 51,
+          "loss": 83,
+          "wr": 38.06,
+          "pnl": 255.21,
+          "pf": 1.27,
+          "dd": 138.08,
+          "tr_mo": 52.5
+        },
+        "$0.350": {
+          "trades": 134,
+          "win": 51,
+          "loss": 83,
+          "wr": 38.06,
+          "pnl": 223.32,
+          "pf": 1.23,
+          "dd": 143.08,
+          "tr_mo": 52.5
+        },
+        "$0.700": {
+          "trades": 134,
+          "win": 51,
+          "loss": 83,
+          "wr": 38.06,
+          "pnl": 176.42,
+          "pf": 1.18,
+          "dd": 150.43,
+          "tr_mo": 52.5
+        },
+        "$1.050": {
+          "trades": 134,
+          "win": 51,
+          "loss": 83,
+          "wr": 38.06,
+          "pnl": 129.52,
+          "pf": 1.13,
+          "dd": 157.78,
+          "tr_mo": 52.5
+        },
+        "$2.000": {
+          "trades": 134,
+          "win": 51,
+          "loss": 83,
+          "wr": 38.06,
+          "pnl": 2.22,
+          "pf": 1.0,
+          "dd": 198.94,
+          "tr_mo": 52.5
+        }
+      },
+      "wfa": {
+        "pos": 3,
+        "list": [
+          212.56,
+          -66.46,
+          111.78,
+          223.32
+        ],
+        "sum": 481.2
+      },
+      "cpcv": {
+        "pos": 11,
+        "pbo": 26.7,
+        "mean": 277.58,
+        "min": -746.34
+      },
+      "regime": {
+        "Bull": 107.43,
+        "Bear": 101.67,
+        "Chop": 14.21
+      },
+      "dummy": {
+        "beat": 9,
+        "mean": -138.76
+      },
+      "last7d": {
+        "trades": 17,
+        "win": 5,
+        "loss": 12,
+        "wr": 29.41,
+        "pnl": -47.41,
+        "pf": 0.67,
+        "dd": 103.97,
+        "tr_mo": 6.7
+      }
+    },
+    "PRO_CleanNF_Opsi3_Pct035": {
+      "n_feats": 58,
+      "ml": {
+        "acc": 35.98,
+        "f1": 35.27,
+        "ovr_auc": 0.5327,
+        "dir_auc": 0.5661,
+        "ll": 1.0977
+      },
+      "base": {
+        "trades": 169,
+        "win": 62,
+        "loss": 107,
+        "wr": 36.69,
+        "pnl": 213.58,
+        "pf": 1.18,
+        "dd": 166.77,
+        "tr_mo": 66.3
+      },
+      "mc": {
+        "med": 209.5,
+        "var95": 335.11,
+        "prob": 82.57,
+        "ror250": 17.66
+      },
+      "shocks": {
+        "$0.112": {
+          "trades": 169,
+          "win": 62,
+          "loss": 107,
+          "wr": 36.69,
+          "pnl": 253.81,
+          "pf": 1.22,
+          "dd": 159.39,
+          "tr_mo": 66.3
+        },
+        "$0.350": {
+          "trades": 169,
+          "win": 62,
+          "loss": 107,
+          "wr": 36.69,
+          "pnl": 213.58,
+          "pf": 1.18,
+          "dd": 166.77,
+          "tr_mo": 66.3
+        },
+        "$0.700": {
+          "trades": 169,
+          "win": 62,
+          "loss": 107,
+          "wr": 36.69,
+          "pnl": 154.43,
+          "pf": 1.12,
+          "dd": 177.62,
+          "tr_mo": 66.3
+        },
+        "$1.050": {
+          "trades": 169,
+          "win": 62,
+          "loss": 107,
+          "wr": 36.69,
+          "pnl": 95.28,
+          "pf": 1.07,
+          "dd": 199.5,
+          "tr_mo": 66.3
+        },
+        "$2.000": {
+          "trades": 169,
+          "win": 62,
+          "loss": 107,
+          "wr": 36.69,
+          "pnl": -65.27,
+          "pf": 0.95,
+          "dd": 294.0,
+          "tr_mo": 66.3
+        }
+      },
+      "wfa": {
+        "pos": 3,
+        "list": [
+          338.1,
+          -436.58,
+          74.62,
+          213.58
+        ],
+        "sum": 189.72
+      },
+      "cpcv": {
+        "pos": 11,
+        "pbo": 26.7,
+        "mean": 285.67,
+        "min": -650.86
+      },
+      "regime": {
+        "Bull": 173.49,
+        "Bear": 32.8,
+        "Chop": 7.29
+      },
+      "dummy": {
+        "beat": 10,
+        "mean": -136.0
+      },
+      "last7d": {
+        "trades": 18,
+        "win": 4,
+        "loss": 14,
+        "wr": 22.22,
+        "pnl": -82.24,
+        "pf": 0.5,
+        "dd": 108.13,
+        "tr_mo": 7.1
+      }
+    }
+  }
+}

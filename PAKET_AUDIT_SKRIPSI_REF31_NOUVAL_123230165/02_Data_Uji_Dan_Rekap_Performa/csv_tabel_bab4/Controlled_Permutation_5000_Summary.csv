@@ -1,0 +1,2 @@
+N_Permutations,Observed_Trades,Observed_SimC_PnL_USD,Perm_Mean_USD,Perm_Std_USD,Perm_CI95_Low,Perm_CI95_High,Perm_Max_USD,Observed_Beats_Pct,Empirical_p_value
+5000,1262,1663.93,-109.81,874.94,-1884.91,1599.42,3118.01,98.0,0.0202

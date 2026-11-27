@@ -167,67 +167,15 @@ def get_best_filling_mode(sym):
         return mt5.ORDER_FILLING_RETURN
 
 def close_position_market(pos, comment_reason="Bot Scalp Close"):
-    """Menutup posisi langsung di pasar (Market Close) dengan respon 0-delay"""
-    tick = mt5.symbol_info_tick(pos.symbol)
-    if tick is None:
-        return False
-        
-    order_type = mt5.ORDER_TYPE_SELL if pos.type == mt5.ORDER_TYPE_BUY else mt5.ORDER_TYPE_BUY
-    price = tick.bid if pos.type == mt5.ORDER_TYPE_BUY else tick.ask
-    filling_mode = get_best_filling_mode(pos.symbol)
-    
-    request = {
-        "action": mt5.TRADE_ACTION_DEAL,
-        "position": pos.ticket,
-        "symbol": pos.symbol,
-        "volume": pos.volume,
-        "type": order_type,
-        "price": price,
-        "deviation": 25,
-        "magic": MAGIC_NUMBER,
-        "comment": comment_reason,
-        "type_time": mt5.ORDER_TIME_GTC,
-        "type_filling": filling_mode,
-    }
-    res = mt5.order_send(request)
-    if res.retcode == mt5.TRADE_RETCODE_DONE:
-        profit_final = (price - pos.price_open) * pos.volume * 100.0 if pos.type == 0 else (pos.price_open - price) * pos.volume * 100.0
-        color_res = COLOR_GREEN if profit_final > 0 else COLOR_RED
-        print(f"{color_res}{COLOR_BOLD}🎯 DYNAMIC EXIT SUKSES (#{pos.ticket}): {comment_reason} | Hasil: ${profit_final:+.2f} USD @ ${price:.2f}{COLOR_RESET}")
-        try:
-            sync_mt5_trades_to_excel(
-                excel_path=EXCEL_M5_PATH,
-                filter_new_model_only=True,
-                magic_number=MAGIC_NUMBER,
-                comment_filter=None,
-                model_label=MODEL_LABEL_EXCEL,
-                sheet_title=SHEET_TITLE_M5,
-                summary_sheet_title=SUMMARY_TITLE_M5,
-                threshold_label=THRESHOLD_LABEL_EXCEL,
-                silent=True
-            )
-        except Exception:
-            pass
-        return True
-    else:
-        print(f"⚠️ Gagal Market Close #{pos.ticket}. Code: {res.retcode} ({res.comment})")
-        return False
-
-# Pelacak Puncak Profit per Tiket untuk Trailing Lock
-peak_profits = {}
-_last_loss_record = {'type': None, 'price': 0.0, 'time': 0.0}
+    """DINONAKTIFKAN TOTAL: Mandat Tesis Murni TP dan SL Tanpa Early Exit"""
+    return False
 
 def manage_open_positions(latest_prob_up=50.0, latest_prob_down=50.0, channel_data=None, pattern_data=None, struct_data=None, m30_bull=False, h1_bull=False, atr_val=None):
     """
-    Pemantauan Real-Time Setiap Detik (Versi 3.2 Adaptive Runner Exit Engine):
-    1. Evaluasi Momentum (Sempit vs Kuat/Runner):
-       - Momentum Sempit (Konsolidasi/Sideways): Ambil profit cepat Quick Scalp TP (+$2.00 USD)
-       - Momentum Kuat (Breakdown/Impulsif/Kanal Miring Tajam): Aktifkan RUNNER MODE (Let Profit Run)!
-         Tidak ditutup kaku di $2.00, melainkan mengikuti harga dengan Dynamic Trailing Buffer ($1.00 s/d $2.00 USD).
-    2. Trailing Profit Lock Awal:
-       - Jika profit sempat >= $1.20, beri proteksi profit minimal agar tidak hangus jadi minus.
-    3. Hard Scalp Cut-Loss Terukur (-$1.80 USD) -> Menjaga RRR 1:1 Sehat.
-    4. Smart AI Early Cut-Loss (Jika arah sinyal berbalik tajam >= 60%).
+    Pemantauan Posisi M5: 100% PURE FIXED TP DAN FIXED SL.
+    MUTLAK: ZERO TRAILING STOP, ZERO BEP, ZERO RUNNER EXIT, ZERO EARLY CUT-LOSS.
+    Posisi hanya dieksekusi keluar oleh TP atau SL resmi di server MT5.
+    Fungsi ini murni pasif memantau status floating pnl tanpa pernah mengirim perintah tutup atau modifikasi.
     """
     all_positions = mt5.positions_get(symbol=symbol)
     if not all_positions:
@@ -252,116 +200,11 @@ def manage_open_positions(latest_prob_up=50.0, latest_prob_down=50.0, channel_da
         else:
             profit_usd = (pos.price_open - current_p) * pos.volume * 100.0
 
-        # Update puncak profit yang pernah dicapai posisi ini
         if pos.ticket not in peak_profits:
             peak_profits[pos.ticket] = profit_usd
-        else:
-            if profit_usd > peak_profits[pos.ticket]:
-                peak_profits[pos.ticket] = profit_usd
-
-        cur_peak = peak_profits[pos.ticket]
-
-        # -----------------------------------------------------------------
-        # 🧠 ANALISIS MOMENTUM REAL-TIME: MOMENTUM SEMPIT vs MOMENTUM KUAT (RUNNER)
-        # -----------------------------------------------------------------
-        comment = pos.comment.upper() if pos.comment else ""
-        slope = channel_data.get('slope', 0.0) if channel_data else 0.0
-        ch_type = channel_data.get('channel_type', 'HORIZONTAL') if channel_data else 'HORIZONTAL'
-        pattern = pattern_data.get('pattern', '').upper() if pattern_data else ''
-        regime = struct_data.get('market_regime', 'SIDEWAYS') if struct_data else 'SIDEWAYS'
-
-        is_strong_momentum = False
-        if pos_type == mt5.ORDER_TYPE_SELL:
-            # SELL berada dalam momentum kuat jika didukung kanal turun tajam, breakdown pola, atau tren makro
-            if (
-                slope < -0.12 or 
-                "DESCENDING" in ch_type or 
-                "FALLING" in pattern or 
-                "DESCENDING" in pattern or 
-                (not m30_bull and not h1_bull) or 
-                latest_prob_down >= 58.0 or 
-                "Z-C" in comment or 
-                regime == 'TRENDING_BEAR'
-            ):
-                is_strong_momentum = True
-        else: # BUY
-            # BUY berada dalam momentum kuat jika didukung kanal naik tajam, breakout pola, atau tren makro
-            if (
-                slope > 0.12 or 
-                "ASCENDING" in ch_type or 
-                "RISING" in pattern or 
-                "ASCENDING" in pattern or 
-                (m30_bull and h1_bull) or 
-                latest_prob_up >= 58.0 or 
-                "Z-C" in comment or 
-                regime == 'TRENDING_BULL'
-            ):
-                is_strong_momentum = True
-
-        # -----------------------------------------------------------------
-        # 1. KONDISI A: ADAPTIVE RUNNER MODE (MOMENTUM BAGUS - LET PROFIT RUN!)
-        # -----------------------------------------------------------------
-        if is_strong_momentum and cur_peak >= QUICK_TP_USD:
-            # Mode Runner Aktif! Jangan keluar di $2.00, ikuti gerakan pasar sejauh mungkin!
-            if cur_peak >= 8.00:
-                trailing_buffer = 2.00  # Profit raksasa (>= $8.00), buffer $2.00 untuk ruang ayunan
-            elif cur_peak >= 4.00:
-                trailing_buffer = 1.40  # Profit menengah (>= $4.00), buffer $1.40
-            else:
-                trailing_buffer = 1.00  # Profit awal ($2.00 - $4.00), buffer $1.00
-
-            runner_floor = max(1.20, cur_peak - trailing_buffer)
-
-            # Jika harga retrace menyentuh batas trailing floor runner
-            if profit_usd <= runner_floor:
-                if close_position_market(pos, f"Runner TP (+${profit_usd:.2f}) [Peak: ${cur_peak:.2f}]"):
-                    peak_profits.pop(pos.ticket, None)
-                    continue
-
-        # -----------------------------------------------------------------
-        # 2. KONDISI B: QUICK SCALP TP (MOMENTUM SEMPIT / KONSOLIDASI)
-        # -----------------------------------------------------------------
-        elif (not is_strong_momentum) and profit_usd >= QUICK_TP_USD:
-            # Ambil sedikit tidak apa-apa karena ruang gerak sempit
-            if close_position_market(pos, f"Scalp TP (+${profit_usd:.2f}) [Konsolidasi Sempit]"):
-                peak_profits.pop(pos.ticket, None)
-                continue
-
-        # -----------------------------------------------------------------
-        # 3. KONDISI C: TRAILING PROFIT LOCK AWAL ($1.20 - $2.00)
-        # -----------------------------------------------------------------
-        if cur_peak >= TRAILING_TRIGGER_USD and cur_peak < QUICK_TP_USD:
-            # Jika momentum kuat, beri buffer retrace lebih toleran ($0.70) agar tidak terbuang oleh ekor kecil
-            retrace_limit = 0.70 if is_strong_momentum else TRAILING_LOCK_USD
-            if profit_usd <= retrace_limit:
-                if close_position_market(pos, f"Trailing Lock (+${profit_usd:.2f})"):
-                    peak_profits.pop(pos.ticket, None)
-                    continue
-
-        # -----------------------------------------------------------------
-        # 4. KONDISI D: HARD SCALP CUT-LOSS TERUKUR (-$1.80 USD) -> RRR 1:1 Sehat
-        # -----------------------------------------------------------------
-        # Dynamic Cut-Loss: Sesuaikan dengan ruang nafas ATR (minimal -$4.50)
-        safe_atr = float(atr_val) if (atr_val is not None and not pd.isna(atr_val) and atr_val > 0) else 4.0
-        dynamic_sl_usd = max(MIN_SL_USD, round(safe_atr * 1.5, 2))
-        if profit_usd <= -dynamic_sl_usd:
-            if close_position_market(pos, f"Dynamic Cut-Loss (-${abs(profit_usd):.2f}) [ATR Room: ${dynamic_sl_usd:.2f}]"):
-                global _last_loss_record
-                _last_loss_record = {'type': "BUY" if pos_type == mt5.ORDER_TYPE_BUY else "SELL", 'price': pos.price_open, 'time': time.time()}
-                peak_profits.pop(pos.ticket, None)
-                continue
-
-        # -----------------------------------------------------------------
-        # 5. KONDISI E: SMART AI EARLY CUT-LOSS (Sinyal M5 Berbalik Tajam >= 60%)
-        # -----------------------------------------------------------------
-        if pos_type == mt5.ORDER_TYPE_BUY and latest_prob_down >= 60.0:
-            if close_position_market(pos, f"AI Cut-Loss (Reversal SELL {latest_prob_down:.1f}%)"):
-                peak_profits.pop(pos.ticket, None)
-                continue
-        elif pos_type == mt5.ORDER_TYPE_SELL and latest_prob_up >= 60.0:
-            if close_position_market(pos, f"AI Cut-Loss (Reversal BUY {latest_prob_up:.1f}%)"):
-                peak_profits.pop(pos.ticket, None)
-                continue
+        elif profit_usd > peak_profits[pos.ticket]:
+            peak_profits[pos.ticket] = profit_usd
+    return
 
 def calc_dynamic_channel(df_data, lookback=40):
     """

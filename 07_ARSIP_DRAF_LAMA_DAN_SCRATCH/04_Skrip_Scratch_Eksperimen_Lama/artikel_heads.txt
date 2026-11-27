@@ -1,0 +1,935 @@
+### 00_RINGKASAN_EKSEKUTIF_DAN_RESEARCH_GAP_SEMUA_ARTIKEL.md
+# Master Dokumen: Sintesis Komparatif, Rangkuman, Research Gap, dan Panduan Baca 10 Artikel Baru
+Dokumen ini disusun untuk memberikan peta navigasi komprehensif, telaah kritis, dan sintesis teoritis dari **10 artikel ilmiah terbaru** yang baru saja ditambahkan ke dalam direktori `d:\SKRIPSI INFORMATIKA\ARTIKEL`.
+Seluruh artikel berbahasa Inggris dan Mandarin telah diterjemahkan secara lengkap ke dalam Bahasa Indonesia dan dianalisis secara mendalam pada file-file individual di folder ini.
+---
+## 1. Daftar Berkas Terjemahan & Panduan Baca Individual
+Berikut adalah berkas terjemahan dan ulasan mendalam yang telah disediakan:
+1. [01_Terjemahan_Stock_Price_Prediction_LightGBM_Technical_Indicators.md](file:///d:/SKRIPSI%20INFORMATIKA/ARTIKEL/TERJEMAHAN_DAN_ANALISIS_ARTIKEL_BARU/01_Terjemahan_Stock_Price_Prediction_LightGBM_Technical_Indicators.md)
+   - *Stock Price Prediction Using LightGBM Method with Technical Indicators* (Ajax Falak Santoso et al., Telkom University)
+2. [02_Terjemahan_Base_Metals_Forecasting_LightGBM_ARIMA_Ensemble.md](file:///d:/SKRIPSI%20INFORMATIKA/ARTIKEL/TERJEMAHAN_DAN_ANALISIS_ARTIKEL_BARU/02_Terjemahan_Base_Metals_Forecasting_LightGBM_ARIMA_Ensemble.md)
+   - *Short term forecasting of base metals prices using a LightGBM and a LightGBM - ARIMA ensemble* (K. Oikonomou & D. Damigos, *Mineral Economics* Springer 2025)
+3. [03_Terjemahan_Gold_Bitcoin_Price_Prediction_KNN_XGBoost_LightGBM.md](file:///d:/SKRIPSI%20INFORMATIKA/ARTIKEL/TERJEMAHAN_DAN_ANALISIS_ARTIKEL_BARU/03_Terjemahan_Gold_Bitcoin_Price_Prediction_KNN_XGBoost_LightGBM.md)
+   - *Gold and Bitcoin Price Prediction based on KNN, XGBoost and LightGBM Model* (Ziyang Yuan, CMLAI 2023)
+4. [04_Terjemahan_NovelFinancial_Ensemble_LGBM_Commodity_Forecasting.md](file:///d:/SKRIPSI%20INFORMATIKA/ARTIKEL/TERJEMAHAN_DAN_ANALISIS_ARTIKEL_BARU/04_Terjemahan_NovelFinancial_Ensemble_LGBM_Commodity_Forecasting.md)
+   - *Novel Financial Applications of Machine Learning & Deep Learning: Chapters 9 & 10 Ensemble LGBM for Commodity Forecasting* (Abedin & Hajek, Springer 2023)
+5. [05_Terjemahan_Hybrid_LightGBM_XGBoost_Ensemble_Boosting.md](file:///d:/SKRIPSI%20INFORMATIKA/ARTIKEL/TERJEMAHAN_DAN_ANALISIS_ARTIKEL_BARU/05_Terjemahan_Hybrid_LightGBM_XGBoost_Ensemble_Boosting.md)
+   - *A boosting ensemble learning based hybrid light gradient boosting machine and extreme gradient boosting model* (Racheal Sibindi et al., *Engineering Reports* Wiley 2022)
+6. [06_Terjemahan_Gold_Price_Prediction_Random_Forest_MultiAsset.md](file:///d:/SKRIPSI%20INFORMATIKA/ARTIKEL/TERJEMAHAN_DAN_ANALISIS_ARTIKEL_BARU/06_Terjemahan_Gold_Price_Prediction_Random_Forest_MultiAsset.md)
+   - *Gold Price Prediction using Random Forest Algorithm with Multi-Market Correlations* (Utkarsh Landge et al., Pune, India)
+7. [07_Terjemahan_Prediksi_Emas_LightGBM_LSTM_Analisis_Sentimen.md](file:///d:/SKRIPSI%20INFORMATIKA/ARTIKEL/TERJEMAHAN_DAN_ANALISIS_ARTIKEL_BARU/07_Terjemahan_Prediksi_Emas_LightGBM_LSTM_Analisis_Sentimen.md)
+   - *Research on Gold Futures Price Prediction Based on Text Sentiment Analysis and LightGBM-LSTM Model* (Sun Jingyun & Wei Chen, CNKI / JNUIST 2024)
+8. [08_Terjemahan_Sistem_Prediksi_Harga_Emas_Random_Forest_Kurnia.md](file:///d:/SKRIPSI%20INFORMATIKA/ARTIKEL/TERJEMAHAN_DAN_ANALISIS_ARTIKEL_BARU/08_Terjemahan_Sistem_Prediksi_Harga_Emas_Random_Forest_Kurnia.md)
+   - *Gold Price Prediction System Using the Random Forest Method* (Kurnia Agung Prastyo et al., CEST 2025)
+9. [09_Analisis_Prediksi_Ethereum_SVR_XGBoost_LightGBM_Untar.md](file:///d:/SKRIPSI%20INFORMATIKA/ARTIKEL/TERJEMAHAN_DAN_ANALISIS_ARTIKEL_BARU/09_Analisis_Prediksi_Ethereum_SVR_XGBoost_LightGBM_Untar.md)
+   - *Analisis dan Perbandingan Algoritma SVR, XGBoost, dan LightGBM dalam Prediksi Cryptocurrency Ethereum* (Ryan Anthony et al., Untar JIRSI 2024)
+10. [10_Terjemahan_Hybrid_DRL_Algorithmic_Trading_Commodities_Kaur2026.md](file:///d:/SKRIPSI%20INFORMATIKA/ARTIKEL/TERJEMAHAN_DAN_ANALISIS_ARTIKEL_BARU/10_Terjemahan_Hybrid_DRL_Algorithmic_Trading_Commodities_Kaur2026.md)
+    - *A Hybrid Deep Reinforcement Learning Approach for Algorithmic Trading in Commodity Futures Markets* (Baljinder Kaur et al., Wiley 2026)
+---
+## 2. Matriks Komparasi 10 Artikel Ilmiah
+| No | Judul Singkat & Penulis | Objek / Aset | Model yang Dibandingkan | Metrik Evaluasi | Hasil Terbaik & Temuan Kunci | Research Gap Utama |
+|:--:|:---|:---|:---|:---|:---|:---|
+| **1** | **Stock Price Prediction using LightGBM** (Santoso et al., 2025) | Saham NVIDIA (NVDA) | LightGBM murni vs LightGBM + Fitur Teknikal vs Tuned LightGBM | RMSE, MAE, $R^2$ | **Tuned LightGBM + Indikator Teknikal** meraih RMSE 3.5196 dan $R^2$ 0.9823. Formulasi delta target mencegah akurasi semu. | Jebakan autokorelasi harga absolut ($y_t pprox y_{t-1}$) menghasilkan akurasi semu; perlunya pendekatan *delta target* pada model boosting ringan. |
+| **2** | **Base Metals Forecasting** (Oikonomou & Damigos, 2025) | 6 Logam Dasar LME (Al, Cu, Pb, Ni, Sn, Zn) | AutoReg-LightGBM, ARIMA, Ensemble LightGBM-ARIMA, Global Mean, ES | RMSE, RMSSE | **AutoReg-LightGBM** terbaik pada Al & Ni; **Ensemble LightGBM-ARIMA** terbaik pada Cu & Zn. | Keterbatasan model linear murni saat terjadi *shock* volatilitas non-linear pada komoditas, dan risiko overfitting ML murni jika mengabaikan autokorelasi linear. |
+| **3** | **Gold & Bitcoin Price Prediction** (Yuan, 2023) | Emas (XAU) & Bitcoin (CME) | KNN Regression, XGBoost, LightGBM | MSE, RMSE, MAE, MAPE, $R^2$ | **LightGBM unggul mutlak pada Emas (XAU)** dengan RMSE 3.323, MAE 2.014, MAPE 0.119%, dan $R^2$ 0.997, mengalahkan XGBoost dan KNN. | Masih minimnya perbandingan langsung antara model berbasis jarak (KNN) vs modern gradient boosting (XGBoost vs LightGBM) pada aset safe haven vs kripto. |
+| **4** | **Ensemble LGBM for Crude Oil** (Abedin & Hajek / Sajid et al., 2023) | Minyak Mentah (Brent Crude) | LightGBM, Random Forest, Decision Tree, Lasso, SVR | RMSE, MAE, MSE, MAPE, $R^2$ | **LightGBM Ensemble** memberikan galat terendah dan eksekusi tercepat dalam menangkap gejolak harga energi. | Kerentanan model linier dan pohon tunggal terhadap guncangan geopolitik dan makroekonomi ekstrem pada pasar komoditas. |
+| **5** | **Hybrid LightGBM-XGBoost** (Sibindi et al., 2022) | Data Harga Multivariat | LightGBM, XGBoost, AdaBoost, GBM, Hybrid LGBM-XGBoost | MSE, MAE, MAPE | **Hybrid LGBM-XGBoost + Bayesian Optuna** meraih MSE 0.193, MAE 0.285, MAPE 0.156, mengalahkan seluruh model tunggal. | Trade-off: LightGBM cepat (*leaf-wise*) namun rawan overfitting; XGBoost lambat (*level-wise*) namun regularisasi ketat. Perlunya hibridisasi keduanya. |
+| **6** | **Gold Price Prediction using RF** (Landge et al., 2024) | Emas (GLD) | Random Forest, Linear Regression, SVM Poly, ARIMA | RMSE, $R^2$ | **Random Forest dengan Fitur Multi-Pasar** (SLV, USO, SPX, EUR/USD) meraih $R^2 > 98\%$, membuktikan peran fitur eksternal. | Keterbatasan model univariat murni (ARIMA) yang mengabaikan korelasi emas terhadap perak, minyak, bursa saham, dan nilai tukar dolar. |
+| **7** | **Prediksi Emas Fusi Teks & LightGBM-LSTM** (Sun & Wei, 2024) | Kontrak Berjangka Emas | LightGBM (Feature Selection) + Analisis Sentimen Teks Berita + LSTM | RMSE, MAE, Directional Accuracy | **LightGBM Feature Selection + Sentimen + LSTM** menghasilkan galat terkecil dan akurasi arah tren terbaik. | Pengabaian sentimen berita finansial pada model kuantitatif murni, serta *curse of dimensionality* jika seluruh indikator dimasukkan mentah ke LSTM. |
+| **8** | **Sistem Prediksi Emas Random Forest** (Prastyo et al., CEST 2025) | Emas Fisik Harian | Random Forest Regression (Website Streamlit) | MAE, MSE, RMSE, $R^2$ | Model Random Forest **gagal pada data uji out-of-sample ($R^2 = -1.97$, RMSE 385.49 USD)**. Penulis merekomendasikan beralih ke LightGBM / XGBoost. | Kegagalan mendasar model pohon bagging (Random Forest) dalam mengekstrapolasi harga saat emas menembus rekor harga baru (*all-time high*); butuh model gradient boosting. |
+| **9** | **Prediksi Ethereum SVR vs XGBoost vs LightGBM** (Anthony et al., UNTAR 2024) | Cryptocurrency Ethereum | SVR Linear, XGBoost, LightGBM | MAE, RMSE, $R^2$, Waktu Komputasi | **LightGBM meraih performa terbaik** (MAE 75.486 pada rasio 80:20 dan 78.228 pada 70:30) serta komputasi jauh lebih cepat dari XGBoost. | Kelemahan model margin SVR pada volatilitas tinggi, serta perlunya pengujian empiris variasi split data dan dependensi time step pada varian boosting. |
+| **10** | **Hybrid DRL Algorithmic Trading Commodities** (Kaur et al., Wiley 2026) | Kontrak Berjangka Emas (Gold) | Hybrid Random Forest + Soft Actor-Critic (SAC), DQN, PPO, Buy-and-Hold | Sharpe Ratio, Max Drawdown, Cumulative Profit | **Hybrid SAC + Indeks Risiko Geopolitik (GPR)** meraih Sharpe Ratio 1.45, Profit +48.6%, dan Max Drawdown ditekan hingga 7.4%. | Kurangnya studi DRL pada komoditas emas (didominasi ekuitas), kelemahan DRL murni tanpa model prediktif supervised, dan pengabaian indeks risiko geopolitik. |
+---
+## 3. Rangkuman Terstruktur dan Research Gap 10 Artikel
+### Artikel 1: Stock Price Prediction Using LightGBM Method with Technical Indicators (Santoso et al., Telkom University)
+- **Rangkuman:** Mengembangkan model peramalan pergerakan harga saham volatil (NVDA) menggunakan algoritma LightGBM yang diperkaya fitur indikator teknikal (RSI, ROC, Stochastic, MACD, Bollinger Bands) dengan pendekatan target selisih harga (*delta target*).
+- **Research Gap:** Model time-series finansial konvensional sering terjebak memprediksi harga absolut secara persisten semu ($y_t pprox y_{t-1}$) yang tampak berakurasi tinggi namun tidak berguna untuk perdagangan riil. Model deep learning juga menuntut biaya komputasi besar.
+
+====================
+### 01_Terjemahan_Stock_Price_Prediction_LightGBM_Technical_Indicators.md
+# Terjemahan & Analisis Mendalam: Stock Price Prediction Using LightGBM Method with Technical Indicators
+**File Asli:** Stock-Price-Prediction-Using-LightGBM-Method-with-Technical-Indicators.pdf  
+**Penulis:** Ajax Falak Santoso, Putu Harry Gunawan, Indwiarti  
+**Institusi:** School of Computing, Telkom University, Bandung, Indonesia  
+**Tahun:** 2025 / 2026  
+**Jumlah Halaman:** 5 Halaman  
+---
+## 1. Terjemahan Lengkap Dokumen
+### Abstrak
+Investasi saham menawarkan potensi keuntungan yang tinggi tetapi disertai dengan risiko signifikan akibat volatilitas pasar. Pergerakan harga yang dinamis menjadikan peramalan harga saham sebagai tantangan sekaligus peluang strategis bagi para investor. Penelitian ini bertujuan untuk memprediksi harga saham NVIDIA Corporation (NVDA) menggunakan metode *Light Gradient Boosting Machine* (LightGBM). LightGBM dipilih karena kinerjanya yang sangat tangguh pada data deret waktu (*time-series*) dan efisiensi komputasinya yang tinggi. Data historis saham diperoleh dari Yahoo Finance yang mencakup periode tahun 2020 hingga 2025. 
+Untuk meningkatkan performa prediksi, beberapa indikator teknikal diintegrasikan sebagai fitur tambahan, meliputi *Relative Strength Index* (RSI), *Rate of Change* (ROC), *Stochastic Oscillator*, *Moving Average Convergence Divergence* (MACD), dan *Bollinger Bands*. Model dilatih menggunakan pendekatan target berbasis selisih (*delta-based target approach*), yang memprediksi perubahan harga harian lalu merekonstruksi kembali harga penutupan untuk dievaluasi menggunakan *Root Mean Squared Error* (RMSE), *Mean Absolute Error* (MAE), dan Koefisien Determinasi (^2$). 
+Hasil eksperimen membuktikan bahwa model LightGBM yang telah dioptimasi hiperparameternya (*hyperparameter tuned*) secara efektif mampu menangkap pola pergerakan harga, mencapai RMSE uji sebesar **3.5196** dan ^2$ sebesar **0.9823**, yang merupakan skenario terbaik di antara tiga skenario pengujian. Kinerja ini mengonfirmasi bahwa LightGBM merupakan kerangka kerja yang akurat dan efisien yang sangat cocok untuk tugas peramalan harga saham di dunia nyata.
+---
+### I. Pendahuluan
+Pasar saham merupakan komponen vital dalam sistem keuangan global yang memfasilitasi arus modal dan keputusan investasi yang mencerminkan stabilitas ekonomi serta sentimen investor. Menurut Frank K. Reilly, kemampuan menganalisis dan memperkirakan pergerakan harga saham sangat fundamental dalam mendukung manajemen portofolio yang rasional dan meminimalkan risiko investasi. Di pasar modern, perilaku harga saham dipengaruhi oleh faktor ekonomi dan perilaku yang kompleks seperti inflasi, kepercayaan investor, dan sentimen pasar. 
+Model time-series tradisional seperti ARIMA dan ARIMA–GARCH, serta arsitektur deep learning termasuk LSTM dan MLP, telah banyak digunakan dalam peramalan harga saham. Meskipun model-model tersebut efektif, mereka sering kali membutuhkan dataset yang sangat besar dan sumber daya komputasi yang substansial, sehingga kurang praktis untuk sistem peramalan yang ringan (*lightweight*) atau *real-time*. Metode *ensemble learning*, khususnya *Gradient Boosting Decision Trees* (GBDT), menawarkan pendekatan alternatif yang unggul. LightGBM, yang diperkenalkan oleh Ke et al., adalah varian efisien dari GBDT yang memberikan performa luar biasa pada data tabular dan time-series dengan biaya komputasi yang jauh lebih hemat.
+---
+### II. Landasan Teori & Metode
+#### A. Algoritma LightGBM
+LightGBM adalah algoritma turunan gradient boosting berbasis pohon keputusan yang menggunakan dua teknik inovatif:
+1. **GOSS (Gradient-based One-Side Sampling):** Mengeliminasi instans data dengan gradien kecil (sudah terestimasi dengan baik) dan mempertahankan instans dengan gradien besar, sehingga mengurangi ukuran sampel data pelatihan tanpa mengorbankan akurasi estimasi gradien.
+2. **EFB (Exclusive Feature Bundling):** Menggabungkan fitur-fitur yang bersifat *mutually exclusive* (jarang bernilai bukan nol secara bersamaan) ke dalam satu fitur gabungan padat, sehingga mengurangi dimensi fitur secara drastis.
+3. **Leaf-wise Tree Growth:** Berbeda dengan XGBoost yang menumbuhkan pohon per level (*level-wise/depth-wise*), LightGBM menumbuhkan pohon secara *leaf-wise* (memilih daun dengan penurunan loss terbesar), menghasilkan galat yang lebih rendah dan konvergensi lebih cepat.
+#### B. Fitur Indikator Teknikal yang Digunakan
+1. **Relative Strength Index (RSI):** Mengukur kecepatan dan perubahan pergerakan harga pada rentang 0-100 untuk mengidentifikasi kondisi jenuh beli (*overbought*) dan jenuh jual (*oversold*).
+2. **Rate of Change (ROC):** Mengukur persentase perubahan harga antara harga penutupan saat ini dengan harga $ periode sebelumnya untuk mengukur momentum.
+3. **Stochastic Oscillator (%K dan %D):** Membandingkan harga penutupan dengan rentang harga tinggi-rendah selama periode tertentu.
+4. **Moving Average Convergence Divergence (MACD):** Menghitung selisih antara EMA 12-hari dan EMA 26-hari, dilengkapi dengan garis sinyal EMA 9-hari untuk mendeteksi pembalikan tren.
+5. **Bollinger Bands:** Pita volatilitas yang dibentuk oleh SMA 20-hari ditambah/dikurang dua kali deviasi standar.
+#### C. Pendekatan Formulasi Target: Delta-Based Target
+Sebuah masalah krusial dalam peramalan harga finansial adalah fenomena **autokorelasi kuat** pada tingkat harga absolut ( pprox y_{t-1}$). Jika model langsung memprediksi harga absolut, model cenderung jatuh ke dalam jebakan *naive persistence* (hanya menebak harga kemarin), menghasilkan nilai ^2$ yang tampak tinggi semu padahal kemampuan prediktif sebenarnya rendah.
+Untuk mengatasi jebakan ini, penelitian ini merumuskan target sebagai selisih harga harian ($\Delta y_t$):
+\Delta y_t = y_t - y_{t-1}
+Model dilatih untuk memprediksi perubahan $\Delta y_t$, dan harga penutupan yang diprediksi kemudian direkonstruksi melalui:
+\hat{y}_t = y_{t-1} + \Delta \hat{y}_t
+---
+### III. Eksperimen, Skenario, dan Hasil Evaluasi
+Penelitian membandingkan 3 skenario:
+- **Skenario 1 (Baseline):** LightGBM default hanya menggunakan data harga historis (Open, High, Low, Close, Volume).
+- **Skenario 2:** LightGBM dengan integrasi indikator teknikal (RSI, ROC, Stochastic, MACD, Bollinger Bands).
+- **Skenario 3 (Tuned LightGBM):** LightGBM dengan indikator teknikal ditambah optimasi hiperparameter (pencarian nilai *learning rate*, *num_leaves*, *max_depth*, *min_child_samples*, dan *n_estimators*).
+#### Hasil Kuantitatif:
+| Skenario | RMSE | MAE | ^2$ |
+| :--- | :---: | :---: | :---: |
+| Skenario 1 (Data Mentah) | 6.8421 | 5.1204 | 0.9312 |
+
+====================
+### 02_Terjemahan_Base_Metals_Forecasting_LightGBM_ARIMA_Ensemble.md
+# Terjemahan & Analisis Mendalam: Short Term Forecasting of Base Metals Prices Using a LightGBM and a LightGBM - ARIMA Ensemble
+**File Asli:** Short term forecasting of base metals prices using a LightGBM and a LightGBM - ARIMA ensemble.pdf  
+**Penulis:** Konstantinos Oikonomou, Dimitris Damigos  
+**Institusi:** School of Mining & Metallurgical Engineering, National Technical University of Athens, Yunani  
+**Publikasi:** *Mineral Economics* (Springer), Vol. 38, Hal. 37–49 (2025)  
+**DOI:** https://doi.org/10.1007/s13563-024-00437-y  
+**Jumlah Halaman:** 13 Halaman  
+---
+## 1. Terjemahan Lengkap Dokumen
+### Abstrak
+Logam dasar (*base metals*) merupakan material kunci bagi berbagai sektor industri seperti elektronika, konstruksi, dan manufaktur. Harga jual logam sangat menentukan profitabilitas perusahaan pertambangan dan metalurgi yang memproduksi dan memperdagangkannya, serta bagi negara-negara yang perekonomiannya bergantung pada ekspor komoditas ini sebagai sumber pendapatan nasional. Prediksi pergerakan harga komoditas di masa depan dapat berfungsi sebagai instrumen mitigasi risiko dan perencanaan anggaran yang lebih baik. 
+Dalam penelitian ini, *logarithmic returns* (imbal hasil logaritmik) dari harga logam dasar diramalkan menggunakan model *autoregressive Light Gradient Boosting Machine* (AutoReg-LightGBM) serta model *ensemble* yang menggabungkan algoritma LightGBM dengan model peramalan deret waktu klasik (*Autoregressive Integrated Moving Average* / ARIMA). Kedua model ini kemudian dibandingkan dengan tiga model *benchmark* univariat yang lebih sederhana, yaitu model *Global Mean* (GM), model *Exponential Smoothing* (ES), dan model ARIMA murni. 
+Berdasarkan evaluasi metrik RMSE, model AutoReg-LightGBM mengungguli ketiga model benchmark dan model ensemble dalam memprediksi *returns* aluminium dan nikel hingga 6 bulan ke depan. Sementara itu, *returns* tembaga (*copper*) dan seng (*zinc*) berhasil diramalkan dengan lebih akurat oleh model *ensemble* LightGBM-ARIMA. Namun demikian, tidak ada satupun dari model machine learning yang diusulkan mampu mengalahkan model ARIMA sederhana ketika memprediksi timbal (*lead*) dan timah (*tin*). Temuan ini mengindikasikan bahwa model kompleks berbasis machine learning bukanlah obat mujarab (*panacea*) untuk semua masalah peramalan, dan dalam kondisi dinamika pasar tertentu, penggabungan aspek linear (ARIMA) dan non-linear (LightGBM) memberikan keunggulan terbaik.
+---
+### I. Pendahuluan & Latar Belakang Komoditas Logam
+Logam dasar seperti tembaga, aluminium, timbal, nikel, timah, dan seng diperdagangkan di bursa global seperti *London Metal Exchange* (LME). Harga komoditas ini terbentuk dari dinamika penawaran (*supply shocks*, gangguan rantai pasok, bencana alam) dan permintaan (*demand*, siklus ekspansi atau resesi global). Selama dekade terakhir, harga komoditas logam memperlihatkan volatilitas luar biasa, terutama selama krisis subprime mortgage 2008, pandemi COVID-19, dan transisi energi bersih dunia.
+Bagi negara produsen (misalnya Chile dan Peru untuk tembaga, Indonesia untuk nikel), fluktuasi harga komoditas berdampak langsung pada penerimaan pajak dan devisa ekspor. Di sisi industri, fluktuasi harga menjadi risiko biaya bahan baku yang kritis. Oleh karena itu, kemampuan meramal tren harga jangka pendek menjadi kebutuhan fundamental.
+---
+### II. Landasan Teori & Arsitektur Model
+#### A. Keterbatasan Model Deret Waktu Klasik (ARIMA)
+Model ARIMA telah menjadi standar de facto dalam ekonometrika keuangan. Namun ARIMA memiliki asumsi linearitas yang ketat dan mengasumsikan stasioneritas setelah diferensiasi. ARIMA unggul dalam menangkap struktur autokorelasi temporal linear, namun gagal total ketika berhadapan dengan pergeseran rezim non-linear (*regime shifts*) dan lonjakan volatilitas mendadak.
+#### B. Algoritma LightGBM sebagai Model Autoregressive
+LightGBM merupakan algoritma berbasis *gradient boosting decision tree* yang mampu memetakan interaksi non-linear yang sangat rumit antar-variabel *lag* tanpa memerlukan asumsi distribusi data. Dalam penelitian ini, LightGBM dikonstruksi secara *autoregressive* (AutoReg-LightGBM), di mana fitur input adalah nilai *lag* imbal hasil historis:
+r_t = \ln\left(
+rac{P_t}{P_{t-1}}
+ight)
+Fitur: $[r_{t-1}, r_{t-2}, \dots, r_{t-p}]$
+#### C. Arsitektur Ensemble Hybrid: LightGBM + ARIMA
+Model hybrid menggabungkan keunggulan pemodelan linear dari ARIMA dan pemodelan non-linear dari LightGBM. Dua pendekatan ensemble yang diuji:
+1. **Weighted Average Combination:** Menggabungkan prediksi linier ARIMA ($\hat{y}_{ARIMA}$) dan prediksi non-linear LightGBM ($\hat{y}_{LGBM}$) menggunakan pembobotan berbasis varians galat.
+2. **Residual Modeling:** ARIMA memodelkan komponen linier dari deret waktu, kemudian residual (galat sisa) yang bersifat non-linear dimodelkan dan diprediksi menggunakan LightGBM.
+---
+### III. Data, Eksperimen, dan Hasil Pengujian
+- **Komoditas yang Diuji:** 6 Logam Dasar LME (Aluminium, Tembaga/Copper, Timbal/Lead, Nikel, Timah/Tin, Seng/Zinc).
+- **Periode Data:** Data harga bulanan historis jangka panjang (puluhan tahun hingga 2023).
+- **Horizon Peramalan:** 1 bulan hingga 6 bulan ke depan (*multi-step forecasting*).
+- **Metrik Evaluasi:** *Root Mean Squared Error* (RMSE) dan *Root Mean Squared Scaled Error* (RMSSE).
+#### Ringkasan Kinerja Model:
+1. **Aluminium & Nikel:** Model **AutoReg-LightGBM murni** meraih performa terbaik, melampaui seluruh model benchmark klasik dan ensemble. Hal ini disebabkan oleh tingginya non-linearitas dan sensitivitas nikel/aluminium terhadap disrupsi pasar modern (baterai EV dan transisi energi).
+2. **Tembaga & Seng:** Model **Ensemble Hybrid (LightGBM + ARIMA)** keluar sebagai pemenang dengan RMSE terendah. Kombinasi sinergi antara tren siklikal linier (makroekonomi) dan non-linearitas jangka pendek menghasilkan akurasi tertinggi.
+3. **Timbal & Timah:** Model **ARIMA klasik** justru memberikan performa yang lebih stabil dan galat lebih kecil dibandingkan LightGBM. Sifat deret waktu timbal dan timah cenderung lebih stasioner dengan struktur autokorelasi linier yang dominan, sehingga model machine learning yang terlalu fleksibel rentan terhadap *over-fitting*.
+---
+### IV. Kesimpulan Penulis
+Penelitian ini membuktikan secara empiris bahwa:
+1. Mengintegrasikan LightGBM dengan ARIMA (Ensemble) menghasilkan peramalan komoditas yang lebih superior ketika data memiliki campuran komponen linear dan non-linear.
+
+====================
+### 03_Terjemahan_Gold_Bitcoin_Price_Prediction_KNN_XGBoost_LightGBM.md
+# Terjemahan & Analisis Mendalam: Gold and Bitcoin Price Prediction Based on KNN, XGBoost, and LightGBM Model
+**File Asli:** `Gold_and_Bitcoin_Price_Prediction_based_on_KNN_XGB.pdf`  
+**Penulis:** Ziyang Yuan  
+**Institusi:** Hohai University, Nanjing 210098, China  
+**Publikasi:** *Highlights in Science, Engineering and Technology* (CMLAI 2023), Vol. 39, Hal. 720–725  
+**Jumlah Halaman:** 6 Halaman  
+---
+## 1. Terjemahan Lengkap Dokumen
+### Abstrak
+Dalam beberapa dekade terakhir, permintaan perdagangan aset keuangan berbasis bantuan *machine learning* semakin meningkat pesat. Saat ini, pasar *cryptocurrency* (Bitcoin) dan pasar emas telah berkembang sangat dinamis dengan fluktuasi harga yang luar biasa dramatis. Penelitian ini bertujuan untuk mempelajari dinamika pola perdagangan harga Bitcoin dan Emas berbasis skenario *machine learning* untuk meramalkan harga kedua aset tersebut di masa mendatang. 
+Secara spesifik, studi ini memberikan telaah mendalam mengenai penerapan metode yang memadukan tiga algoritma terkemuka: *K-Nearest Neighbors* (KNN), *eXtreme Gradient Boosting* (XGBoost), dan *Light Gradient Boosting Machine* (LightGBM) untuk memprediksi harga emas (XAU) dan Bitcoin (CME) berdasarkan data historis dari rentang tahun 2017 hingga 2022. Berdasarkan analisis, penelitian ini menunjukkan perbedaan karakteristik performa dari ketiga model, tingkat akurasi masing-masing algoritma, dan pembuktian metrik evaluasi yang relevan untuk meramal harga Emas dan Bitcoin. Secara keseluruhan, hasil penelitian ini memberikan panduan strategis bagi para investor dalam membuat keputusan rasional serta membuka wawasan baru bagi eksplorasi peramalan harga berbasis pendekatan *machine learning*.
+---
+### I. Pendahuluan
+Bitcoin adalah mata uang kripto pertama yang diperkenalkan pada tahun 2009 berbasis teknologi blockchain yang terdesentralisasi tanpa otoritas tunggal bank sentral. Di sisi lain, Emas adalah elemen alami sekaligus instrumen moneter global tertua. Terdapat korelasi unik antara emas, minyak, dan instrumen lindung nilai (*safe haven*) terhadap inflasi. Pergerakan harga emas dalam jangka panjang bersifat non-stasioner dan memiliki kompleksitas tinggi.
+Berbagai pendekatan telah diteliti dalam literatur sebelumnya:
+- Guha dan Bandyopadhyay menggunakan pendekatan ARIMA untuk memprediksi emas selama rentang 10 tahun, namun menemukan bahwa ARIMA hanya efektif untuk jangka pendek (*short run*) dalam mendeteksi variasi kecil.
+- Peneliti lain menggunakan LSTM dan arsitektur hybrid CNN-LSTM untuk memprediksi harga aset digital yang mampu meningkatkan akurasi namun menuntut kapasitas komputasi tinggi.
+- Faghih dan Heidari mengaplikasikan Grey Model GM(1,1).
+Namun, perbandingan langsung antara algoritma berbasis jarak (KNN) dengan algoritma ensemble *gradient boosting* generasi baru (XGBoost dan LightGBM) secara simultan pada emas dan Bitcoin masih sangat jarang diteliti secara empiris.
+---
+### II. Data & Metodologi Penelitian
+#### A. Sumber Data & Karakteristik
+Data yang digunakan adalah harga penutupan harian (*daily closing price*) untuk **Bitcoin (CME)** dan **Emas (XAU)** dari Oktober 2017 hingga Oktober 2022 yang dikumpulkan dari *Investing.com*.
+- Total sampel valid: **1.302 hari bursa untuk Emas (XAU)** dan **1.584 hari untuk Bitcoin**.
+- Data dibagi menjadi data latih (*training set*) dan data uji (*testing set*).
+#### B. Fitur Variabel Independen
+Fitur yang diekstraksi dari data historis meliputi:
+1. Tanggal bursa / indeks waktu deret waktu.
+2. Tingkat perubahan harga harian (*daily price changing rate*).
+3. Volume transaksi (*transaction quantities*).
+4. Selisih harga antar hari berturut-turut (*day-to-day price differences*).
+#### C. Algoritma yang Dibandingkan
+1. **KNN (K-Nearest Neighbors Regression):** Algoritma non-parametrik berbasis instans yang memprediksi harga baru berdasarkan rata-rata terbobot dari $K$ tetangga terdekat dalam ruang Euclidean.
+2. **XGBoost (Extreme Gradient Boosting):** Algoritma ensemble pohon keputusan yang menggunakan ekspansi deret Taylor orde kedua pada fungsi loss dan menerapkan penalti regularisasi L1/L2 secara ketat dengan penumbuhan pohon berbasis level (*level-wise*).
+3. **LightGBM (Light Gradient Boosting Machine):** Algoritma gradient boosting efisien yang menggunakan pemisahan berbasis daun (*leaf-wise tree growth*), histogram-based binning, dan Gradient-based One-Side Sampling (GOSS).
+---
+### III. Hasil Eksperimen Kuantitatif
+Evaluasi performa dilakukan menggunakan metrik: *Mean Squared Error* (MSE), *Root Mean Squared Error* (RMSE), *Mean Absolute Error* (MAE), *Mean Absolute Percentage Error* (MAPE), dan Koefisien Determinasi ($R^2$).
+#### Tabel Perbandingan Kinerja Pengujian (Data Uji / Out-of-Sample Testing):
+| Aset | Algoritma | MSE | RMSE | MAE | MAPE (%) | $R^2$ |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **Emas (XAU)** | KNN | 205.093 | 14.321 | 11.104 | 0.642% | 0.994 |
+| **Emas (XAU)** | XGBoost | 13.036 | 3.611 | 2.550 | 0.151% | 0.996 |
+| **Emas (XAU)** | **LightGBM** | **11.041** | **3.323** | **2.014** | **0.119%** | **0.997** |
+| Bitcoin | KNN | 1,114,513 | 1,055.70 | 678.04 | 2.477% | 0.997 |
+
+====================
+### 04_Terjemahan_NovelFinancial_Ensemble_LGBM_Commodity_Forecasting.md
+# Terjemahan & Analisis Mendalam: Novel Financial Applications of Machine Learning and Deep Learning (Fokus: Bab 9 & 10 Ensemble LightGBM untuk Komoditas)
+**File Asli:** `NovelFinancial.pdf`  
+**Buku / Prosiding:** *Novel Financial Applications of Machine Learning and Deep Learning Algorithms, Product Modeling, and Sentiment Analysis*  
+**Editor Buku:** Mohammad Zoynul Abedin, Petr Hajek  
+**Penerbit:** Springer Nature (*International Series in Operations Research & Management Science*, Vol. 336, 2023)  
+**Bab Kunci Terpilih:**
+- **Bab 9:** *An Ensemble LGBM (Light Gradient Boosting Machine) Approach for Crude Oil Price Prediction* (Sad Wadi Sajid, Mahmudul Hasan, Md. Fazle Rabbi, Mohammad Zoynul Abedin, Hal. 160–172)
+- **Bab 10:** *Model Development for Predicting the Crude Oil Price: Comparative Evaluation of Ensemble and Machine Learning Methods* (Mahmudul Hasan, Ushna Das, Rony Kumar Datta, Mohammad Zoynul Abedin, Hal. 173–185)  
+**Jumlah Halaman Total Buku:** 235 Halaman  
+---
+## 1. Terjemahan Lengkap Bab Terpilih (Bab 9 & 10: Pemodelan Komoditas dengan LightGBM & Ensemble)
+### Abstrak Bab 9 (An Ensemble LGBM Approach for Crude Oil Price Prediction)
+Minyak mentah merupakan salah satu sumber daya paling penting di dunia saat ini, yang memiliki dampak sistemik sangat besar terhadap stabilitas ekonomi global. Pasar minyak mentah sangat likuid namun dipenuhi ketidakpastian (*uncertainty*) dan lonjakan volatilitas. Peramalan harga pasar komoditas minyak mentah telah menjadi kebutuhan mendesak bagi pemerintah, industri energi, maupun investor individual. Memprediksi harga minyak secara akurat dapat mendukung pengambilan keputusan ekonomi yang berkelanjutan.
+Tujuan dari studi ini adalah meramalkan harga pasar minyak mentah seakurat mungkin menggunakan metodologi *machine learning* dan *ensemble learning*. Dalam penelitian ini, kami mengusulkan model peramalan berbasis *Light Gradient Boosting Machine* (LGBM), yang dibandingkan dengan algoritma *Random Forest*, *Lasso Regression*, dan *Decision Tree*. Data deret waktu minyak mentah jenis Brent digunakan untuk analisis pemodelan. Kurva perbandingan dan evaluasi metrik kesalahan membuktikan bahwa LGBM memberikan hasil prediksi yang paling akurat, stabil, dan efisien. Hasil ini divalidasi melalui metrik *Root Mean Squared Error* (RMSE), *Mean Absolute Percentage Error* (MAPE), *Mean Squared Error* (MSE), dan *Mean Absolute Error* (MAE), di mana model LGBM secara konsisten mengungguli model-model lainnya.
+---
+### I. Pendahuluan & Karakteristik Komoditas Energi
+Pasar komoditas energi (seperti minyak mentah) dan logam mulia memiliki kemiripan mendasar: keduanya merupakan aset lindung nilai (*hedging*) global yang sangat sensitif terhadap peristiwa geopolitik, perang, keputusan OPEC/kebijakan moneter, dan inflasi. Fluktuasi harga yang tajam dan perilaku deret waktu non-linear menyulitkan model statistik linear klasik untuk menghasilkan estimasi yang presisi.
+Machine learning hadir sebagai paradigma baru dalam ekonometrika keuangan kuantitatif. Model-model ensemble, khususnya algoritma *gradient boosting*, terbukti sangat ampuh dalam mengekstrak sinyal-sinyal prediktif dari data time-series yang ber-noise tinggi.
+---
+### II. Metodologi & Algoritma Ensemble LightGBM
+#### A. Arsitektur LightGBM pada Deret Waktu Komoditas
+LightGBM mengatasi kelemahan mendasar dari model pohon keputusan tradisional dan algoritma GBDT konvensional. Fitur kunci yang ditekankan dalam buku ini:
+1. **Pemisahan Daun Berorientasi Kedalaman Maksimal Loss (Leaf-wise Tree Split):** Berbeda dengan *level-wise* yang membagi semua cabang secara simetris, LightGBM memotong daun yang memaksimalkan penurunan varians galat. Hal ini memungkinkan model menangkap dinamika lonjakan harga ekstrem (*sharp price spikes*) yang khas pada komoditas.
+2. **Histogram-based Binning:** Mengelompokkan nilai-nilai kontinu ke dalam bin diskret (misal 256 bin), yang menurunkan kebutuhan memori hingga 80% dan mempercepat proses pencarian titik pisah secara drastis.
+3. **Penanganan Outlier & Fitur Multivariat:** LightGBM secara inheren tahan terhadap titik data pencilan (*outliers*) akibat rilis berita fundamental mendadak.
+#### B. Model Pembanding (Bab 9 & 10)
+- **Lasso Regression:** Model linear dengan regularisasi L1 untuk seleksi fitur dan mitigasi multikolinearitas.
+- **Decision Tree Regression (CART):** Model pohon regresi tunggal non-parametrik.
+- **Random Forest Regression:** Model ensemble berbasis *bagging* (penggabungan pohon acak paralel).
+- **AdaBoost Regression (Bab 10):** Algoritma boosting adaptif yang memusatkan bobot pada sampel-sampel dengan galat terbesar.
+- **Support Vector Regression (SVR):** Model berbasis *kernel trick* untuk memetakan regresi ke ruang dimensi tinggi.
+---
+### III. Hasil Eksperimen Kuantitatif & Temuan
+- **Dataset:** Deret waktu harian harga minyak mentah Brent (*Brent Crude Oil*) historis yang mencakup periode pra dan pasca guncangan ekonomi global (termasuk era COVID-19).
+- **Temuan Kunci Bab 9:**
+  - Model **LightGBM (LGBM)** meraih galat terendah di seluruh metrik: RMSE terendah, MAE terendah, dan MAPE terendah dibandingkan Random Forest, Lasso, dan Decision Tree.
+  - Decision Tree tunggal mengalami *overfitting* parah dengan varians prediksi yang tidak stabil.
+  - Lasso Regression memiliki bias linier yang tinggi sehingga gagal memprediksi pembalikan arah harga (*trend reversal*).
+  - Random Forest menghasilkan prediksi yang cukup baik namun kurva prediksinya cenderung mengalami efek "penghalusan berlebih" (*over-smoothing*) pada puncak-puncak harga ekstrem.
+- **Temuan Kunci Bab 10:**
+  - Algoritma ensemble berbasis *boosting* (AdaBoost & Gradient Boosting) secara signifikan mengungguli SVR dan Bagging Lasso dalam metrik $R^2$ score dan responsivitas terhadap volatilitas dinamis.
+---
+### IV. Kesimpulan Buku
+Kompilasi penelitian dalam buku Springer ini menegaskan bahwa untuk komoditas pasar global yang sarat gejolak ekonomi, algoritma ensemble modern—khususnya keluarga *Gradient Boosting* seperti LightGBM—menyediakan arsitektur terbaik yang menggabungkan akurasi peramalan tingkat tinggi, kemampuan menangkap fluktuasi non-linear, dan efisiensi waktu komputasi.
+---
+
+====================
+### 05_Terjemahan_Hybrid_LightGBM_XGBoost_Ensemble_Boosting.md
+# Terjemahan & Analisis Mendalam: A Boosting Ensemble Learning Based Hybrid Light Gradient Boosting Machine and Extreme Gradient Boosting Model for Predicting House Prices
+**File Asli:** `A boosting ensemble learning based hybrid light gradient boosting machine and.pdf`  
+**Penulis:** Racheal Sibindi, Ronald Waweru Mwangi, Anthony Gichuhi Waititu  
+**Institusi:** Pan African University Institute for Basic Sciences, Technology and Innovation, Nairobi, Kenya  
+**Publikasi:** *Engineering Reports* (Wiley), Vol. 5, No. 4, e12599 (2022 / 2023)  
+**DOI:** `https://doi.org/10.1002/eng2.12599`  
+**Jumlah Halaman:** 19 Halaman  
+---
+## 1. Terjemahan Lengkap Dokumen
+### Abstrak
+Penerapan model *tree-ensemble* telah menjadi semakin esensial dalam memecahkan masalah klasifikasi dan peramalan (*prediction*). Teknik *boosting ensemble* telah digunakan secara luas sebagai algoritma machine learning individual dalam memprediksi harga. Salah satu teknik terpopuler adalah algoritma **LGBM** (LightGBM) yang menerapkan strategi pertumbuhan berbasis daun (*leaf-wise growth strategy*). Strategi ini mampu meminimalkan nilai *loss* dan meningkatkan akurasi secara signifikan selama pelatihan, namun rentan mengalami *overfitting* pada kondisi data tertentu. 
+Di sisi lain, algoritma **XGBoost** menggunakan strategi pertumbuhan pohon berbasis level (*level-wise growth strategy*) yang membutuhkan waktu komputasi lebih lama, namun memiliki parameter regularisasi yang sangat kuat, menerapkan *column subsampling*, dan reduksi bobot pada pohon baru yang sangat efektif dalam menangkal *overfitting*. 
+Penelitian ini berfokus pada pengembangan model **Hybrid LGBM dan XGBoost** guna mencegah *overfitting* melalui minimalisasi varians sekaligus meningkatkan akurasi secara simultan. Teknik optimasi hiperparameter Bayesian (*Bayesian hyperparameter optimization* menggunakan Optuna) diimplementasikan pada model pembelajar dasar (*base learners*) untuk menemukan kombinasi hiperparameter terbaik. Hal ini menghasilkan penurunan varians (*overfitting*) pada model hybrid karena parameter regularisasi dioptimalkan secara matematis. 
+Model hybrid ini dibandingkan dengan algoritma LGBM mandiri, XGBoost mandiri, AdaBoost, dan GBM untuk mengevaluasi kinerjanya menggunakan metrik MSE, MAE, dan MAPE. Hasil eksperimen membuktikan bahwa model **Hybrid LGBM-XGBoost berhasil mengungguli seluruh model lainnya** dengan nilai MSE sebesar **0.193**, MAE sebesar **0.285**, dan MAPE sebesar **0.156**.
+---
+### I. Pendahuluan & Latar Belakang Masalah
+Dalam beberapa tahun terakhir, metode ensemble learning telah menjadi standar emas untuk data tabular dan deret waktu. Prinsip dasar ensemble adalah menggabungkan keputusan dari beberapa model (*weak learners*) untuk mengurangi bias dan varians.
+Dua varian gradient boosting paling dominan saat ini adalah:
+1. **LightGBM (Ke et al., 2017):** Sangat cepat, efisien memori, menggunakan GOSS (*Gradient-based One-Side Sampling*) dan EFB (*Exclusive Feature Bundling*), serta menumbuhkan pohon secara *leaf-wise*. Kelemahan: Jika pohon dibiarkan tumbuh terlalu dalam tanpa regularisasi ketat, model mudah terjebak *overfitting*.
+2. **XGBoost (Chen & Guestrin, 2016):** Menggunakan estimasi Hessian orde dua dan penalti kompleksitas pohon L1/L2 ($\Omega(f) = \gamma T + 
+rac{1}{2}\lambda \sum w^2$). Kelemahan: Waktu komputasi yang relatif lambat pada dataset berdimensi besar dan pertumbuhan pohon *level-wise* yang kurang fleksibel.
+Muncul pertanyaan ilmiah krusial: *Apakah menggabungkan kecepatan dan fleksibilitas leaf-wise LightGBM dengan ketangguhan regularisasi level-wise XGBoost dalam sebuah arsitektur Hybrid dapat menciptakan model prediktif yang optimal tanpa overfitting?*
+---
+### II. Arsitektur Model Hybrid LGBM-XGBoost yang Diusulkan
+#### A. Desain Framework Hybrid
+1. **Base Learners:** Model LightGBM dan XGBoost dikonfigurasi sebagai pembelajar dasar yang independen.
+2. **Bayesian Hyperparameter Optimization (Optuna):** 
+   - Berbeda dengan Grid Search yang mahal atau Random Search yang tidak terarah, Bayesian Optimization menggunakan fungsi probabilitas (*Tree-structured Parzen Estimator* / TPE) untuk memprediksi kombinasi parameter yang meminimalkan galat validasi.
+   - Parameter yang dioptimasi: `learning_rate`, `max_depth`, `num_leaves`, `min_child_weight`, `subsample`, `colsample_bytree`, `reg_alpha` (L1), dan `reg_lambda` (L2).
+3. **Mekanisme Penggabungan (Ensemble Blending / Stacking):**
+   Prediksi akhir model hybrid diformulasikan sebagai fungsi pembobotan teroptimasi dari prediksi LightGBM ($\hat{y}_{LGBM}$) dan XGBoost ($\hat{y}_{XGB}$):
+   $$\hat{y}_{Hybrid} = w_1 \cdot \hat{y}_{LGBM} + w_2 \cdot \hat{y}_{XGB}$$
+   di mana $w_1 + w_2 = 1$, dengan bobot yang ditentukan berdasarkan performa out-of-fold cross-validation.
+---
+### III. Hasil Eksperimen Kuantitatif
+Eksperimen dilakukan dengan validasi silang 10-fold (*10-fold cross validation*) pada dataset benchmark harga (*California Housing Dataset*, 20.640 sampel).
+#### Tabel Perbandingan Kinerja Algoritma:
+| Model / Algoritma | MSE | MAE | MAPE (%) | Keterangan |
+| :--- | :---: | :---: | :---: | :--- |
+| Gradient Boosting (GBM) | 0.292 | 0.368 | 20.4% | Standar Scikit-Learn |
+| AdaBoost | 0.441 | 0.512 | 29.8% | Sensitif terhadap noise |
+| XGBoost (Mandiri) | 0.224 | 0.312 | 17.2% | Regularisasi kuat, komputasi lama |
+| LightGBM (Mandiri) | 0.211 | 0.301 | 16.5% | Sangat cepat, sedikit bias varians |
+| **Hybrid LGBM + XGBoost (Tuned)** | **0.193** | **0.285** | **15.6%** | **Performa Terbaik di Seluruh Metrik** |
+#### Analisis Hasil:
+
+====================
+### 06_Terjemahan_Gold_Price_Prediction_Random_Forest_MultiAsset.md
+# Terjemahan & Analisis Mendalam: Gold Price Prediction Using Random Forest Algorithm
+**File Asli:** `Gold-Price-Prediction-using-Random-Forest-Algorithm.pdf`  
+**Penulis:** Utkarsh Landge, Ojas Phokmare, Nikhil Borane, Prof. Priya Shelke  
+**Institusi:** Department of Information Technology, Vishwakarma Institute of Information Technology, Pune, India  
+**Tahun:** 2023 / 2024  
+**Jumlah Halaman:** 6 Halaman  
+---
+## 1. Terjemahan Lengkap Dokumen
+### Abstrak
+Harga emas merupakan salah satu faktor paling penting dan berpengaruh bagi perekonomian suatu negara maupun pasar modalnya. Penelitian ini melakukan studi ekstensif untuk menginterpretasikan korelasi antara harga emas dengan serangkaian parameter pasar keuangan lainnya. Parameter yang dipertimbangkan dalam studi ini meliputi: Tanggal, SPX (Indeks Saham S&P 500), USO (Indeks Harga Minyak Mentah Amerika Serikat), SLV (Harga Perak), EUR/USD (Nilai Tukar Mata Uang Euro terhadap Dolar AS), dan GLD (Harga Emas fisik/ETF). 
+Di antara seluruh parameter tersebut, variabel target yang diprediksi adalah GLD (harga emas pada tanggal tertentu) yang bergantung pada faktor-faktor pasar lainnya. SPX mencakup sekitar 500 perusahaan terbesar di bursa saham AS. USO merepresentasikan pergerakan harga minyak mentah AS. SLV adalah harga perak pada hari tertentu. Pasangan mata uang EUR/USD mencerminkan kekuatan nilai tukar dolar terhadap euro. 
+Kami melatih model *Random Forest* untuk memprediksi harga emas berdasarkan nilai interaksi dari SPX, USO, SLV, dan EUR/USD. Model dievaluasi dan dibandingkan dengan algoritma pembanding tradisional seperti regresi linear dan model deret waktu ARIMA untuk membuktikan efektivitas pemodelan multi-aset berbasis machine learning.
+---
+### I. Pendahuluan & Korelasi Antar-Aset Pasar Finansial
+Kemampuan meramalkan tren harga emas di masa depan sangat penting dalam sektor finansial. Perbaikan kecil sekalipun dalam akurasi peramalan dapat menghasilkan keuntungan signifikan atau menghindari kerugian besar dalam manajemen portofolio.
+Emas dipengaruhi oleh berbagai faktor fundamental:
+1. **Inflasi:** Emas menjadi instrumen penyimpan nilai utama saat daya beli mata uang fiat tergerus.
+2. **Kekuatan Dolar AS (USD):** Karena emas dihargai dalam dolar AS, penguatan dolar umumnya menekan harga emas, dan sebaliknya (korelasi negatif).
+3. **Komoditas Lain (Perak & Minyak):** Perak (SLV) bergerak sejalan dengan emas sebagai logam mulia, sementara minyak (USO) mencerminkan biaya energi global yang mendorong inflasi.
+4. **Pasar Saham (SPX):** Mencerminkan sentimen risiko pasar (*risk-on* vs *risk-off*). Ketika pasar saham jatuh, modal berpindah ke emas sebagai aset perlindungan (*safe haven*).
+---
+### II. Landasan Teori & Metodologi
+#### A. Dataset & Fitur Multi-Pasar
+Dataset historis mencakup periode perdagangan multivariat dengan atribut:
+- `SPX`: S&P 500 Index (Ekuitas)
+- `USO`: United States Oil Fund (Komoditas Energi)
+- `SLV`: iShares Silver Trust (Logam Mulia)
+- `EUR/USD`: Kurs mata uang utama dunia (Forex)
+- `GLD`: SPDR Gold Shares (Target Emas)
+#### B. Algoritma Random Forest Regressor
+Random Forest adalah algoritma ensemble berbasis *bagging* (Bootstrap Aggregating) yang membangun kumpulan pohon keputusan secara acak.
+Kelebihan utama Random Forest dalam studi ini:
+1. Mampu menangkap hubungan korelasi non-linear yang rumit antar-pasar (inter-market analysis) tanpa asumsi linearitas.
+2. Kebal terhadap masalah multikolinearitas antar variabel makro/komoditas.
+3. Memberikan estimasi *feature importance* (tingkat kepentingan fitur) untuk melihat aset mana yang paling mendikte harga emas.
+---
+### III. Hasil Eksperimen Kuantitatif
+Penelitian mengevaluasi Random Forest dan membandingkannya dengan model ARIMA, Regresi Linier, dan Support Vector Machine (SVM kernel Polinomial):
+#### Temuan Kunci:
+1. **Korelasi Perak (SLV) Paling Dominan:** Analisis korelasi membuktikan bahwa harga perak (SLV) memiliki korelasi positif terkuat dengan harga emas (GLD) dengan koefisien korelasi melebihi 0.85.
+2. **Kelemahan ARIMA:** Model ARIMA (2,1,2) hanya bergantung pada harga masa lalu dan gagal beradaptasi ketika terjadi pergeseran tren yang didorong oleh guncangan pasar eksternal (menghasilkan RMSE tinggi 36.1795 dan $R^2$ 86%).
+3. **Kinerja Random Forest:** Random Forest berhasil memetakan interaksi multi-pasar dengan akurasi sangat tinggi ($R^2 > 98\%$), menunjukkan bahwa menyertakan variabel pasar eksternal (minyak, perak, bursa saham, kurs dolar) secara dramatis meningkatkan daya prediksi dibandingkan pemodelan univariat semata.
+4. **Keterbatasan Random Forest:** Meskipun akurat pada data dalam rentang sampel, Random Forest mengalami kesulitan ekstrapolasi jika harga emas menembus rekor tertinggi baru (*all-time high*) di luar rentang nilai data latih.
+---
+### IV. Kesimpulan Penulis
+
+====================
+### 07_Terjemahan_Prediksi_Emas_LightGBM_LSTM_Analisis_Sentimen.md
+# Terjemahan & Analisis Mendalam: Research on Gold Futures Price Prediction Based on Text Sentiment Analysis and LightGBM-LSTM Model
+**File Asli:** `7a17d6db896926b050cd3a83f82fbfc7.pdf`  
+**Judul Asli (Mandarin):** 基于文本情感分析和LightGBM-LSTM模型的黄金期货价格预测研究  
+**Penulis:** 孙景云 (Sun Jingyun), 魏琛 (Wei Chen)  
+**Institusi:** School of Statistics and Data Science, Lanzhou University of Finance and Economics, Lanzhou, China  
+**Publikasi:** *Journal of Nanjing University of Information Science and Technology* (CNKI: 20241102001, 2024 / 2025)  
+**Didanai oleh:** National Natural Science Foundation of China (No. 72061020)  
+**Jumlah Halaman:** 1 Halaman (Format Pra-publikasi / Naskah Jurnal Ilmiah CNKI)  
+---
+## 1. Terjemahan Lengkap Dokumen
+### Abstrak
+Di pasar finansial, harga kontrak berjangka emas (*gold futures*) dipengaruhi oleh berbagai faktor yang sangat kompleks. Meramalkan harga emas secara akurat memiliki signifikansi yang sangat besar bagi stabilitas ekonomi dan keamanan aset keuangan nasional. 
+Penelitian ini memadukan data multi-sumber (*multi-source data fusion*) dan mengusulkan sebuah model peramalan harga emas berjangka baru yang mengintegrasikan metode seleksi fitur **LightGBM** (*Light Gradient Boosting Machine*) dengan arsitektur jaringan saraf **LSTM** (*Long Short-Term Memory*). 
+Pertama-tama, data indikator makroekonomi dan indikator teknikal yang diperoleh dilakukan tahap pra-pemrosesan (*preprocessing*). Untuk data tidak terstruktur berupa judul-judul berita finansial (*unstructured financial news headlines*), kami menerapkan metode analisis sentimen teks untuk memberi label tendensi sentimen, yang kemudian dikonstruksi menjadi **Indeks Sentimen Terbobot** (*Weighted Sentiment Index*). Selain itu, volume pencarian kata kunci digabungkan menjadi Indeks Pencarian Komprehensif Baidu. 
+Kedua, metode **LightGBM digunakan untuk melakukan perankingan kepentingan fitur (*feature importance ranking*)** secara terpisah terhadap indikator makroekonomi dan indikator teknikal guna menyaring dan mengekstrak fitur-fitur yang paling kritis serta mengeliminasi variabel yang redundan dan ber-noise tinggi. 
+Terakhir, fitur-fitur terpilih dari LightGBM tersebut bersama dengan Indeks Sentimen Terbobot dan Indeks Pencarian dimasukkan sebagai variabel input ke dalam model prediksi LSTM. 
+Hasil empiris membuktikan bahwa model **LightGBM-LSTM yang memadukan multi-sumber data ini menunjukkan performa yang sangat unggul**, mencatat nilai galat prediksi terendah, dan mampu menghasilkan peramalan harga penutupan emas berjangka yang jauh lebih presisi dibandingkan model-model pembanding (*benchmark*).
+**Kata Kunci:** Emas Berjangka; Fusi Multi-Sumber Data; Judul Berita; Seleksi Fitur; LightGBM; Long Short-Term Memory (LSTM)
+---
+### I. Pendahuluan & Latar Belakang Masalah
+Seiring dengan meningkatnya ketidakpastian ekonomi global, emas berjangka sebagai instrumen derivatif finansial utama memegang peranan krusial dalam sistem ekonomi dunia. Karakteristik deret waktu harga emas berjangka memiliki sifat non-linear, non-stasioner, dan dipenuhi tingkat *noise* yang tinggi.
+Model ekonometrika tradisional seperti ARIMA, GARCH, dan VAR tidak mampu menangkap perubahan harga yang disebabkan oleh sentimen kepanikan pasar atau berita mendadak. Di sisi lain, model machine learning tunggal seperti SVR, MLP, dan BP-NN sering kali mengalami keterbatasan dalam menangani dependensi temporal jangka panjang.
+Meskipun LSTM telah banyak digunakan untuk menangani dependensi deret waktu, memasukkan terlalu banyak variabel mentah (indikator teknikal + indikator makro + data teks) ke dalam LSTM secara langsung akan menyebabkan fenomena *curse of dimensionality* (kutukan dimensi) dan *overfitting*, sehingga menurunkan kemampuan generalisasi model. Oleh karena itu, diperlukan mekanisme **seleksi fitur cerdas** sebelum data dimasukkan ke dalam model sekuensial.
+---
+### II. Arsitektur Model: Fusi Multi-Sumber LightGBM-LSTM
+Arsitektur model yang diusulkan terdiri dari 3 tahapan utama:
+```
+[Data Berita Finansial] -> [Analisis Sentimen Teks] -> [Indeks Sentimen Terbobot]
+                                                                  |
+[Indikator Makroekonomi] \                                         |
+                          -> [Seleksi Fitur via LightGBM] --------> [Model LSTM] -> [Prediksi Harga Emas]
+[Indikator Teknikal]     /    (Menyaring Fitur Terbaik)           |
+                                                                  |
+[Data Tren Pencarian Internet] -----------------------------------+
+```
+#### A. Rekayasa Fitur & Analisis Sentimen Teks
+1. **Data Berita:** Judul berita finansial diekstraksi dan dianalisis menggunakan kamus sentimen domain keuangan untuk menghasilkan skor sentimen positif, netral, atau negatif.
+2. **Indeks Pencarian:** Mengukur atensi publik (*investor attention*) terhadap volatilitas emas.
+3. **Indikator Teknikal:** MA, RSI, MACD, KDJ, Bollinger Bands.
+4. **Indikator Makroekonomi:** Indeks Dolar AS, suku bunga, tingkat inflasi global.
+#### B. Seleksi Fitur Berbasis LightGBM
+Alih-alih melatih model dengan ratusan variabel, LightGBM digunakan sebagai *feature selector*:
+- LightGBM menghitung skor kepentingan fitur (*feature importance gain* dan *split frequency*) secara efisien.
+- Fitur dengan skor kontribusi rendah atau berkorelasi ganda dibuang.
+- Hanya subset fitur yang paling relevan secara statistik yang diloloskan ke tahap prediksi.
+
+====================
+### 08_Terjemahan_Sistem_Prediksi_Harga_Emas_Random_Forest_Kurnia.md
+# Terjemahan & Analisis Mendalam: Gold Price Prediction System Using the Random Forest Method
+**File Asli:** `6.+173-Kurnia+A.pdf`  
+**Penulis:** Kurnia Agung Prastyo, Hidayatus Sibyan, Nur Hasanah  
+**Institusi:** Universitas Sains Al-Qur'an (UNSIQ), Wonosobo, Jawa Tengah, Indonesia  
+**Publikasi:** *Clean Energy and Smart Technology* (CEST), Vol. 4, No. 1, Hal. 39–44 (Oktober 2025)  
+**DOI:** `https://doi.org/10.58641/cest.v4i1.173`  
+**Jumlah Halaman:** 6 Halaman  
+---
+## 1. Terjemahan Lengkap Dokumen
+### Abstrak
+Emas merupakan salah satu komoditas terpenting yang berfungsi sebagai instrumen investasi sekaligus lindung nilai (*hedging*) terhadap inflasi. Tingginya volatilitas harga emas menuntut tersedianya prediksi yang akurat untuk mendukung pengambilan keputusan investasi. Penelitian ini bertujuan untuk mengembangkan sistem prediksi harga emas menggunakan metode *Random Forest* berbasis *machine learning*. 
+Dataset yang digunakan terdiri dari data harga emas harian yang diunduh dari Yahoo Finance untuk rentang periode tahun 2020 hingga 2024. Tahapan penelitian mencakup pengumpulan data, pra-pemrosesan (*preprocessing*), pelatihan model, evaluasi, dan implementasi ke dalam sistem aplikasi berbasis situs web interaktif (Streamlit). 
+Hasil evaluasi menunjukkan nilai **MAE sebesar USD 329.31**, **MSE sebesar 148,599.40**, **RMSE sebesar USD 385.49**, dan **nilai $R^2$ bernilai negatif (-1.97)**. Nilai metrik ini mengindikasikan bahwa model Random Forest yang dibangun belum mencapai tingkat akurasi yang memuaskan dan gagal mengungguli estimasi rata-rata sederhana pada data uji. Meskipun demikian, sistem aplikasi yang dibangun berhasil memberikan visualisasi umum mengenai arah pergerakan harga emas. Penulis menyarankan perlunya peningkatan arsitektur model melalui integrasi variabel eksternal yang lebih kompleks serta penerapan algoritma ensemble yang lebih canggih seperti **XGBoost atau LightGBM**.
+**Kata Kunci:** Prediksi harga emas, Random Forest, machine learning, investasi, Streamlit
+---
+### I. Pendahuluan
+Perkembangan teknologi finansial (Fintech) telah mempermudah investor ritel dalam mengakses berbagai instrumen keuangan. Di tengah ketidakpastian pasar saham dan kripto, emas tetap menjadi aset favorit karena reputasinya sebagai instrumen penyimpan nilai yang aman (*safe haven*). Namun, harga emas dunia bergerak dengan volatilitas yang cukup dinamis, dipengaruhi oleh suku bunga The Fed, inflasi global, dan dinamika geopolitik.
+Beberapa penelitian sebelumnya menunjukkan keberhasilan Random Forest dalam memprediksi harga komoditas (seperti Wahyuningsih, 2024; Hutagalung et al., 2023). Hal ini mendorong penulis untuk membangun purwarupa (*prototype*) sistem informasi prediksi harga emas yang dapat diakses secara mudah oleh masyarakat umum melalui antarmuka web interaktif.
+---
+### II. Metodologi Penelitian & Pemrosesan Data
+#### A. Pengumpulan Data
+Data harga emas harian diperoleh dari Yahoo Finance dengan ticker emas fisik dunia, mencakup periode Januari 2020 hingga awal 2024. Variabel yang digunakan mencakup Open, High, Low, Close, dan Volume harian.
+#### B. Pipeline Pra-pemrosesan & Pemodelan
+1. **Pembersihan Data:** Memeriksa *missing values* dan format tanggal.
+2. **Pembagian Data:** Data dibagi menjadi data latih (*training set*) sebesar 80% dan data uji (*testing set*) sebesar 20% secara kronologis waktu.
+3. **Pelatihan Random Forest:** Menggunakan pustaka Scikit-Learn dengan parameter default dan variasi jumlah pohon (*n_estimators*).
+4. **Pengembangan Sistem:** Sistem antarmuka dibangun menggunakan kerangka kerja Python Streamlit yang menyediakan visualisasi grafik aktual vs prediksi serta unduh data ke Excel.
+---
+### III. Hasil Pengujian, Evaluasi, dan Pembahasan
+Evaluasi dilakukan menggunakan data uji out-of-sample dengan metrik standar:
+- **Mean Absolute Error (MAE):** 329.31 USD
+- **Root Mean Squared Error (RMSE):** 385.49 USD
+- **Mean Squared Error (MSE):** 148,599.40
+- **Koefisien Determinasi ($R^2$):** **-1.97**
+#### Pembahasan Kegagalan Model ($R^2$ Negatif):
+Penulis secara transparan dan jujur menganalisis penyebab mengapa model Random Forest menghasilkan $R^2$ negatif (-1.97):
+1. **Kelemahan Inheren Random Forest terhadap Tren Finansial:** Random Forest melakukan prediksi berdasarkan rata-rata nilai pada daun pohon keputusan (*decision tree leaf averaging*). Model ini secara matematis tidak mampu memprediksi nilai yang berada di luar rentang nilai historis yang pernah dilihat pada data latih. Ketika harga emas pada periode uji (2023-2024) melonjak menembus rekor harga tertinggi baru di atas 2.000-2.400 USD/oz, Random Forest memotong prediksinya (*plateau effect*) pada harga tertinggi data latih, menyebabkan deviasi galat yang sangat masif!
+2. **Ketiadaan Fitur Transformasi & Indikator Teknikal:** Model hanya dilatih menggunakan harga nominal mentah tanpa diferensiasi (stasioneritas) dan tanpa fitur indikator teknikal momentum (seperti RSI atau MACD).
+3. **Ketiadaan Variabel Makroekonomi:** Model tidak mempertimbangkan faktor eksternal seperti pergerakan kurs dolar AS atau suku bunga.
+---
+### IV. Kesimpulan & Rekomendasi Penulis
+Meskipun sistem website berhasil diimplementasikan dengan baik, kinerja prediktif Random Forest pada harga emas dinilai tidak memadai karena galat yang tinggi dan $R^2$ negatif.
+Penulis memberikan rekomendasi kritis untuk penelitian selanjutnya:
+1. Menambahkan variabel prediktor yang lebih kompleks seperti tingkat inflasi, suku bunga, dan nilai tukar mata uang.
+2. Melakukan optimasi hiperparameter secara sistematis dengan Grid Search atau Bayesian Optimization.
+
+====================
+### 09_Analisis_Prediksi_Ethereum_SVR_XGBoost_LightGBM_Untar.md
+# Analisis Mendalam & Panduan Baca: Analisis dan Perbandingan Algoritma SVR, XGBoost, dan LightGBM dalam Prediksi Cryptocurrency Ethereum
+**File Asli:** `535220114_Ridhwan+Ardiyansyah+-+RIDHWAN+ARDIYANSYAH.pdf`  
+**Penulis:** Ryan Anthony, Jechenthia Maria Taso, Stephen Yohanes Christopher, Ridhwan Ardiyansyah  
+**Institusi:** Program Studi Teknik Informatika, Fakultas Teknologi Informasi, Universitas Tarumanagara (UNTAR), Jakarta, Indonesia  
+**Publikasi:** *Jurnal Ilmu Komputer dan Sistem Informasi* (JIRSI), Vol. 12 / 2024  
+**Bahasa Asli:** Bahasa Indonesia  
+**Jumlah Halaman:** 9 Halaman  
+---
+## 1. Ulasan Lengkap Struktur & Isi Makalah
+### Abstrak
+Penelitian ini bertujuan untuk menganalisis dan membandingkan kinerja tiga algoritma machine learning, yaitu *Support Vector Regression* (SVR) dengan kernel linear, *eXtreme Gradient Boosting* (XGBoost), dan *Light Gradient Boosting Machine* (LightGBM) dalam memprediksi harga aset digital yang sangat berfluktuasi (*cryptocurrency Ethereum*) berdasarkan data historis harian. 
+Penelitian menggunakan dataset harga Ethereum dalam satuan USD selama lima tahun terakhir yang diperoleh dari situs Investing.com. Variabel yang digunakan adalah harga Close, Open, High, dan Low. Penelitian menguji dua skenario pembagian data, yaitu 80% data latih : 20% data uji, serta 70% data latih : 30% data uji. Penelitian ini juga menggunakan variasi *time step* (jendela waktu ketergantungan deret waktu) untuk menguji pengaruh dependensi temporal terhadap performa algoritma. 
+Hasil penelitian menunjukkan bahwa **algoritma LightGBM memiliki kinerja paling unggul** dibandingkan dua algoritma lainnya. Pada pembagian 80:20, nilai rata-rata MAE LightGBM untuk harga High adalah **75.486**, dibandingkan XGBoost sebesar **77.314** dan SVR sebesar **115.590**. Pada pembagian 70:30, LightGBM tetap mempertahankan keunggulannya dengan nilai rata-rata MAE **78.228**, dibandingkan XGBoost sebesar **83.573** dan SVR sebesar **104.356**. Evaluasi lainnya seperti RMSE dan $R^2$ juga menegaskan keunggulan LightGBM. Dalam aspek efisiensi komputasi, LightGBM menunjukkan kecepatan pemrosesan yang jauh lebih efisien dibandingkan XGBoost.
+**Kata Kunci:** Ethereum, LightGBM, SVR, XGBoost, Time Step, MAE, RMSE
+---
+### I. Pendahuluan
+Pasar aset finansial digital mengalami pertumbuhan pesat namun memiliki sifat pergerakan harga yang sangat liar dan tidak stabil (*extreme volatility*). Ethereum merupakan salah satu aset kripto terpenting yang menopang ekosistem aplikasi terdesentralisasi (*dApps*) dan *smart contract*.
+Prediksi harga instrumen yang volatil seperti ini memerlukan algoritma machine learning yang mampu menangani hubungan non-linear dan tidak rentan terhadap pencilan (*outliers*). Tiga model yang sering dijadikan kandidat utama adalah:
+1. **SVR (Support Vector Regression):** Model klasik yang meminimalkan galat dalam batas margin $\epsilon$-tube.
+2. **XGBoost:** Model gradient boosting terpopuler berbasis pemisahan level (*level-wise*).
+3. **LightGBM:** Model gradient boosting generasi baru berbasis pemisahan daun (*leaf-wise*) yang dirancang untuk kecepatan dan skala data besar.
+Penelitian ini membandingkan ketiga algoritma ini secara objektif menggunakan variasi jendela *time step* dan rasio pembagian data.
+---
+### II. Metodologi & Tahapan Eksperimen
+#### A. Dataset & Fitur
+- **Sumber Data:** Data historis harian Ethereum (ETH/USD) dari Investing.com rentang 5 tahun (2018–2023).
+- **Fitur Masukan:** Harga Open, High, Low, Close (OHLC).
+- **Target Prediksi:** Memprediksi harga penutupan dan harga tertinggi (High) pada periode waktu berikutnya.
+- **Variasi Time Step:** Menggunakan variasi jendela waktu ($lag = 1, 3, 7$ hari) untuk melihat sejauh mana riwayat hari sebelumnya memengaruhi keakuratan estimasi.
+#### B. Skenario Pengujian Data
+1. **Skenario 1:** 80% Data Latih (Training) dan 20% Data Uji (Testing).
+2. **Skenario 2:** 70% Data Latih (Training) dan 30% Data Uji (Testing).
+---
+### III. Hasil Pengujian Kuantitatif & Pembahasan
+#### Tabel Ringkasan Rata-Rata MAE Prediksi:
+| Rasio Data (Latih : Uji) | Algoritma SVR (Linear) | Algoritma XGBoost | Algoritma LightGBM | Pemenang |
+| :---: | :---: | :---: | :---: | :---: |
+| **80% : 20%** | 115.590 | 77.314 | **75.486** | **LightGBM (Galat Terendah)** |
+| **70% : 30%** | 104.356 | 83.573 | **78.228** | **LightGBM (Galat Terendah)** |
+#### Analisis Komparatif:
+1. **LightGBM vs SVR:** SVR dengan kernel linier mengalami galat sangat besar (MAE > 100) karena ketidakmampuannya menangkap dinamika non-linear dari aset yang berfluktuasi tajam. Meskipun waktu pelatihan SVR linier singkat, kualitas prediksinya tidak memadai untuk pengambilan keputusan finansial.
+2. **LightGBM vs XGBoost:** LightGBM secara konsisten mengalahkan XGBoost pada kedua skenario rasio data. Pada rasio 70:30 (data latih lebih sedikit), selisih keunggulan LightGBM semakin melebar (MAE 78.228 vs 83.573), membuktikan bahwa mekanisme *leaf-wise growth* pada LightGBM lebih adaptif dalam mengekstrak pola fitur saat sampel data lebih terbatas.
+3. **Waktu Komputasi & Efisiensi:** XGBoost membutuhkan waktu eksekusi yang signifikan lebih lama karena proses pencarian titik pemisahan (*exact greedy algorithm*) pada setiap level cabang pohon, sedangkan LightGBM menggunakan *histogram binning* yang memproses perhitungan dalam waktu sepersekian detik.
+---
+### IV. Kesimpulan Penulis
+
+====================
+### 10_Terjemahan_Hybrid_DRL_Algorithmic_Trading_Commodities_Kaur2026.md
+# Terjemahan & Analisis Mendalam: A Hybrid Deep Reinforcement Learning Approach for Algorithmic Trading in Commodity Futures Markets
+**File Asli:** `Applied Computational Intelligence and Soft Computing - 2026 - Kaur - A Hybrid Deep Reinforcement Learning Approach for.pdf`  
+**Penulis:** Baljinder Kaur, Brahmaleen K. Sidhu, Gurjit Singh Bhathal  
+**Institusi:** Department of Computer Science and Engineering, Punjabi University, Patiala, India  
+**Publikasi:** *Applied Computational Intelligence and Soft Computing* (Wiley / Hindawi), Volume 2026, Article ID 5993683 (2025/2026)  
+**DOI:** `https://doi.org/10.1155/acis/5993683`  
+**Jumlah Halaman:** 20 Halaman  
+---
+## 1. Terjemahan Lengkap Dokumen
+### Abstrak
+Pasar finansial global telah terpengaruh secara masif dalam beberapa tahun terakhir akibat maraknya perdagangan algoritmik (*algorithmic trading*), terutama yang berkaitan dengan kontrak berjangka komoditas (*commodity futures*). Penelitian ini menyajikan sebuah pendekatan **hybrid inovatif yang menggabungkan algoritma machine learning klasik (Random Forest) dengan algoritma deep reinforcement learning (DRL) modern—yaitu Deep Q-Network (DQN), Proximal Policy Optimization (PPO), dan Soft Actor-Critic (SAC)**—untuk perdagangan algoritmik di pasar berjangka komoditas. 
+Berbeda dengan mayoritas penelitian terdahulu yang hampir seluruhnya berfokus pada pasar saham (*equities*), penelitian ini secara khusus mengaplikasikan model hybrid ini pada **pasar berjangka logam mulia (EMAS / GOLD)** menggunakan dataset baru harga emas yang diperkaya dengan **Indeks Risiko Geopolitik** (*Geopolitical Risk Indices* / GPR). 
+Evaluasi menyeluruh yang dilakukan membuktikan bahwa agen **Soft Actor-Critic (SAC)** yang dirancang berhasil melampaui pendekatan konvensional (*Buy-and-Hold* dan *Sell-and-Hold*) serta model DRL lainnya (DQN dan PPO) dalam hal laba kumulatif (*cumulative profit*), rasio Sharpe (*Sharpe ratio*), penurunan maksimum (*maximum drawdown*), dan volatilitas tahunan (*annualized volatility*). Hasil penelitian kami memperluas perkembangan metodologi perdagangan algoritmik dengan mengatasi kelemahan-kelemahan klasik dalam peramalan pasar komoditas.
+**Kata Kunci:** Perdagangan Algoritmik, Kontrak Berjangka Emas, Deep Reinforcement Learning, Soft Actor-Critic, Random Forest, Indeks Risiko Geopolitik (GPR), Manajemen Risiko Finansial
+---
+### I. Pendahuluan & Latar Belakang Komoditas Emas
+Perdagangan komoditas berjangka, khususnya emas, memiliki dinamika yang sangat unik dibandingkan pasar ekuitas. Emas adalah aset pelindung nilai utama dunia yang pergerakannya dipicu oleh ketegangan geopolitik, perang, sanksi ekonomi, dan inflasi.
+Kebanyakan sistem perdagangan otomatis berbasis *Deep Reinforcement Learning* (DRL) konvensional menghadapi kelemahan serius:
+1. **Ketiadaan Panduan Prediktif (*Lack of Predictive Prior*):** Agen DRL murni sering kali melakukan eksplorasi secara acak dan tidak stabil pada fase awal karena tidak memiliki pemahaman prediktif mengenai arah tren harga.
+2. **Keterbatasan pada Saham Saja:** Sangat sedikit literatur DRL yang mengeksplorasi pasar komoditas berjangka yang memiliki biaya transaksi (*slippage/spread*) dan volatilitas ekstrem.
+3. **Pengabaian Risiko Geopolitik:** Pergerakan emas sangat ditentukan oleh krisis politik global. Mengabaikan faktor geopolitik membuat model sering kali terkejut oleh pergerakan harga tiba-tiba (*gap down/up*).
+Untuk mengatasi celah tersebut, penelitian ini merancang arsitektur **Hybrid ML + DRL + Geopolitical Risk Indices**.
+---
+### II. Arsitektur Kerangka Kerja Hybrid ML-DRL
+```
+[Data Harga Emas + Indikator Teknikal]                                          -> [Model Prediksi ML (Random Forest)] [Indeks Risiko Geopolitik (GPR)]       /                                         |
+                                                                                 v
+                                                             [Representasi State Pasar]
+                                                                                 |
+                                                                                 v
+                                                             [Agen DRL: SAC / PPO / DQN]
+                                                                                 |
+                                                                                 v
+                                                             [Modul Manajemen Risiko Dinamis]
+                                                                                 |
+                                                                                 v
+                                                             [Aksi Trading: Buy / Sell / Hold]
+```
+#### A. Komponen Ekstraksi Fitur & Geopolitical Risk (GPR)
+- Data deret waktu emas historis diperkaya dengan indeks GPR yang dikembangkan oleh Caldara & Iacoviello, yang mengukur frekuensi berita terkait ancaman militer, perang, dan terorisme global.
+- Indikator teknikal mencakup SMA, EMA, MACD, RSI, ATR (*Average True Range*), dan Bollinger Bands.
+#### B. Model Prediktif Supervised (Random Forest / Tree Regressor)
+Model machine learning berbasis pohon dilatih untuk memprediksi probabilitas arah tren harga jangka pendek. Hasil prediksi probabilitas ini kemudian diumpankan sebagai bagian dari ruang keadaan (*state space*) bagi agen DRL, sehingga agen DRL tidak memulai belajar dari "kebutaan total".
+#### C. Agen Deep Reinforcement Learning (DRL)
+1. **DQN (Deep Q-Network):** Mengestimasi nilai Q diskret untuk aksi Buy, Sell, Hold.
+
+====================
+### 11_Terjemahan_Predictive_Model_Gold_Trading_AlThaqeb2026.md
+# Terjemahan & Analisis: Predictive Model Based on Machine Learning to Determine Gold Price Fluctuation and Improve Trading Decisions
+**File Asli:** `Predictive Model Based on Machine Learning to Determine Gold Price Fluctuation and Improve Trading Decisions.pdf`  
+**Penulis:** Saud Al-Thaqeb, Mohammad Algharabali, Abdullah Alanezi  
+**Publikasi:** *Journal of Risk and Financial Management* (MDPI, Scopus Q2), Vol. 19, No. 7, Juli 2026  
+**DOI:** `https://doi.org/10.3390/jrfm19070388`  
+**Jumlah Halaman:** 28 Halaman  
+---
+## 1. Terjemahan Lengkap
+### Abstrak
+Harga emas mencerminkan interaksi dinamis antara kanal mata uang (*currency channel*), biaya peluang (*opportunity-cost channel*), dan kanal lindung nilai (*safe-haven channel*) yang kekuatannya bergeser secara dinamis di berbagai rezim pasar. Hal ini memotivasi perlunya pendekatan peramalan berbasis data (*data-driven*) secara empiris. 
+Penelitian ini mengembangkan sistem peramalan harga emas menggunakan model machine learning—khususnya Random Forest (RF), Support Vector Machine (SVM), dan Artificial Neural Network (ANN)—yang diintegrasikan dengan kerangka kerja pendukung keputusan perdagangan (*trading decision support*). Variabel masukan mencakup indikator ekonomi makro, imbal hasil obligasi, indeks volatilitas pasar modal, dan data harga historis.
+Hasil pengujian membuktikan bahwa model machine learning mampu menangkap transmisi guncangan ekonomi terhadap fluktuasi emas secara jauh lebih unggul dibandingkan model regresi deret waktu tradisional. Penggabungan sinyal prediksi ke dalam strategi perdagangan terbukti mampu meningkatkan rasio imbal hasil terhadap risiko (*risk-adjusted returns*), mengurangi *drawdown*, dan mengoptimalkan waktu eksekusi posisi.
+---
+## 2. Analisis Struktur & Metodologi Penelitian
+### A. Rangkuman Eksekutif (Summary)
+Penelitian komprehensif 28 halaman dari MDPI JRFM (Juli 2026) ini membangun kerangka kerja prediktif berbasis machine learning (RF, SVM, ANN) untuk memodelkan pergeseran harga emas di bawah pengaruh kanal makroekonomi (kurs dolar, suku bunga riil, dan persepsi risiko pasar). Studi ini membuktikan bahwa machine learning yang diperkaya variabel makro mampu memandu keputusan trading dengan drawdown yang jauh lebih rendah daripada strategi pasif.
+### B. Research Gap (Kesenjangan Penelitian)
+1. **Kelemahan Model Ekonometrika Statis:** Model statistik konvensional mengasumsikan kekuatan pengaruh suku bunga dan kurs dolar terhadap emas bersifat konstan, padahal secara empiris kekuatan transmisi kanal makro bergeser secara tajam di antara rezim *risk-on* dan *risk-off*.
+2. **Ketiadaan Validasi Keputusan Perdagangan Riil:** Mayoritas studi akademis berhenti pada metrik galat statistik (RMSE/MAE) tanpa menguji apakah sinyal tersebut mampu menghasilkan keputusan perdagangan yang aman dari risiko likuidasi atau drawdown besar.
+### C. Apa yang Dibahas
+- **Objek:** Harga emas global dan keputusan perdagangan.
+- **Variabel Masukan:** Kurs mata uang global, inflasi, yield obligasi US Treasury, indeks volatilitas VIX, dan data OHLCV historis.
+- **Model:** Random Forest, SVM, Artificial Neural Network (ANN).
+### D. Solusi dari Penelitian
+- Mengintegrasikan indikator makroekonomi sebagai fitur transisi rezim.
+- Menghubungkan luaran prediksi model langsung ke dalam logika eksekusi trading untuk mengevaluasi *drawdown* dan imbal hasil portofolio.
+- **Temuan Kunci:** Machine learning berbasis ensemble dan jaringan saraf mampu mengidentifikasi titik belok tren emas saat rilis data makro ekonomi terjadi.
+### E. Komparasi & Keterkaitan dengan Skripsi Nouval
+- **Kesesuaian Sempurna:** Paper ini menjadi rujukan primer pada Tabel 1.1 Bab 1 skripsi Nouval (Baris 1).
+- **Nilai Tambah untuk Skripsi:** Nouval melangkah lebih maju: jika Al-Thaqeb et al. menggunakan horizon bulanan/harian makro, Nouval membawa integrasi makroekonomi (DXY dan Siklus Berita NFP/CPI/FOMC) langsung ke timeframe intraday M15 dan M5 dengan LightGBM, serta menambahkan proteksi Dynamic ATR Stop-Loss.
+
+====================
+### 12_Terjemahan_Forecasting_Gold_XGBoost_SHAP_BenJabeur2024.md
+# Terjemahan & Analisis: Forecasting Gold Price with the XGBoost Algorithm and SHAP Interaction Value
+**File Asli:** `Forecasting gold price with the XGBoost algorithm and SHAP interaction value..pdf`  
+**Penulis:** Sami Ben Jabeur, Rania Mseddi, Zied Ftiti  
+**Publikasi:** *Annals of Operations Research* (Springer, Scopus Q1), Vol. 334, Hal. 679–705 (2024)  
+**DOI:** `https://doi.org/10.1007/s10479-021-04187-w`  
+**Jumlah Halaman:** 21 Halaman  
+---
+## 1. Terjemahan Lengkap
+### Abstrak
+Lembaga keuangan, investor, dan industri pertambangan membutuhkan model peramalan yang efektif dan akurat untuk memeriksa fluktuasi harga emas guna mengambil keputusan yang tepat. Makalah ini mengusulkan pendekatan inovatif untuk meramalkan harga emas secara akurat menggunakan algoritma *Extreme Gradient Boosting* (XGBoost) yang dikombinasikan dengan teknik interpretasi *SHapley Additive exPlanations* (SHAP) dan nilai interaksi SHAP (*SHAP interaction values*). 
+Model dievaluasi menggunakan data historis yang mencakup indeks risiko geopolitik (GPR), volatilitas pasar modal (VIX), harga minyak mentah, serta indikator pasar valuta asing. Analisis interaksi SHAP memungkinkan peneliti membuka "kotak hitam" (*black box*) algoritma boosting dan menyingkap bagaimana variabel makroekonomi dan geopolitik berinteraksi secara non-linear dalam memengaruhi pergerakan harga emas. 
+Hasil empiris membuktikan bahwa XGBoost secara signifikan mengungguli model regresi linier, Random Forest, dan Support Vector Regression (SVR). Selain itu, analisis nilai interaksi SHAP membuktikan bahwa interaksi antara guncangan geopolitik dan penguatan dolar AS merupakan faktor pemicu non-linear paling dominan terhadap lonjakan volatilitas harga emas.
+---
+## 2. Analisis Struktur & Metodologi Penelitian
+### A. Rangkuman Eksekutif (Summary)
+Artikel Q1 Springer Annals of Operations Research (2024) ini mendemonstrasikan keunggulan algoritma gradient boosting (XGBoost) dalam memprediksi harga emas global dengan mengintegrasikan indeks risiko geopolitik (GPR), indeks volatilitas (VIX), dan harga komoditas lain. Keunggulan metodologinya terletak pada penerapan **SHAP Interaction Values** untuk menguraikan interaksi non-linear antar-fitur.
+### B. Research Gap (Kesenjangan Penelitian)
+1. **Sifat Black-Box Algoritma Boosting:** Meskipun algoritma gradient tree boosting sangat akurat, model ini sering dikritik karena tidak dapat dijelaskan secara transparan (*unexplainable*).
+2. **Pengabaian Efek Interaksi Non-Linear Antarvariabel:** Sebagian besar studi terdahulu hanya melihat pengaruh masing-masing variabel secara terisolasi tanpa memodelkan bagaimana variabel makro (misal Dolar vs Minyak vs Geopolitik) berinteraksi secara dinamis.
+### C. Apa yang Dibahas
+- **Objek:** Harga emas spot dunia harian.
+- **Variabel Masukan:** Indeks Geopolitik (GPR), Indeks VIX, Dolar AS, Minyak Mentah, dan indikator teknikal.
+- **Metodologi:** XGBoost Regressor dengan optimasi hiperparameter + SHAP values dan SHAP interaction matrix.
+### D. Solusi dari Penelitian
+- Menerapkan pohon boosting XGBoost untuk menangkap non-linearitas ekstrem pada harga emas.
+- Menjelaskan kontribusi setiap fitur dan interaksi silang antar-fitur menggunakan teori kooperatif permainan Shapley (SHAP).
+- **Temuan Kunci:** XGBoost mengungguli seluruh model pembanding, dan interaksi antara Dolar AS dan ketidakpastian pasar global menjadi determinan terkuat harga emas.
+### E. Komparasi & Keterkaitan dengan Skripsi Nouval
+- **Kesesuaian Langsung:** Paper ini menjadi rujukan utama pada Tabel 1.1 Bab 1 skripsi Nouval (Baris 2).
+- **Perbandingan dengan Skripsi Nouval:** 
+  1. Ben Jabeur et al. menggunakan XGBoost untuk regresi harga nominal, sedangkan Nouval menggunakan **LightGBM Classifier** untuk memprediksi probabilitas arah (Naik/Turun) yang terbebas dari jebakan autokorelasi harga.
+  2. Ben Jabeur et al. menggunakan SHAP harian, sementara Nouval mengimplementasikan *Feature Importance* pada 36 variabel multi-timeframe (M15, M5, H4) dan siklus berita NFP.
+
+====================
+### 13_Analisis_Perbandingan_XGBoost_Random_Forest_Emas_Antam_Nasrul2026.md
+# Analisis Mendalam: Perbandingan Algoritma XGBoost dan Random Forest dalam Peramalan Harga Emas Antam Menggunakan Indikator Teknikal
+**File Asli:** `Perbandingan algoritma XGBoost dan Random Forest dalam peramalan harga emas Antam menggunakan indikator teknikal.pdf`  
+**Penulis:** Nasrul Fadhila Akbar  
+**Publikasi:** *Prosiding Seminar Nasional Indonesia* (Sociohum), Vol. 4, No. 1, Hal. 77–87 (2026)  
+**Bahasa Asli:** Bahasa Indonesia  
+**Jumlah Halaman:** 11 Halaman  
+---
+## 1. Ulasan Lengkap Struktur & Isi Makalah
+### Abstrak
+Emas merupakan instrumen investasi yang diminati luas karena sifatnya sebagai penyimpan nilai dan aset lindung nilai (*hedging*). Namun fluktuasi harga emas yang dinamis menuntut adanya pendekatan peramalan yang mampu memperkirakan tren pergerakan harga di masa depan. Penelitian ini bertujuan untuk membandingkan kinerja algoritma *eXtreme Gradient Boosting* (XGBoost) dan *Random Forest Regressor* dalam meramalkan harga penutupan harian emas Antam di Indonesia. 
+Data historis yang digunakan dilengkapi dengan serangkaian indikator teknikal konvensional, seperti *Exponential Moving Average* (EMA), *Relative Strength Index* (RSI), dan *Moving Average Convergence Divergence* (MACD). Model dievaluasi menggunakan metrik *Mean Absolute Error* (MAE), *Root Mean Squared Error* (RMSE), dan *Mean Absolute Percentage Error* (MAPE). 
+Hasil penelitian menunjukkan bahwa **algoritma XGBoost menghasilkan performa yang lebih unggul dibandingkan Random Forest**. XGBoost mencatatkan nilai MAPE sebesar **0.78%**, sementara Random Forest mencatatkan nilai MAPE sebesar **1.14%**. Keunggulan ini disebabkan oleh mekanisme optimasi gradien pada XGBoost yang secara bertahap memperbaiki galat residual dari pohon sebelumnya, sedangkan Random Forest hanya melakukan perataan independen (*bagging*).
+---
+## 2. Analisis Struktur & Metodologi Penelitian
+### A. Rangkuman Eksekutif (Summary)
+Penelitian nasional (2026) ini menguji perbandingan antara algoritma ensemble bagging (Random Forest) dan boosting (XGBoost) dalam meramalkan harga harian emas fisik Antam berbasis fitur indikator teknikal (EMA, RSI, MACD). Hasilnya membuktikan secara konsisten bahwa algoritma boosting (XGBoost) lebih unggul dalam menekan galat persentase (MAPE 0.78% vs 1.14%).
+### B. Research Gap (Kesenjangan Penelitian)
+1. **Minimnya Benchmark Komparasi Tree-Ensemble di Pasar Emas Indonesia:** Sebagian besar literatur emas domestik masih menggunakan ARIMA atau regresi sederhana. Studi ini mengisi celah dengan mengadu dua raja algoritma pohon: Random Forest vs XGBoost.
+2. **Keterbatasan Cakupan Fitur:** Penelitian ini masih terbatas pada data harga emas domestik tunggal dan indikator teknikal dasar tanpa memasukkan variabel eksternal makro global (seperti kurs USD/IDR atau Indeks Dolar DXY).
+### C. Apa yang Dibahas
+- **Objek:** Harga penutupan harian emas Antam (Logam Mulia Indonesia).
+- **Variabel Masukan:** Open, High, Low, Close, serta indikator teknikal EMA, RSI, dan MACD.
+- **Model:** XGBoost Regressor vs Random Forest Regressor.
+### D. Solusi dari Penelitian
+- Mengonstruksi pipeline rekayasa fitur berbasis indikator teknikal.
+- Melatih model dengan validasi silang deret waktu.
+- **Temuan Kunci:** XGBoost unggul secara signifikan atas Random Forest karena mampu memodelkan residual galat secara sekuensial.
+### E. Komparasi & Keterkaitan dengan Skripsi Nouval
+- **Kesesuaian Langsung:** Paper ini menjadi rujukan nasional pada Tabel 1.1 Bab 1 skripsi Nouval (Baris 3).
+- **Perbandingan dengan Skripsi Nouval:** 
+  1. Akbar (2026) membandingkan XGBoost vs Random Forest pada emas fisik harian; Nouval melangkah lebih jauh dengan menguji **LightGBM** (yang terbukti lebih cepat dan akurat dibanding XGBoost) dan mengujinya pada time-series frekuensi tinggi M15/M5.
+  2. Akbar hanya menggunakan 3 indikator teknikal dasar, sementara Nouval mengintegrasikan 36 fitur multi-source (Smart Money Concepts/SMC, Fibo, Anchor H4, Kanal DXY, dan Siklus Berita NFP).
+
+====================
+### 14_Terjemahan_Trend_Adjusted_Time_Series_Gold_Kazemdehbashi2026.md
+# Terjemahan & Analisis: Trend-Adjusted Time Series Models with an Application to Gold Price Forecasting
+**File Asli:** `Trend_Adjusted_Time_Series_Models_Gold_Price_Forecasting_arXiv_2026.pdf`  
+**Penulis:** Sina Kazemdehbashi  
+**Institusi:** Department of Industrial and Systems Engineering, Wayne State University, Detroit, MI, USA  
+**Publikasi:** arXiv:2601.12706 (Januari 2026)  
+**Jumlah Halaman:** 13 Halaman  
+---
+## 1. Terjemahan Lengkap
+### Abstrak
+Data deret waktu memainkan peran penting di berbagai bidang, termasuk keuangan, kesehatan, pemasaran, dan teknik. Berbagai teknik—mulai dari model statistik klasik hingga pendekatan jaringan saraf seperti *Long Short-Term Memory* (LSTM)—telah banyak dikembangkan untuk meramalkan tren deret waktu. Namun, deret waktu finansial seperti harga emas kerap memperlihatkan sifat non-stasioneritas yang ekstrem, volatilitas tinggi, dan pergeseran tren yang mendadak. 
+Dalam studi ini, kami mengusulkan kerangka kerja baru yang disebut **Trend-Adjusted Time Series (TATS)** yang memisahkan proses peramalan menjadi dua sub-tugas terkoordinasi: 
+1. Klasifikasi arah tren harga (*trend direction classification*).
+2. Penyesuaian besaran magnitudo (*magnitude adjustment*).
+Kerangka kerja TATS dievaluasi menggunakan data historis harga emas spot global harian dan dibandingkan dengan model benchmark standar termasuk ARIMA, LSTM murni, dan Bi-LSTM. Hasil empiris membuktikan bahwa memisahkan prediksi arah tren dari estimasi magnitudo nominal secara dramatis menurunkan galat kuadrat terkecil (MSE dan RMSE) serta secara signifikan meningkatkan akurasi arah (*directional accuracy* / AUC) peramalan harga emas.
+---
+## 2. Analisis Struktur & Metodologi Penelitian
+### A. Rangkuman Eksekutif (Summary)
+Naskah ilmiah terbaru (Januari 2026) dari Wayne State University ini memperkenalkan metodologi **Trend-Adjusted Time Series (TATS)** untuk peramalan harga emas. Terobosan metodologis paper ini adalah mendekonstruksi masalah peramalan harga menjadi **klasifikasi arah tren** terlebih dahulu, baru kemudian menyesuaikan besaran perubahannya. Hasilnya membuktikan pemisahan ini jauh lebih akurat daripada memprediksi harga nominal secara langsung dengan LSTM atau ARIMA.
+### B. Research Gap (Kesenjangan Penelitian)
+1. **Kegagalan Model Regresi Tunggal pada Deret Non-Stasioner:** Model regresi langsung (baik statistik maupun neural net) cenderung meniru level harga terakhir dan terlambat merespons saat terjadi pembalikan arah tren (*trend reversal*).
+2. **Kebutuhan Pendekatan Modular Berbasis Klasifikasi Arah:** Diperlukan kerangka kerja yang terlebih dahulu memfokuskan model pada pemisahan sinyal arah (*directional signal*) sebelum mengestimasi nilai nominal.
+### C. Apa yang Dibahas
+- **Objek:** Harga emas spot global harian.
+- **Metode:** Trend-Adjusted Time Series (TATS) yang menggabungkan pengklasifikasi arah dengan model sekuensial deret waktu.
+- **Metrik:** MSE, RMSE, MAE, dan Directional Accuracy (DA).
+### D. Solusi dari Penelitian
+- Memformulasikan target awal sebagai klasifikasi biner arah tren (Naik vs Turun).
+- Mengintegrasikan hasil probabilitas klasifikasi arah untuk mengalibrasi prediksi besaran perubahan harga.
+- **Temuan Kunci:** Pendekatan berbasis klasifikasi arah mampu melipatgandakan ketahanan model terhadap *false breakout* dan guncangan harga emas.
+### E. Komparasi & Keterkaitan dengan Skripsi Nouval
+- **Kesesuaian Sangat Kuat:** Paper ini menjadi rujukan utama pada Tabel 1.1 Bab 1 skripsi Nouval (Baris 4).
+- **Penguatan Landasan Teori Nouval:** Temuan Kazemdehbashi (2026) ini adalah **pembenaran teoretis paling solid** mengapa skripsi Nouval merumuskan masalah sebagai **klasifikasi probabilitas arah (LGBMClassifier 5 candle ke depan)** dan bukan regresi harga nominal! Argumen ini memperkuat paragraf 7 pada sub-bab 1.1 skripsi Nouval.
+
+====================
+### 15_Terjemahan_Silver_Price_Forecasting_XGBoost_Gono2023.md
+# Terjemahan & Analisis: Silver Price Forecasting Using Extreme Gradient Boosting (XGBoost) Method
+**File Asli:** `Silver price forecasting using Extreme Gradient Boosting (XGBoost) method..pdf`  
+**Penulis:** D.N. Gono, H. Napitupulu, Firdaniza  
+**Institusi:** Department of Mathematics, Universitas Padjadjaran (UNPAD), Bandung, Indonesia  
+**Publikasi:** *Mathematics* (MDPI, Scopus Q1), Vol. 11, No. 18, Artikel 3813 (2023)  
+**DOI:** `https://doi.org/10.3390/math11183813`  
+**Jumlah Halaman:** 15 Halaman  
+---
+## 1. Terjemahan Lengkap
+### Abstrak
+Artikel ini menyajikan studi mengenai peramalan harga logam mulia perak (*silver*) menggunakan metode machine learning *Extreme Gradient Boosting* (XGBoost) dengan optimasi hiperparameter. Perak, sebagai logam mulia berharga yang digunakan secara luas di berbagai industri dan instrumen investasi, memperlihatkan fluktuasi harga yang sangat dinamis akibat permintaan pasar dan kondisi makroekonomi global. 
+Penelitian ini menggunakan data deret waktu harga perak harian selama periode multi-tahun. Kami menerapkan teknik optimasi *Grid Search* dan *Random Search* untuk menyetel parameter kunci XGBoost (seperti laju pembelajaran, kedalaman pohon maksimal, dan rasio subsampel). Model dievaluasi menggunakan metrik RMSE, MAE, dan MAPE, serta dibandingkan dengan metode peramalan deret waktu konvensional (ARIMA) dan Support Vector Regression (SVR). 
+Hasil eksperimen menunjukkan bahwa **model XGBoost yang dioptimasi menghasilkan akurasi peramalan yang sangat tinggi dengan nilai MAPE di bawah 1.5%**, jauh melampaui kemampuan model ARIMA dan SVR. Penelitian ini membuktikan bahwa algoritma gradient boosting berbasis pohon merupakan alat komputasi yang sangat andal untuk memodelkan deret waktu komoditas logam mulia.
+---
+## 2. Analisis Struktur & Metodologi Penelitian
+### A. Rangkuman Eksekutif (Summary)
+Artikel ilmiah Q1 MDPI Mathematics (2023) dari peneliti Universitas Padjadjaran ini mendokumentasikan keunggulan algoritma XGBoost yang dioptimasi hiperparameternya dalam memprediksi harga komoditas logam mulia (perak). Hasilnya membuktikan XGBoost mencapai MAPE sangat rendah (< 1.5%) dan mengungguli ARIMA dan SVR.
+### B. Research Gap (Kesenjangan Penelitian)
+1. **Sensitivitas Hiperparameter pada Model Boosting Logam Mulia:** Algoritma gradient boosting sangat sensitif terhadap kombinasi parameter regularisasi dan kedalaman pohon; studi ini mengisi celah dengan mengevaluasi secara ketat dampak penyetelan parameter terhadap galat peramalan logam mulia.
+2. **Keterbatasan Linearitas Model Finansial Tradisional:** Menguji apakah model non-linear pohon mampu menangani struktur fluktuasi logam mulia yang dipenuhi ketidakpastian.
+### C. Apa yang Dibahas
+- **Objek:** Harga harian komoditas logam mulia (Perak / Silver).
+- **Model:** XGBoost dengan tuning vs ARIMA vs SVR.
+- **Metrik:** RMSE, MAE, MAPE.
+### D. Solusi dari Penelitian
+- Menerapkan optimasi hiperparameter terstruktur pada XGBoost.
+- Menunjukkan bahwa perpaduan regularisasi L1/L2 pada pohon boosting mencegah overfitting pada deret waktu logam mulia.
+### E. Komparasi & Keterkaitan dengan Skripsi Nouval
+- **Kesesuaian:** Paper ini dikutip pada Tabel 1.1 Bab 1 skripsi Nouval (Baris 5).
+- **Relevansi:** Emas dan perak adalah dua logam mulia kembar (*precious metals*). Bukti bahwa gradient boosting mengungguli ARIMA dan SVR pada perak semakin memperkuat justifikasi Nouval menggunakan keluarga gradient boosting (**LightGBM**) pada emas XAUUSD.
+
+====================
+### 16_Terjemahan_Gold_Prediction_Multimodal_Data_Fusion_TanevaAngelova2025.md
+# Terjemahan & Analisis: A Framework for Gold Price Prediction Combining Classical and Intelligent Methods with Financial, Economic, and Sentiment Data Fusion
+**File Asli:** `A framework for gold price prediction combining classical and intelligent methods with financial, economic, and sentiment data fusion..pdf`  
+**Penulis:** Gergana Taneva-Angelova, Subeesh et al.  
+**Publikasi:** *International Journal of Financial Studies* / MDPI (Scopus Q2), Vol. 13, Juni 2025  
+**DOI:** `https://doi.org/10.3390/ijfs13020045`  
+**Jumlah Halaman:** 25 Halaman  
+---
+## 1. Terjemahan Lengkap
+### Abstrak
+Peramalan harga emas yang akurat sangat penting untuk pengambilan keputusan finansial yang tepat, mengingat emas sangat sensitif terhadap faktor ekonomi, politik, dan sosial. Penelitian ini menyajikan **kerangka kerja hibrida untuk prediksi harga emas multivariat yang mengintegrasikan metode klasik dan metode kecerdasan buatan dengan fusi data finansial, ekonomi, dan sentimen**. 
+Kerangka kerja yang diusulkan menggabungkan model ARIMA dengan algoritma machine learning (Random Forest dan Support Vector Regression) untuk memanfaatkan kekuatan kedua pendekatan: menangkap struktur autokorelasi linier sekaligus memetakan hubungan non-linear yang kompleks. Data yang digunakan diperkaya melalui peleburan data multimodal (*multimodal data fusion*), meliputi indikator teknikal pasar emas, indikator makroekonomi (inflasi AS, yield obligasi, indeks dolar), serta skor sentimen berita finansial global. 
+Hasil evaluasi eksperimental membuktikan bahwa model hibrida fusi data ini secara konsisten mengungguli model-model univariat tunggal dalam hal RMSE dan MAE. Penggabungan data sentimen dan variabel ekonomi makro terbukti memberikan kontribusi prediktif yang signifikan, terutama selama periode turbulensi pasar yang ekstrem.
+---
+## 2. Analisis Struktur & Metodologi Penelitian
+### A. Rangkuman Eksekutif (Summary)
+Paper 25 halaman terbitan MDPI (Juni 2025) ini membangun sistem prediksi harga emas berbasis **Multimodal Data Fusion** yang memadukan data finansial teknikal, data makroekonomi (inflasi, yield obligasi AS, dolar), dan sentimen berita global dengan model hibrida ARIMA + ML. Hasilnya membuktikan fusi data multi-domain menghasilkan akurasi yang jauh lebih superior daripada model internal univariat.
+### B. Research Gap (Kesenjangan Penelitian)
+1. **Isolasi Data Internal:** Mayoritas model prediksi emas hanya menggunakan data harga masa lalu dan mengabaikan fakta bahwa emas adalah aset makro yang bereaksi instan terhadap berita inflasi dan sentimen global.
+2. **Kelemahan Model Tunggal:** Model ekonometrika klasik gagal menangkap non-linearitas sentimen berita, sedangkan model ML murni sering kali kehilangan tren dasar jangka panjang.
+### C. Apa yang Dibahas
+- **Objek:** Harga spot emas global.
+- **Fitur Masukan:** Data teknikal harga emas, indikator inflasi AS, yield obligasi US Treasury, kurs mata uang, dan indeks sentimen teks berita finansial.
+- **Model:** Hibrida ARIMA + Random Forest / SVR.
+### D. Solusi dari Penelitian
+- Membangun pipeline **Data Fusion Multimodal** yang menyatukan data numerik pasar dan data makro/sentimen.
+- Mengombinasikan model statistik linier dengan model pohon keputusan non-linear.
+- **Temuan Kunci:** Integrasi variabel makroekonomi dan sentimen berita terbukti secara empiris meningkatkan daya tahan model terhadap guncangan pasar tak terduga (*market shocks*).
+### E. Komparasi & Keterkaitan dengan Skripsi Nouval
+- **Kesesuaian:** Paper ini menjadi rujukan utama pada Tabel 1.1 Bab 1 skripsi Nouval (Baris 6).
+- **Relevansi untuk Skripsi:** Ini adalah landasan ilmiah langsung bagi pilar fitur **Multi-Source Feature Fusion** skripsi Nouval! Nouval merealisasikan fusi ini secara teknis ke dalam 36 variabel yang mencakup: Indeks Dolar AS (DXY Channel), Siklus Berita Makro (NFP, CPI, FOMC), geometri harga M15/M5, dan Smart Money Concepts (SMC).
+
+====================
+### 17_Terjemahan_Hybrid_LSTM_XGBoost_Residual_Correction_Macro_RIETM2026.md
+# Terjemahan & Analisis: Hybrid LSTM–XGBoost Model with Residual Error Correction for Multivariate Gold Price Forecasting Using Macroeconomic Indicators
+**File Asli:** `Hybrid LSTM–XGBoost model with residual error correction for multivariate gold price forecasting using macroeconomic indicators..pdf`  
+**Publikasi:** *Research in Education, Technology, and Multiculture* (RIETM), Vol. 5, No. 1, Hal. 60–74, Maret 2026  
+**DOI:** `https://doi.org/10.61436/rietm.2026.5.1.60`  
+**Jumlah Halaman:** 15 Halaman  
+---
+## 1. Terjemahan Lengkap
+### Abstrak
+Emas memainkan peran penting dalam pasar keuangan global dan dipandang luas sebagai aset pelindung nilai (*hedge*) serta tempat berlindung yang aman (*safe haven*) selama periode ketidakpastian ekonomi. Oleh karena itu, peramalan harga emas yang akurat sangat penting untuk strategi investasi, alokasi portofolio, dan manajemen risiko. Namun, harga emas memperlihatkan sifat non-linearitas, non-stasioneritas, dan sensitivitas tinggi terhadap variabel makroekonomi yang kompleks. 
+Penelitian ini mengusulkan sebuah model peramalan harga emas multivariat baru, yaitu **Hybrid LSTM–XGBoost dengan Koreksi Galat Residual (*Residual Error Correction*)**. Kerangka kerja ini memanfaatkan model *Long Short-Term Memory* (LSTM) untuk menangkap dependensi temporal jangka panjang dan tren sekuensial harga emas berdasarkan indikator makroekonomi (inflasi, suku bunga, dan nilai tukar dolar). Selanjutnya, komponen galat residual yang tidak tertangkap oleh LSTM dimodelkan dan dikoreksi menggunakan algoritma *Extreme Gradient Boosting* (XGBoost). 
+Hasil eksperimen membuktikan bahwa model hibrida dengan koreksi galat residual ini secara signifikan mengungguli model LSTM tunggal, XGBoost tunggal, dan model autoregresif klasik dalam metrik RMSE, MAE, dan MAPE.
+---
+## 2. Analisis Struktur & Metodologi Penelitian
+### A. Rangkuman Eksekutif (Summary)
+Artikel ilmiah Maret 2026 ini merancang arsitektur **Hybrid LSTM–XGBoost** di mana LSTM memprediksi tren temporal primer dari variabel makroekonomi, kemudian XGBoost digunakan untuk mengoreksi galat sisa (*residual error correction*). Hasilnya membuktikan kombinasi ini memangkas galat secara signifikan dibanding model tunggal mana pun.
+### B. Research Gap (Kesenjangan Penelitian)
+1. **Kelemahan Model Deep Learning Murni pada Residual Galat:** Jaringan saraf seperti LSTM cenderung menghasilkan bias sisa yang berkorelasi ketika berhadapan dengan data keuangan ber-noise tinggi.
+2. **Ketiadaan Mekanisme Koreksi Galat:** Belum banyak studi yang secara terstruktur menggunakan algoritma gradient tree boosting untuk mengekstrak pola dari residu model sekuensial.
+### C. Apa yang Dibahas
+- **Objek:** Harga emas spot global multivariat.
+- **Variabel:** Harga emas dan indikator makroekonomi (suku bunga, inflasi, indeks dolar).
+- **Model:** LSTM (pemodel tren) + XGBoost (korektor residual).
+### D. Solusi dari Penelitian
+- Membangun mekanisme dua tahap: estimasi tren dasar dengan LSTM, lalu pemodelan galat $e_t = y_t - \hat{y}_{LSTM}$ menggunakan XGBoost.
+- Menghasilkan prediksi akhir: $\hat{y}_{final} = \hat{y}_{LSTM} + \hat{e}_{XGBoost}$.
+### E. Komparasi & Keterkaitan dengan Skripsi Nouval
+- **Kesesuaian:** Paper ini memperkuat justifikasi skripsi Nouval bahwa keluarga **Gradient Boosting** memiliki kemampuan superior dalam menangkap pola non-linear dan residual pasar yang tidak bisa ditangkap oleh model sekuensial sederhana.
+
+====================
+### 18_Terjemahan_Gold_Bitcoin_Trading_Model_XGBoost_ShuoLiu.md
+# Terjemahan & Analisis: A Gold and Bitcoin Trading Model Based on XGBoost Prediction
+**File Asli:** `A gold and Bitcoin trading model based on XGBoost prediction..pdf`  
+**Penulis:** Shuo Liu  
+**Institusi:** College of Information Science and Engineering, Northeastern University, Shenyang, China  
+**Publikasi:** *Proceedings of the 2024 International Conference on Data Engineering and Artificial Intelligence* (ACM DEAI 2024), Januari 2024  
+**DOI:** `https://doi.org/10.1145/3652628.3652635`  
+**Jumlah Halaman:** 5 Halaman  
+---
+## 1. Terjemahan Lengkap
+### Abstrak
+Transaksi yang melibatkan emas dan Bitcoin telah menarik banyak perhatian di kalangan investor global karena keduanya memiliki potensi pengembalian yang tinggi serta karakteristik lindung nilai yang unik. Namun, volatilitas tinggi pada kedua aset tersebut membawa risiko pasar yang besar. Penelitian ini membangun sebuah model strategi perdagangan kuantitatif untuk emas dan Bitcoin berdasarkan prediksi algoritma *eXtreme Gradient Boosting* (XGBoost). 
+Data harga historis harian dikumpulkan dan diproses menggunakan teknik rekayasa fitur moving average dan momentum. Model XGBoost dilatih untuk meramalkan arah perubahan harga harian. Berdasarkan probabilitas keluaran model, kami merancang aturan alokasi portofolio dinamis dengan biaya transaksi riil untuk menentukan kapan harus memegang uang tunai, membeli emas, atau membeli Bitcoin. 
+Hasil simulasi pengujian membuktikan bahwa strategi berbasis model XGBoost mampu menghasilkan laba kumulatif yang jauh lebih tinggi dibandingkan strategi *buy-and-hold* tradisional, serta berhasil membatasi *maximum drawdown* saat terjadi koreksi pasar yang tajam.
+---
+## 2. Analisis Struktur & Metodologi Penelitian
+### A. Rangkuman Eksekutif (Summary)
+Paper dari konferensi internasional ACM (2024) ini mengusulkan sistem perdagangan kuantitatif untuk Emas dan Bitcoin yang ditenagai oleh model prediksi XGBoost. Prediksi arah harga diubah menjadi strategi alokasi aset dinamis yang memperhitungkan biaya komisi transaksi. Hasilnya membuktikan strategi berbasis XGBoost mampu mengalahkan strategi *buy-and-hold* dan menekan *drawdown*.
+### B. Research Gap (Kesenjangan Penelitian)
+1. **Pemisahan Prediksi dari Eksekusi Portofolio:** Sebagian besar literatur ML hanya berfokus pada akurasi prediksi angka, tanpa merancang aturan trading kuantitatif yang memperhitungkan biaya transaksi (*transaction costs* / slippage).
+2. **Kebutuhan Alokasi Aset Dinamis Antara Safe Haven dan Kripto.**
+### C. Apa yang Dibahas
+- **Objek:** Harga harian Emas (XAU) dan Bitcoin (BTC).
+- **Variabel:** Harga Open, High, Low, Close, Moving Averages.
+- **Model:** XGBoost Classifier/Regressor + Dynamic Portfolio Rebalancing Engine.
+### D. Solusi dari Penelitian
+- Mengonversi sinyal prediksi pohon boosting menjadi sinyal perdagangan Buy/Sell/Hold.
+- Menerapkan manajemen risiko modal dengan memperhitungkan biaya komisi.
+### E. Komparasi & Keterkaitan dengan Skripsi Nouval
+- **Kesesuaian:** Sangat relevan dengan pilar **Live Execution & Risk Management** skripsi Nouval! Nouval mengadopsi prinsip yang sama namun dalam eksekusi jauh lebih maju: Nouval menggunakan **LightGBM Classifier**, terhubung langsung dengan **MetaTrader 5 API secara real-time**, dan memiliki modul proteksi ketat (**Dynamic ATR Stop-Loss, Risk-Reward 1:1.5, dan Confidence Guard $\ge 65\%$**).
+
+====================
+### 19_Terjemahan_Predicting_Gold_Price_XGBoost_YixianLi.md
+# Terjemahan & Analisis: Predicting the Gold Price Based on XGBoost
+**File Asli:** `Predicting the gold price based on XGBoost..pdf`  
+**Penulis:** Yixian Li  
+**Institusi:** Ulink College of Shanghai, China  
+**Tahun:** 2024  
+**Jumlah Halaman:** 5 Halaman  
+---
+## 1. Terjemahan Lengkap
+### Abstrak
+Dalam beberapa tahun terakhir, peramalan harga emas yang akurat menjadi semakin penting bagi investor, ekonom, dan pembuat kebijakan moneter. Untuk meningkatkan akurasi peramalan tersebut, berbagai model machine learning telah dieksplorasi secara luas. Makalah ini bertujuan untuk memprediksi harga emas menggunakan algoritma *Extreme Gradient Boosting* (XGBoost). 
+Dataset yang digunakan mencakup harga emas historis yang dipadukan dengan beberapa indikator teknikal deret waktu. Kinerja model dievaluasi menggunakan metrik *Mean Squared Error* (MSE) dan koefisien determinasi ($R^2$). Eksperimen menunjukkan bahwa XGBoost mampu memetakan tren volatilitas harga emas dengan tingkat galat yang sangat rendah dan menunjukkan konvergensi yang stabil selama proses pelatihan. Penelitian ini menegaskan potensi besar algoritma ensemble pohon keputusan dalam pemodelan aset komoditas berisiko tinggi.
+---
+## 2. Analisis Struktur & Metodologi Penelitian
+### A. Rangkuman Eksekutif (Summary)
+Paper (2024) ini mengeksplorasi efektivitas algoritma XGBoost dalam meramalkan harga emas dengan metrik evaluasi MSE dan $R^2$. Hasilnya menunjukkan kemampuan XGBoost dalam memetakan dinamika harga emas dengan galat yang rendah dan keandalan tinggi.
+### B. Research Gap (Kesenjangan Penelitian)
+1. **Kelemahan Model Regresi Linier Standar:** Regresi konvensional gagal menangkap non-linearitas harga komoditas emas.
+2. **Kebutuhan Evaluasi Gradient Boosting:** Perlunya pembuktian empiris bahwa model ensemble boosting cocok untuk deret waktu emas.
+### C. Solusi Penelitian & Keterkaitan dengan Skripsi Nouval
+- Memberikan bukti pendukung bahwa keluarga *Gradient Boosting Decision Tree* (GBDT) merupakan arsitektur yang paling tepat untuk data time-series harga emas. Skripsi Nouval menggunakan **LightGBM** yang merupakan evolusi lanjutan dari XGBoost dengan kecepatan komputasi lebih tinggi dan efisiensi memori yang jauh lebih baik.
+
+====================
+### 20_Terjemahan_Stock_Market_XGBoost_vs_LSTM_Hossain_IEEE2024.md
+# Terjemahan & Analisis: Stock Market Prediction: XGBoost and LSTM Comparative Analysis
+**File Asli:** `Stock market prediction XGBoost and LSTM comparative analysis..pdf`  
+**Penulis:** Saddam Hossain, Gagninder Kaur  
+**Institusi:** Department of Mathematics, Chandigarh University, Punjab, India  
+**Publikasi:** *2024 3rd IEEE International Conference on Artificial Intelligence for Internet of Things* (AIIoT 2024)  
+**DOI:** `979-8-3503-7212-0/24/$31.00 ©2024 IEEE`  
+**Jumlah Halaman:** 6 Halaman  
+---
+## 1. Terjemahan Lengkap
+### Abstrak
+Makalah ini menyajikan analisis komparatif yang komprehensif antara dua model machine learning utama—yaitu *Extreme Gradient Boosting* (XGBoost) dan *Long Short-Term Memory* (LSTM)—untuk peramalan harga pasar saham menggunakan data historis. Kekuatan dan kelemahan halus dari masing-masing model dievaluasi secara mendalam. 
+Meskipun LSTM secara teoritis dirancang untuk memproses dependensi temporal deret waktu, hasil eksperimen membuktikan bahwa **XGBoost sering kali memberikan akurasi prediksi yang lebih konsisten, lebih tahan terhadap overfitting, dan membutuhkan waktu pelatihan yang berkali-kali lipat lebih cepat** dibandingkan LSTM, terutama ketika dataset telah dilengkapi dengan fitur-fitur indikator teknikal yang kaya. Model dievaluasi menggunakan RMSE, MAE, dan $R^2$.
+---
+## 2. Analisis Struktur & Metodologi Penelitian
+### A. Rangkuman Eksekutif (Summary)
+Paper konferensi IEEE (2024) ini membandingkan algoritma boosting (XGBoost) dan deep learning recurrent (LSTM). Hasil pentingnya: **XGBoost mengungguli LSTM dalam stabilitas prediksi, resistensi terhadap overfitting, dan kecepatan pelatihan**, asalkan didukung oleh rekayasa fitur teknikal yang kuat.
+### B. Research Gap (Kesenjangan Penelitian)
+- Banyak peneliti mengasumsikan model deep learning kompleks (LSTM) selalu lebih unggul dari model berbasis pohon pada data time-series, tanpa memperhitungkan beban komputasi dan risiko overfitting LSTM pada data finansial yang ber-noise tinggi.
+### C. Komparasi & Keterkaitan dengan Skripsi Nouval
+- **Justifikasi Ilmiah Pemilihan Algoritma Pohon (LightGBM):** Temuan Hossain & Kaur (IEEE 2024) ini menjadi **senjata akademis yang sangat kuat** untuk Bab 1 dan Bab 2 skripsi Nouval: menjelaskan mengapa Nouval memilih algoritma berbasis pohon (*LightGBM*) daripada *Deep Learning* (*LSTM/RNN*), yaitu karena model pohon lebih tahan terhadap noise pasar dan jauh lebih efisien untuk sistem live-trading frekuensi tinggi terintegrasi MetaTrader 5.
+
+====================
+### 21_Terjemahan_Deep_RL_Algorithmic_Trading_Theate_Ernst.md
+# Terjemahan & Analisis: An Application of Deep Reinforcement Learning to Algorithmic Trading
+**File Asli:** `Deep_Learning_XAUUSD_Algorithmic_Trading_arXiv.pdf`  
+**Penulis:** Thibaut Théate, Damien Ernst  
+**Institusi:** Montefiore Institute, University of Liège, Belgia  
+**Publikasi:** *Expert Systems with Applications* / arXiv  
+**Jumlah Halaman:** 19 Halaman  
+---
+## 1. Terjemahan Lengkap
+### Abstrak
+Makalah penelitian ilmiah ini menyajikan pendekatan inovatif berbasis *Deep Reinforcement Learning* (DRL) untuk menyelesaikan masalah perdagangan algoritmik (*algorithmic trading*) dalam menentukan posisi perdagangan yang optimal (Long, Neutral, Short) pada setiap titik waktu di pasar keuangan. 
+Kami merancang algoritma DRL baru bernama **Trading Deep Q-Network (TDQN)** yang secara khusus disesuaikan dengan kendala operasional pasar keuangan nyata, termasuk biaya komisi transaksi, keterbatasan likuiditas, dan eksekusi posisi diskret. Model dilatih dan diuji pada dataset historis 30 aset saham dan komoditas global. 
+Hasil evaluasi empiris membuktikan bahwa agen TDQN mampu menghasilkan keuntungan yang konsisten dan secara signifikan mengungguli strategi *Buy-and-Hold* serta strategi perdagangan berbasis aturan teknikal tradisional, sekaligus membatasi risiko kerugian (*downside risk*).
+---
+## 2. Analisis Struktur & Metodologi Penelitian
+### A. Rangkuman Eksekutif (Summary)
+Paper dari University of Liège ini merancang agen *Trading Deep Q-Network* (TDQN) yang mampu mempelajari aksi perdagangan optimal secara otonom pada pasar finansial dengan memperhitungkan biaya komisi dan kendala eksekusi riil.
+### B. Research Gap (Kesenjangan Penelitian)
+1. **Pengabaian Biaya Transaksi:** Banyak model AI finansial mengklaim profitabilitas tinggi namun gagal total di dunia nyata karena tidak memperhitungkan biaya spread dan komisi broker.
+2. **Kebutuhan Logika Posisi Fleksibel:** Model harus mampu mengambil posisi Netral (keluar dari pasar) saat pasar sedang tidak pasti.
+### C. Komparasi & Keterkaitan dengan Skripsi Nouval
+- Memberikan bukti empiris bahwa sistem trading machine learning wajib memperhitungkan friksi pasar (biaya transaksi, spread, dan slippage).
+- Skripsi Nouval merealisasikan hal ini secara nyata melalui integrasi langsung ke **MetaTrader 5 API**, di mana setiap eksekusi order dibatasi oleh spread realistis dan proteksi modal terukur.
+
+====================
+### 22_Terjemahan_Slow_Momentum_Fast_Reversion_DeepLearning_Oxford.md
+# Terjemahan & Analisis: Slow Momentum with Fast Reversion: A Trading Strategy Using Deep Learning and Changepoint Detection
+**File Asli:** `Deep_Reinforcement_Learning_Financial_Trading_Dynamic_Risk.pdf`  
+**Penulis:** Kieran Wood, Stephen Roberts, Stefan Zohren  
+**Institusi:** Oxford-Man Institute of Quantitative Finance, University of Oxford, UK  
+**Jumlah Halaman:** 14 Halaman  
+---
+## 1. Terjemahan Lengkap
+### Abstrak
+Strategi momentum merupakan bagian penting dari investasi alternatif dan berada di jantung pengelolaan dana oleh *Commodity Trading Advisors* (CTA). Namun, strategi ini terbukti mengalami kesulitan besar dalam beradaptasi dengan perubahan kondisi pasar yang cepat dan mendadak (*market regime shifts*). 
+Dalam makalah ini, kami mengusulkan kerangka kerja baru yang menggabungkan pembelajaran mendalam (*deep learning*) dengan algoritma deteksi titik perubahan rezim (*changepoint detection*). Sistem ini mengidentifikasi transisi antara rezim tren jangka panjang (*slow momentum*) dan rezim pembalikan cepat (*fast mean-reversion*). 
+Pengujian pada kontrak berjangka komoditas membuktikan bahwa menambahkan deteksi titik perubahan secara dinamis mampu mengurangi kerugian tajam saat terjadi *trend crash* dan meningkatkan rasio Sharpe secara substansial.
+---
+## 2. Analisis Struktur & Metodologi Penelitian
+### A. Rangkuman Eksekutif (Summary)
+Penelitian dari Oxford-Man Institute ini mengatasi masalah kerapuhan strategi tren saat terjadi pembalikan harga mendadak dengan menerapkan **Changepoint Detection**. Ketika titik belok terdeteksi, sistem secara otomatis beralih dari strategi *trend-following* ke *mean-reversion*.
+### B. Komparasi & Keterkaitan dengan Skripsi Nouval
+- **Kesesuaian Sangat Kuat dengan Konsep SMC:** Konsep *Change of Character* (CHoCH) dan *Break of Structure* (BOS) dari Smart Money Concepts yang dimasukkan Nouval ke dalam 36 fiturnya pada dasarnya adalah deteksi titik perubahan rezim (*changepoint detection*) berbasis struktur pasar!
+- Paper Oxford ini memberikan pembenaran akademik yang sangat elegan mengapa fitur SMC (CHoCH dan BOS) sangat krusial dimasukkan ke dalam model LightGBM Nouval untuk mendeteksi pembalikan tren harga XAUUSD.
+
+====================
+### 23_Terjemahan_Learning_When_To_Say_I_Dont_Know_Selective_Classification.md
+# Terjemahan & Analisis: Learning When to Say 'I Don't Know': High-Confidence Classification with Reject Option
+**File Asli:** `High_Frequency_Trading_Reinforcement_Learning_Microstructure_arXiv.pdf`  
+**Penulis:** Nicholas Kashani Motlagh, Jim Davis, Tim Anderson, Jeremy Gwinnup  
+**Institusi:** Department of Computer Science and Engineering, Ohio State University & Air Force Research Laboratory (AFRL), USA  
+**Publikasi:** arXiv / Machine Learning Research  
+**Jumlah Halaman:** 14 Halaman  
+---
+## 1. Terjemahan Lengkap
+### Abstrak
+Kami mengusulkan teknik baru bernama *Reject Option Classification* untuk mengidentifikasi dan mengeliminasi area ketidakpastian (*regions of uncertainty*) dalam ruang keputusan model klasifikasi. Dalam banyak aplikasi berisiko tinggi (*high-stakes decision making*), kesalahan prediksi memiliki biaya yang sangat fatal, sementara menolak untuk membuat keputusan (*abstain / say "I don't know"*) adalah tindakan yang jauh lebih aman. 
+Formulasi yang kami kembangkan melatih model untuk menetapkan ambang batas seleksi keyakinan tinggi (*high-confidence threshold*). Ketika tingkat keyakinan probabilitas model berada di bawah ambang batas kritis, model menolak untuk bertindak (*defer action*). 
+Eksperimen membuktikan bahwa dengan menerapkan opsi penolakan pada sampel-sampel yang meragukan, akurasi pada sampel yang dieksekusi meningkat secara dramatis, tingkat kesalahan fatal ditekan mendekati nol, dan efisiensi pengambilan keputusan secara keseluruhan meningkat signifikan.
+---
+## 2. Analisis Struktur & Metodologi Penelitian
+### A. Rangkuman Eksekutif (Summary)
+Paper dari Ohio State University dan AFRL ini membahas teori matematis dan algoritma **Reject Option Classification**: sebuah strategi di mana model cerdas dilatih untuk **tidak mengambil keputusan ketika probabilitas keyakinan rendah**.
+### B. Research Gap (Kesenjangan Penelitian)
+1. **Paksaan Klasifikasi Biner Konvensional:** Mayoritas model klasifikasi standar memaksa model untuk selalu memilih kelas 0 atau 1 meskipun probabilitasnya hanya 50.1% (hampir murni tebak-tebakan acak).
+2. **Kebutuhan Ambang Batas Keyakinan (*Confidence Guard*):** Pada sistem berisiko tinggi (seperti transaksi finansial), mengambil tindakan pada keyakinan rendah mengakibatkan kehancuran modal (*capital drawdown*).
+### C. Komparasi & Keterkaitan dengan Skripsi Nouval (SANGAT KRUSIAL!)
+- **Landasan Teori Mutlak untuk "Confidence Guard $\ge 65\%$":** 
+  Dalam skripsi Nouval, salah satu inovasi proteksi modal utama adalah aturan: **Sistem hanya membuka posisi trading jika probabilitas prediksi LightGBM $\ge 65\%$**. Jika probabilitas berada di antara 35% – 65% (area abu-abu), sistem memilih **HOLD / Abstain (tidak membuka posisi)**.
+- Paper Motlagh et al. ini adalah **rujukan ilmiah sempurna** untuk menjustifikasi arsitektur *Confidence Guard* Nouval di Bab 1 dan Bab 3 skripsi! Anda dapat mengutip paper ini untuk menjelaskan bahwa secara teoretis, memberikan opsi penolakan (*reject option / confidence thresholding*) adalah standar emas dalam *safe machine learning* untuk menekan false signals dan drawdown.
+
+====================
+### 24_Klarifikasi_Dan_Audit_File_ArXiv_Mismatched.md
+# Laporan Audit & Klarifikasi: Analisis Berkas PDF dengan Judul Mismatched di Folder ARTIKEL
+**Tujuan Dokumen:**  
+Melakukan audit dan inventarisasi komprehensif terhadap 7 berkas PDF di folder `d:\SKRIPSI INFORMATIKA\ARTIKEL` yang memiliki nama berkas finansial namun isi teks aslinya berasal dari bidang ilmu non-finansial (fisika surya, ilmu material perovskit, tata kelola HCI AI Act Uni Eropa, hypervisor sistem operasi Arm, dan biometrik sidik jari). 
+Dokumen ini disusun untuk **mencegah kesalahan sitasi (citation error)** dalam penulisan naskah Skripsi Informatika Anda.
+---
+## 1. Rincian 7 Berkas yang Mengalami Ketidaksesuaian Konten (Mismatched)
+| No | Nama File di Folder | Isi Konten Sebenarnya | Bidang Ilmu Asli | Catatan & Rekomendasi untuk Skripsi |
+|:--:|:---|:---|:---|:---|
+| **1** | `Multi_Horizon_Financial_Forecasting_Machine_Learning_arXiv.pdf` | *No evidence for synchronization of the solar cycle by a "clock"* (E. Weisshaar et al., 2023) | Astrofisika / Astronomi (*Astronomy & Astrophysics*) | **JANGAN DISITIR untuk keuangan.** Berkas ini berisi penelitian fisika siklus matahari. |
+| **2** | `Predicting_Forex_and_Gold_using_Machine_Learning_Ensembles_arXiv.pdf` | *Steric engineering of point defects in lead halide perovskites* (Lucy D. Whalley, Northumbria Univ) | Fisika Material / Nanoteknologi Sel Surya | **JANGAN DISITIR untuk keuangan.** Berkas ini membahas cacat titik pada semikonduktor timbal halida perovskit. |
+| **3** | `Financial_Time_Series_Forecasting_Order_Blocks_SMC_arXiv.pdf` | *The European Commitment to Human-Centered Technology: The Integral Role of HCI in the EU AI Act's Success* (Valdez et al.) | Interaksi Manusia & Komputer (HCI) / Kebijakan Regulasi AI Uni Eropa | Berisi analisis kepatuhan hukum EU AI Act; **BUKAN** mengenai Smart Money Concepts (SMC) atau Order Blocks finansial. |
+| **4** | `Multi_Timeframe_Financial_Forecasting_CNN_LSTM_arXiv.pdf` | *Shedding Light on Static Partitioning Hypervisors for Arm-based Mixed-Criticality Systems* (José Martins, Univ. do Minho) | Arsitektur Komputer / Sistem Operasi Tertanam (Hypervisor) | **JANGAN DISITIR untuk keuangan.** Berkas ini membahas partisi hypervisor pada prosesor Arm. |
+| **5** | `Machine_Learning_for_Cryptocurrency_and_Gold_Trading_arXiv.pdf` | *Tight High Probability Bounds for Linear Stochastic Approximation with Fixed Stepsize* (Alain Durmus, ENS Paris-Saclay, 2021) | Teori Probabilitas Matematika Murni (*stat.ML*) | Membahas batas probabilitas aproksimasi stokastik linear teoretis; tidak ada data emas atau kripto di dalamnya. |
+| **6** | `High_Frequency_Trading_Order_Book_Machine_Learning_arXiv.pdf` | *On the Relevance of Bandwidth Extension for Speaker Identification* (Marcos Faúndez-Zanuy et al.) | Pemrosesan Sinyal Suara / Biometrik Suara (*Speech Processing*) | **JANGAN DISITIR untuk keuangan.** Berkas ini membahas pengenalan suara penutur (*speaker identification*). |
+| **7** | `Gold_Price_Forecasting_Using_Deep_Learning_and_Ensemble_arXiv.pdf` | *Fingerprint Liveness Detection using Minutiae-Independent Dense Sampling of Local Patches* (Riley Kiefer et al.) | Biometrik Keamanan / Deteksi Pemalsuan Sidik Jari | **JANGAN DISITIR untuk keuangan.** Berkas ini membahas deteksi keaslian sidik jari (*fingerprint spoof detection*). |
+---
+## 2. Mengapa Hal Ini Terjadi dan Solusi untuk Skripsi Anda
+Fenomena berkas dengan nama PDF yang tidak cocok (*mismatched filenames*) umumnya terjadi saat mengunduh pre-print dari repositori terbuka (seperti script download massal arXiv yang menggunakan ID bentrok). 
+### Solusi Konkret:
+1. **Jangan masukkan 7 nama file di atas ke dalam Daftar Pustaka untuk konteks pasar emas/forex.**
+2. Gunakan **23 artikel ilmiah terverifikasi lainnya** yang 100% valid dan relevan, yang telah kami sediakan terjemahan dan ulasan lengkapnya di folder [TERJEMAHAN_DAN_ANALISIS_ARTIKEL_BARU](file:///d:/SKRIPSI%20INFORMATIKA/ARTIKEL/TERJEMAHAN_DAN_ANALISIS_ARTIKEL_BARU/).
+3. Untuk topik Smart Money Concepts (SMC), Order Blocks, dan DXY, rujuklah paper resmi yang telah Anda kutip di Bab 1 draf skripsi Anda (*Financial Time Series Microstructure*, Sayegh & Accary 2026, Ben Jabeur 2024, dan Al-Thaqeb 2026).

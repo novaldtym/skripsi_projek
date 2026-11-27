@@ -213,75 +213,111 @@ def start_cloudflared_fallback(port=5000):
 
     return None
 
+_WATCHDOG_STARTED = False
+
 def run_tunnel_worker(port=5000):
     """Worker background untuk mengelola tunnel (Ngrok Static -> Cloudflare Fallback)"""
     global TUNNEL_PROCESS, _IS_STARTING, ACTIVE_PROVIDER, ACTIVE_PUBLIC_URL
 
-    kill_existing_tunnels()
-    time.sleep(0.5)
+    log_f = None
+    try:
+        kill_existing_tunnels()
+        time.sleep(0.5)
 
-    ngrok_exe = find_ngrok_binary()
-    ngrok_success = False
+        ngrok_exe = find_ngrok_binary()
+        ngrok_success = False
 
-    if ngrok_exe:
-        try:
-            print(f"[Tunnel] Menghubungkan Ngrok Static Domain: {STATIC_URL}...")
-            # Buka unblock file Windows SmartScreen jika ada
-            if os.name == 'nt':
-                try:
-                    subprocess.run(["powershell", "-NoProfile", "-Command", f"Unblock-File -Path '{ngrok_exe}'"],
-                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
-                except Exception:
-                    pass
+        if ngrok_exe:
+            try:
+                print(f"[Tunnel] Menghubungkan Ngrok Static Domain: {STATIC_URL}...")
+                # Buka unblock file Windows SmartScreen jika ada
+                if os.name == 'nt':
+                    try:
+                        subprocess.run(["powershell", "-NoProfile", "-Command", f"Unblock-File -Path '{ngrok_exe}'"],
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
+                    except Exception:
+                        pass
 
-            # Tambahkan token ke config
-            subprocess.run([ngrok_exe, "config", "add-authtoken", AUTH_TOKEN],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                           creationflags=NO_WINDOW_FLAG, timeout=4)
+                # Tambahkan token ke config
+                subprocess.run([ngrok_exe, "config", "add-authtoken", AUTH_TOKEN],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                               creationflags=NO_WINDOW_FLAG, timeout=4)
 
-            cmd = [
-                ngrok_exe, "http", f"127.0.0.1:{port}",
-                f"--url={STATIC_URL}",
-                f"--authtoken={AUTH_TOKEN}",
-                "--log=stdout"
-            ]
-            log_f = open(LOG_FILE, "a", encoding="utf-8", errors="ignore")
-            TUNNEL_PROCESS = subprocess.Popen(
-                cmd,
-                stdout=log_f,
-                stderr=subprocess.STDOUT,
-                creationflags=NO_WINDOW_FLAG
-            )
+                cmd = [
+                    ngrok_exe, "http", f"127.0.0.1:{port}",
+                    f"--url={STATIC_URL}",
+                    f"--authtoken={AUTH_TOKEN}",
+                    "--log=stdout"
+                ]
+                log_f = open(LOG_FILE, "a", encoding="utf-8", errors="ignore")
+                TUNNEL_PROCESS = subprocess.Popen(
+                    cmd,
+                    stdout=log_f,
+                    stderr=subprocess.STDOUT,
+                    creationflags=NO_WINDOW_FLAG
+                )
 
-            # Tunggu respon API 127.0.0.1:4040
-            for _ in range(25):
-                time.sleep(0.5)
-                if TUNNEL_PROCESS.poll() is not None:
-                    break
-                if check_ngrok_alive():
-                    ngrok_success = True
-                    break
+                # Tunggu respon API 127.0.0.1:4040
+                for _ in range(25):
+                    time.sleep(0.5)
+                    if TUNNEL_PROCESS.poll() is not None:
+                        break
+                    if check_ngrok_alive():
+                        ngrok_success = True
+                        break
 
-            if ngrok_success:
-                ACTIVE_PROVIDER = "ngrok"
-                _sync_url_file(STATIC_URL)
-                _IS_STARTING = False
-                print(f"[Tunnel] [OK] Ngrok Static Domain Aktif & Terhubung: {STATIC_URL}")
+                if ngrok_success:
+                    ACTIVE_PROVIDER = "ngrok"
+                    _sync_url_file(STATIC_URL)
+                    _IS_STARTING = False
+                    print(f"[Tunnel] [OK] Ngrok Static Domain Aktif & Terhubung: {STATIC_URL}")
+                    while TUNNEL_PROCESS and TUNNEL_PROCESS.poll() is None:
+                        time.sleep(3)
+            except Exception as ex:
+                print(f"[Tunnel] Ngrok error: {ex}")
+
+        # Jika Ngrok gagal, langsung luncurkan Cloudflare Tunnel sebagai fallback
+        if not ngrok_success:
+            print("[Tunnel] Beralih ke Cloudflare Tunnel agar link publik tetap online...")
+            cf_url = start_cloudflared_fallback(port)
+            _IS_STARTING = False
+            if cf_url:
                 while TUNNEL_PROCESS and TUNNEL_PROCESS.poll() is None:
                     time.sleep(3)
-        except Exception as ex:
-            print(f"[Tunnel] Ngrok error: {ex}")
-
-    # Jika Ngrok gagal, langsung luncurkan Cloudflare Tunnel sebagai fallback
-    if not ngrok_success:
-        print("[Tunnel] Beralih ke Cloudflare Tunnel agar link publik tetap online...")
-        cf_url = start_cloudflared_fallback(port)
+    finally:
         _IS_STARTING = False
-        if cf_url:
-            while TUNNEL_PROCESS and TUNNEL_PROCESS.poll() is None:
-                time.sleep(3)
+        if log_f is not None:
+            try:
+                log_f.close()
+            except Exception:
+                pass
 
-    _IS_STARTING = False
+
+def start_tunnel_watchdog(port=5000, check_interval=20):
+    """Menjalankan pengawas 24/7 agar Ngrok otomatis menyala kembali jika terputus / laptop baru menyala."""
+    global _WATCHDOG_STARTED
+    if _WATCHDOG_STARTED:
+        return
+    _WATCHDOG_STARTED = True
+
+    def _watchdog_loop():
+        # Mulai tunnel pertama kali saat server hidup
+        try:
+            start_ngrok_tunnel(port=port, wait_seconds=8)
+        except Exception as e:
+            print(f"[Tunnel Watchdog] Inisialisasi awal gagal: {e}")
+
+        while True:
+            time.sleep(check_interval)
+            try:
+                if not is_tunnel_alive() and not _IS_STARTING:
+                    print("[Tunnel Watchdog] Ngrok tunnel terdeteksi offline! Menghubungkan ulang otomatis...")
+                    start_ngrok_tunnel(port=port, wait_seconds=10)
+            except Exception as e:
+                print(f"[Tunnel Watchdog] Error loop: {e}")
+
+    t = threading.Thread(target=_watchdog_loop, daemon=True)
+    t.start()
 
 def start_ngrok_tunnel(port=5000, wait_seconds=8):
     """

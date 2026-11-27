@@ -28,21 +28,53 @@ CORE_SYNC_FILES = [
     'Eksekusi_Otomatis_Trading_Bot.py',
     'Auto_Logger_Forward_Testing.py',
     'real_macro_pipeline.py',
+    'canonical_65_pipeline.py',
+    'ref25_ref26_engine.py',
+    'ref29_pro_engine.py',
+    'ref30_pro_engine.py',
+    'ref31_engine.py',
     'Ngrok_Tunnel.py',
     'Cloudflare_Tunnel.py',
     'Supervisor_Trading_Bot.py',
     'auto_fix_laptop.py',
+    'reset_to_pullback_clean_state.py',
     'models_registry_full.json',
     'active_model_state.json',
+    'ref27_thesis_metrics.json',
+    'model_m15_skripsi_v27.pkl',
+    'model_m15_skripsi_v31.pkl',
+    'model_m15_pro_v27.pkl',
+    'model_m15_pro_v28.pkl',
+    'model_m15_pro_v29.pkl',
+    'model_m15_pro_v30.pkl',
+    'model_m15_pro_v31.pkl',
     'model_m15_pro_73f_real_macro_v20.npz',
     'model_m15_pro_79f_slanted_v21.npz',
+    'model_m15_pro_79f_quant_trader_v23.pkl',
+    'model_m15_pro_79f_quant_trader_v23.npz',
+    'model_m15_skripsi_65f_real_macro_v19.pkl',
     'model_m15_skripsi_65f_real_macro_v19.npz',
+    'Laporan_Forward_Testing_Skripsi_V27.xlsx',
+    'Laporan_Forward_Testing_Skripsi_V31.xlsx',
+    'Laporan_Forward_Testing_PRO_V28.xlsx',
+    'Laporan_Forward_Testing_PRO_V29.xlsx',
+    'Laporan_Forward_Testing_PRO_V30.xlsx',
+    'Laporan_Forward_Testing_PRO_V31.xlsx',
+    'Laporan_Forward_Testing_M15_PRO.xlsx',
+    'MASTER_DATABASE_FORWARD_TESTING.xlsx',
     'Laporan_Forward_Testing_PRO_73F_V20.xlsx',
     'Laporan_Forward_Testing_PRO_79F_V21.xlsx',
+    'Laporan_Forward_Testing_PRO_79F_V23.xlsx',
     'Laporan_Forward_Testing_Skripsi_65F_V19.xlsx',
+    'evaluasi_skenario_trade.csv',
     'KUNCI_DAN_JALANKAN_NGROK.bat',
     'RESTART_BERSIH_DAN_KUNCI_NGROK.bat',
+    'Desktop_App_Modern.py',
+    'Jalankan_App_Senyap.vbs',
+    'BUKU_BESAR_ACUAN_UTAMA_SKRIPSI.md',
     'Buka_Aplikasi_Trading_Bot.bat',
+    'Buka_Aplikasi_Trading_Bot.vbs',
+    'PASANG_AUTO_START_DI_LAPTOP.bat',
     os.path.join('static', 'app.js'),
     os.path.join('static', 'style.css'),
     os.path.join('templates', 'index.html'),
@@ -62,7 +94,7 @@ def create_update_package():
     buf.seek(0)
     return buf.getvalue(), count
 
-def call_api(base_url, path, method="GET", data=None, timeout=120):
+def call_api(base_url, path, method="GET", data=None, timeout=35):
     url = f"{base_url}{path}"
     headers = {
         'User-Agent': 'QuantLGB-AutoSync/2.0',
@@ -97,13 +129,13 @@ def push_to_server(base_url, label):
     print(f"[4/5] Merestart Web Dashboard Server di {label} agar kode baru langsung aktif di RAM...")
     try:
         call_api(base_url, "/api/server/restart")
-        print("  -> Perintah restart server terkirim, menunggu 3 detik agar proses naik kembali...")
-        time.sleep(3)
+        print("  -> Perintah restart server terkirim, menunggu 7 detik agar proses naik kembali...")
+        time.sleep(7)
     except Exception as e:
         print(f"  -> Info restart: {e}")
         time.sleep(2)
 
-    print("[5/5] Menyalakan kembali seluruh bot (Skripsi 65F + PRO 79F)...")
+    print("[5/5] Menyalakan kembali seluruh bot (Skripsi V27 + PRO V28)...")
     try:
         call_api(base_url, "/api/control/all/start")
         print("  -> [OK] Seluruh bot kembali aktif berjalan normal!")

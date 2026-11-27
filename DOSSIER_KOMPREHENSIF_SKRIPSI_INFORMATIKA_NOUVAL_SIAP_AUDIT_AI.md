@@ -37,10 +37,10 @@ Berdasarkan telaah literatur terhadap penelitian deret waktu finansial sebelumny
 4. **Kerancuan Antara Model ML vs Filter Bot Eksternal:**  
    Pada sistem perdagangan terotomasi, hasil sering dikaburkan oleh aturan heuristik (seperti *trailing stop* agresif atau *cooldown* manual). Skripsi ini menegakkan prinsip **Zero-Heuristic Intervention (In-Model Intelligence)**: seluruh keputusan dan probabilitas berasal murni dari estimasi pohon LightGBM pada barrier risiko yang tetap.
 
-### 2.2. Tiga Rumusan Masalah Fokus Komputasi Machine Learning
-1. **Bagaimanakah kinerja klasifikasi model LightGBM Baseline** dalam memprediksi probabilitas arah pergerakan harga XAUUSD pada horizon 75 menit menggunakan fitur multidomain?
-2. **Bagaimanakah perubahan kinerja klasifikasi model LightGBM setelah dilakukan optimasi hyperparameter dan regularisasi (LightGBM Tuned)** dibandingkan dengan konfigurasi Baseline serta model benchmark (*XGBoost, Random Forest, dan Logistic Regression*) pada data uji *out-of-sample*?
-3. **Bagaimanakah kontribusi relatif kelompok fitur multidomain** terhadap performa model LightGBM berdasarkan analisis *Normalized Relative Feature Gain* dan pengujian *Leave-One-Domain-Out Ablation*?
+### 2.2. Tiga Rumusan Masalah Fokus Komputasi Machine Learning (Bentuk Pernyataan Masalah)
+1. **Tingginya volatilitas dan derau acak pada pasar intraday XAUUSD memerlukan perancangan model klasifikasi probabilistik arah pergerakan harga pada horizon 75 menit (T+5) menggunakan algoritma LightGBM Baseline dengan fusi fitur kanonikal multidomain yang dibangun secara kausal.**
+2. **Kebutuhan peningkatan ketahanan generalisasi dan kalibrasi probabilitas posterior menuntut penerapan skema optimasi hyperparameter dan regularisasi defensif (LightGBM Tuned) guna mengungguli konfigurasi Baseline serta model benchmark (XGBoost dan Random Forest) pada data uji out-of-sample.**
+3. **Kompleksitas fusi fitur multi-sumber menuntut pembuktian empiris mengenai kontribusi relatif kelompok fitur intermarket DXY, proksi makroekonomi, dan konteks multi-timeframe terhadap performa model melalui analisis Normalized Relative Feature Gain dan pengujian Leave-One-Domain-Out (LODO) Ablation.**
 
 ---
 

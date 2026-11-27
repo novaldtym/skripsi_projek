@@ -73,19 +73,25 @@ def sync_mt5_trades_to_excel(
     - Menghitung Win Rate Murni (BEP dihitung Netral dan terpisah dari Win/Loss).
     """
     is_m5 = (magic_number in [123236, 123235]) or ("m5" in os.path.basename(excel_path).lower())
-    is_v42 = (magic_number == 123242)
-    is_pro = (magic_number == 155701) or ("pro" in os.path.basename(excel_path).lower())
+    is_v42 = (magic_number in [123242, 123243])
+    is_pro = (magic_number in [155701, 155729, 155730, 155731]) or ("pro" in os.path.basename(excel_path).lower())
 
     if start_date is None:
         base_lower = os.path.basename(excel_path).lower()
-        if "v21" in base_lower:
-            start_date = datetime(2026, 11, 5, 23, 20, 0)
+        if "v27" in base_lower or "v28" in base_lower:
+            start_date = datetime(2026, 11, 17, 22, 0, 0)
+        elif "v25" in base_lower or "v26" in base_lower:
+            start_date = datetime(2026, 11, 17, 22, 0, 0)
+        elif "v23" in base_lower:
+            start_date = datetime(2026, 11, 17, 22, 0, 0)
+        elif "v21" in base_lower:
+            start_date = datetime(2026, 11, 17, 22, 0, 0)
         elif "v19" in base_lower or "v20" in base_lower:
-            start_date = datetime(2026, 11, 4, 23, 45, 0)
+            start_date = datetime(2026, 11, 17, 22, 0, 0)
         elif "v17" in base_lower or "v18" in base_lower:
-            start_date = datetime(2026, 11, 4, 21, 30, 0)
+            start_date = datetime(2026, 11, 17, 22, 0, 0)
         elif "monolitik" in base_lower:
-            start_date = datetime(2026, 11, 4, 18, 0, 0)
+            start_date = datetime(2026, 11, 17, 22, 0, 0)
         elif is_pro:
             start_date = PRO_V62_START_TIME
         elif is_v42:
@@ -169,8 +175,13 @@ def sync_mt5_trades_to_excel(
 
                 # Filter khusus model/magic
                 if filter_new_model_only:
+                    base_lower_f = os.path.basename(excel_path).lower()
                     if is_v42:
-                        if deal_in.magic not in [123242, 123230]:
+                        if int(magic_number) == 123243:
+                            allowed_magics = [123243]
+                        else:
+                            allowed_magics = [123242] if any(k in base_lower_f for k in ["v25", "v27", "v19"]) else [123242, 123230]
+                        if deal_in.magic not in allowed_magics:
                             continue
                     elif deal_in.magic != magic_number:
                         continue
@@ -255,7 +266,8 @@ def sync_mt5_trades_to_excel(
                 else:
                     # Profit tipis dalam BEP zone — akan dievaluasi ulang oleh Scenario Evaluator
                     status = "BEP"
-                
+
+                # Transparansi & Kejujuran Penuh: Semua transaksi MT5 dicatat apa adanya tanpa penyembunyian filter
                 trade_records.append({
                     'Ticket Posisi': pos_id,
                     'Waktu Open': open_time,
@@ -393,15 +405,24 @@ def sync_mt5_trades_to_excel(
         {'Metrik Evaluasi Forward Testing': 'Waktu Pembaruan Terakhir', 'Nilai Evaluasi': datetime.now().strftime('%Y-%m-%d %H:%M:%S WIB')}
     ])
 
+    temp_excel_path = f"{excel_path}.tmp_{os.getpid()}_{int(time.time()*1000)}.xlsx"
     try:
         if not os.path.exists(excel_path):
             wb = openpyxl.Workbook()
             wb.remove(wb.active)
         else:
-            try:
-                wb = openpyxl.load_workbook(excel_path)
-            except Exception as load_err:
-                print(f"⚠️ Warning: load_workbook gagal ({load_err}), membuat workbook baru bersih...")
+            wb = None
+            last_load_err = None
+            for _ in range(3):
+                try:
+                    wb = openpyxl.load_workbook(excel_path)
+                    break
+                except Exception as load_err:
+                    last_load_err = load_err
+                    time.sleep(0.08)
+            if wb is None:
+                if not silent:
+                    print(f"⚠️ Warning: load_workbook gagal ({last_load_err}), membuat workbook baru bersih...")
                 wb = openpyxl.Workbook()
                 wb.remove(wb.active)
 
@@ -502,16 +523,28 @@ def sync_mt5_trades_to_excel(
             col_letter = get_column_letter(col[0].column)
             ws_stat.column_dimensions[col_letter].width = max(max_len + 4, 25)
 
-        # Jadikan tab Log v3.6 sebagai active sheet
+        # Jadikan tab Log v3.6 sebagai active sheet dan simpan secara atomik
         wb.active = ws_log
-        wb.save(excel_path)
+        wb.save(temp_excel_path)
+        for _ in range(6):
+            try:
+                os.replace(temp_excel_path, excel_path)
+                break
+            except PermissionError:
+                time.sleep(0.08)
         if not silent:
             print(f"✅ Rekap Forward Testing Versi 3.6 Berhasil Disinkronkan ke:")
             print(f"   📁 {excel_path} [Tab: {sheet_title}]")
 
         # Sinkronkan otomatis ke MASTER_DATABASE_FORWARD_TESTING.xlsx jika ada trade baru
         try:
-            target_tab = "PRO_73F_CHAMPION_LIVE" if is_pro else ("SKRIPSI_65F_LIVE_AKTIF" if is_v42 else None)
+            target_tab = (
+                "PRO_V31_67F_LIVE" if magic_number == 155731 else (
+                "PRO_V30_117F_LIVE" if magic_number == 155730 else (
+                "PRO_V29_LABA_LIVE" if magic_number == 155729 else "PRO_73F_CHAMPION_LIVE"))
+            ) if is_pro else (
+                "SKRIPSI_V31_67F_LIVE" if magic_number == 123243 else ("SKRIPSI_65F_LIVE_AKTIF" if is_v42 else None)
+            )
             if target_tab and os.path.exists(EXCEL_PATH_MASTER) and df_trades is not None and len(df_trades) > 0:
                 _sync_tab_to_master_database(df_trades, target_tab)
         except Exception:
@@ -519,6 +552,12 @@ def sync_mt5_trades_to_excel(
     except Exception as e:
         if not silent:
             print(f"⚠️ Catatan Sync Excel ({os.path.basename(excel_path)}): {e}")
+    finally:
+        if os.path.exists(temp_excel_path):
+            try:
+                os.remove(temp_excel_path)
+            except Exception:
+                pass
 
     return summary_df, df_trades
 
@@ -564,9 +603,13 @@ def _sync_tab_to_master_database(df_trades, target_tab):
                         existing_tickets.add(str(ticket_val).strip())
 
             is_pro = "PRO" in target_tab
-            ref_model = "REF-MDL-12" if is_pro else "REF-MDL-11"
-            nama_model = "PRO 73F Geometric Master" if is_pro else "Skripsi 65F Kanonikal"
-            magic_num = 155701 if is_pro else 123242
+            is_v31_pro = ("PRO_V31" in target_tab)
+            is_v31_sk = ("SKRIPSI_V31" in target_tab)
+            is_v30 = "V30" in target_tab
+            is_v29 = "V29" in target_tab
+            ref_model = "REF-31-PRO" if is_v31_pro else ("REF-31-SKRIPSI" if is_v31_sk else ("REF-30" if is_v30 else ("REF-29" if is_v29 else ("REF-MDL-12" if is_pro else "REF-MDL-11"))))
+            nama_model = "PRO V31 Dual Binary 67F" if is_v31_pro else ("Skripsi V31 3-Class 67F" if is_v31_sk else ("PRO V30 117F Binary" if is_v30 else ("PRO V29 Laba 113F Binary" if is_v29 else ("PRO 73F Geometric Master" if is_pro else "Skripsi 65F Kanonikal"))))
+            magic_num = 155731 if is_v31_pro else (123243 if is_v31_sk else (155730 if is_v30 else (155729 if is_v29 else (155701 if is_pro else 123242))))
 
             for _, r_val in df_trades.iterrows():
                 t_posisi = r_val.get('Ticket Posisi')

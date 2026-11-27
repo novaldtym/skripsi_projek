@@ -57,19 +57,33 @@ let customTradeState = {
 // ======== INITIALIZATION ========
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Initialize Theme from localStorage
-    initTheme();
+    try { initTheme(); } catch (e) { console.error('initTheme error:', e); }
 
-    // 2. Initial Data Load
-    fetchLiveData();
-    fetchPortfolioJourney();
-    fetchProPortfolioJourney();
-    fetchRecapTrades();
-    fetchDiagnosticsData();
-    fetchNotifications();
-    loadCustomTradeConfig();
-    fetchHeadToHeadData();
+    // 2. Tampilkan Tab Secara Instan (Default Dashboard / Hash) agar layar tidak pernah blank
+    const hash = window.location.hash.replace('#', '');
+    const targetTab = (hash === 'proprietary' && localStorage.getItem('presentationMode') === 'true')
+        ? 'dashboard'
+        : (['dashboard', 'm15', 'proprietary', 'rekap', 'models', 'simulator'].includes(hash) ? hash : 'dashboard');
+    try {
+        switchTab(targetTab);
+    } catch (e) {
+        console.error('switchTab init error:', e);
+    }
 
-    // 3. Setup Recurring Polling
+    // 3. Initial Data Load (Terisolasi per modul dalam try/catch)
+    try { fetchLiveData(); } catch (e) {}
+    try { fetchPortfolioJourney(); } catch (e) {}
+    try { fetchProPortfolioJourney(); } catch (e) {}
+    try { fetchRecapTrades(); } catch (e) {}
+    try { fetchDiagnosticsData(); } catch (e) {}
+    try { fetchNotifications(); } catch (e) {}
+    try { loadCustomTradeConfig(); } catch (e) {}
+    try { fetchHeadToHeadData(); } catch (e) {}
+    if (targetTab === 'models') {
+        try { fetchModelRegistryData(); } catch (e) {}
+    }
+
+    // 4. Setup Recurring Polling
     setInterval(fetchLiveData, 2500);
     setInterval(fetchPortfolioJourney, 10000);
     setInterval(fetchProPortfolioJourney, 10000);
@@ -77,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(fetchDiagnosticsData, 8000);
     setInterval(updateClocksAndTimers, 1000);
 
-    // 4. Global Click Listener to close open dropdowns & notification panel
+    // 5. Global Click Listener to close open dropdowns & notification panel
     window.addEventListener('click', (e) => {
         if (!e.target.closest('.relative') && !e.target.closest('#notification-bell-btn') && !e.target.closest('#notification-dropdown-panel')) {
             closeAllDropdowns();
@@ -85,17 +99,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 5. Handle initial hash if any
-    const hash = window.location.hash.replace('#', '');
-    if (hash === 'proprietary' && localStorage.getItem('presentationMode') === 'true') {
-        switchTab('dashboard');
-    } else if (['dashboard', 'm15', 'proprietary', 'rekap', 'eval', 'about'].includes(hash)) {
-        switchTab(hash);
-    }
-
     // 6. Preload PRO data in background
-    if (typeof fetchProPortfolioJourney === 'function') fetchProPortfolioJourney();
-    if (typeof fetchProDiagnosticsData === 'function') fetchProDiagnosticsData();
+    if (typeof fetchProPortfolioJourney === 'function') {
+        try { fetchProPortfolioJourney(); } catch (e) {}
+    }
+    if (typeof fetchProDiagnosticsData === 'function') {
+        try { fetchProDiagnosticsData(); } catch (e) {}
+    }
 });
 
 // ======== 1. THEME SWITCHING (LIGHT / DARK) ========
@@ -151,22 +161,31 @@ function toggleTheme() {
 // ======== 2. TAB NAVIGATION ========
 function switchTab(tabId) {
     currentTab = tabId;
-    window.location.hash = tabId;
+    try {
+        window.location.hash = tabId;
+    } catch (e) {}
 
-    // Hide all views
+    // 1. Hide all views with full redundancy (class + inline style)
     document.querySelectorAll('.tab-view').forEach(view => {
+        view.classList.remove('active-tab', 'block');
         view.classList.add('hidden');
-        view.classList.remove('block');
+        view.style.setProperty('display', 'none', 'important');
     });
 
-    // Show target view
-    const target = document.getElementById(`view-${tabId}`);
+    // 2. Show target view with full redundancy (class + inline style)
+    let target = document.getElementById(`view-${tabId}`);
+    if (!target) {
+        console.warn(`Target view-${tabId} tidak ditemukan, fallback ke view-dashboard`);
+        target = document.getElementById('view-dashboard');
+        currentTab = 'dashboard';
+    }
     if (target) {
         target.classList.remove('hidden');
-        target.classList.add('block');
+        target.classList.add('active-tab', 'block');
+        target.style.setProperty('display', 'block', 'important');
     }
 
-    // Update active nav-link-item in sidebar
+    // 3. Update active nav-link-item in sidebar
     document.querySelectorAll('.nav-link-item').forEach(link => {
         if (link.getAttribute('data-tab') === tabId) {
             link.classList.add('active');
@@ -175,36 +194,35 @@ function switchTab(tabId) {
         }
     });
 
-    // Close mobile drawer on navigation
+    // 4. Close mobile drawer on navigation
     closeMobileSidebar();
 
-    // Scroll main viewport to top
+    // 5. Scroll main viewport to top
     const scrollArea = document.getElementById('main-scroll-area');
     if (scrollArea) scrollArea.scrollTop = 0;
 
-    // Trigger chart render when dashboard opens
-    if (tabId === 'dashboard') {
-        setTimeout(renderEquityCurveChart, 50);
-    }
-    if (tabId === 'rekap') {
-        fetchRecapTrades();
-    }
-    if (tabId === 'proprietary') {
-        fetchProPortfolioJourney();
-        setTimeout(renderProEquityCurveChart, 100);
-        if (typeof fetchProTradesHistory === 'function') fetchProTradesHistory();
-        if (typeof fetchProDiagnosticsData === 'function') fetchProDiagnosticsData();
-    }
-    if (tabId === 'eval') {
-        fetchDiagnosticsData();
-    }
-    if (tabId === 'models') {
-        fetchModelRegistryData();
-    }
-    if (tabId === 'simulator') {
-        if (typeof initIntegratedSimulator === 'function') {
-            setTimeout(initIntegratedSimulator, 50);
+    // 6. Tab-specific data fetches safely isolated in try/catch
+    try {
+        if (tabId === 'dashboard') {
+            setTimeout(renderEquityCurveChart, 50);
+        } else if (tabId === 'rekap') {
+            fetchRecapTrades();
+        } else if (tabId === 'proprietary') {
+            fetchProPortfolioJourney();
+            setTimeout(renderProEquityCurveChart, 100);
+            if (typeof fetchProTradesHistory === 'function') fetchProTradesHistory();
+            if (typeof fetchProDiagnosticsData === 'function') fetchProDiagnosticsData();
+        } else if (tabId === 'eval') {
+            fetchDiagnosticsData();
+        } else if (tabId === 'models') {
+            fetchModelRegistryData();
+        } else if (tabId === 'simulator') {
+            if (typeof initIntegratedSimulator === 'function') {
+                setTimeout(initIntegratedSimulator, 50);
+            }
         }
+    } catch (tabErr) {
+        console.error(`[switchTab Error for tab "${tabId}"]:`, tabErr);
     }
 }
 
@@ -289,39 +307,42 @@ function setBackendConnected(connected) {
 }
 
 // ======== 4. LIVE TELEMETRY & STATUS POLLING ========
+let _isFetchingLiveData = false;
 async function fetchLiveData() {
+    if (_isFetchingLiveData) return;
+    _isFetchingLiveData = true;
     try {
-        const [sumRes, stRes] = await Promise.all([
-            fetch('/api/summary'),
-            fetch('/api/status')
-        ]);
+        const sumPromise = fetch('/api/summary').then(async r => {
+            if (r.ok) {
+                const summary = await r.json();
+                summaryDataCache = summary;
+                updateDashboardMetrics(summary);
+                updateBotTelemetry('m15', summary.telemetry_m15);
+                updateBotTelemetry('pro', summary.telemetry_m15_pro);
+                updateBotTelemetry('m5', summary.telemetry_m5);
 
-        if (sumRes.ok && stRes.ok) {
-            setBackendConnected(true);
-            const summary = await sumRes.json();
-            summaryDataCache = summary;
-            updateDashboardMetrics(summary);
-            updateBotTelemetry('m15', summary.telemetry_m15);
-            updateBotTelemetry('pro', summary.telemetry_m15_pro);
-            updateBotTelemetry('m5', summary.telemetry_m5);
-
-            // Injeksi Kesimpulan Makroekonomi Dinamis
-            const elMacro = document.getElementById('m15-macro-text');
-            if (elMacro && summary.macro_conclusion) {
-                elMacro.innerText = summary.macro_conclusion;
+                const elMacro = document.getElementById('m15-macro-text');
+                if (elMacro && summary.macro_conclusion) {
+                    elMacro.innerText = summary.macro_conclusion;
+                }
+                setBackendConnected(true);
             }
+        }).catch(e => console.warn('[Summary Error]:', e));
 
-            const status = await stRes.json();
-            updateBotStatusUI(status);
+        const stPromise = fetch('/api/status').then(async r => {
+            if (r.ok) {
+                const status = await r.json();
+                updateBotStatusUI(status);
+                fetchNotifications();
+            }
+        }).catch(e => console.warn('[Status Error]:', e));
 
-            // Auto sync notifikasi live
-            fetchNotifications();
-        } else {
-            setBackendConnected(false);
-        }
+        await Promise.allSettled([sumPromise, stPromise]);
     } catch (err) {
         setBackendConnected(false);
         console.warn('[QuantLGB Sync]:', err);
+    } finally {
+        _isFetchingLiveData = false;
     }
 }
 
@@ -443,14 +464,22 @@ function updateProDashboardCards(sum) {
     if (elProMaxDd) elProMaxDd.innerText = trades > 0 ? `$${Number(maxDd).toFixed(2)}` : '$0.00';
     if (elProMaxDdPct) elProMaxDdPct.innerText = `(${Number(maxDdPct).toFixed(1)}%)`;
 
-    const proId = sum.active_pro_model_id || (window._modelRegistryData ? window._modelRegistryData.active_pro_model_id : null) || _activeProModelId || 'PRO-73F-V20';
+    const proId = sum.active_pro_model_id || (window._modelRegistryData ? window._modelRegistryData.active_pro_model_id : null) || _activeProModelId || 'PRO-V28';
     const proName = sum.active_pro_model_name || '';
 
     if (elProHeaderBadge) {
-        if (proId.includes('V20') || proId.includes('73F')) {
-            elProHeaderBadge.innerText = '🏆 PRO 73F INSTITUTIONAL (REF 20)';
-        } else if (proId.includes('V21') || proId.includes('79F')) {
+        if (proId.includes('V28') || proId.includes('REF-28')) {
+            elProHeaderBadge.innerText = '🏆 PRO V28 LGBM+XGB (REF 28)';
+            elProHeaderBadge.className = 'badge-pill bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-black';
+        } else if (proId.includes('V23') || proId.includes('REF-23')) {
+            elProHeaderBadge.innerText = '🏆 PRO 79F QUANT-TRADER (REF 23)';
+            elProHeaderBadge.className = 'badge-pill bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-black';
+        } else if (proId.includes('V21') || proId.includes('REF-21')) {
             elProHeaderBadge.innerText = '🏆 PRO 79F INSTITUTIONAL (REF 21)';
+            elProHeaderBadge.className = 'badge-pill bg-blue-500/20 text-blue-400 border border-blue-500/30 text-xs font-black';
+        } else if (proId.includes('V20') || proId.includes('73F')) {
+            elProHeaderBadge.innerText = '🏆 PRO 73F INSTITUTIONAL (REF 20)';
+            elProHeaderBadge.className = 'badge-pill bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-black';
         } else if (proName) {
             elProHeaderBadge.innerText = `🏆 ${proName.toUpperCase()}`;
         }
@@ -458,7 +487,11 @@ function updateProDashboardCards(sum) {
 
     const elProHeaderSub = document.getElementById('pro-header-sub');
     if (elProHeaderSub) {
-        if (proId.includes('V20') || proId.includes('73F')) {
+        if (proId.includes('V28') || proId.includes('REF-28')) {
+            elProHeaderSub.innerText = 'NewDXY-97F Pure Causal • Scale-Invariant Zone-SL R:R 1:2.0 • Zero Outer Heuristics • Akun Exness #463897979 • Magic: 155701';
+        } else if (proId.includes('V23') || proId.includes('REF-23')) {
+            elProHeaderSub.innerText = 'Spatial Trader Awareness • PD Array Valuation • 79 Fitur Quant-Trader • Akun Exness #463897979 • Magic: 155701';
+        } else if (proId.includes('V20') || proId.includes('73F')) {
             elProHeaderSub.innerText = 'Boundary-Aware Multi-Zone Precision • 73 Fitur Institusional • Zero Outer Heuristics • Akun Exness #463897979 • Magic: 155701';
         } else if (proId.includes('V21') || proId.includes('79F')) {
             elProHeaderSub.innerText = 'In-Model Slanted Ray Channels & Breaker Retest • 79 Fitur Institusional • Zero Outer Heuristics • Akun Exness #463897979 • Magic: 155701';
@@ -704,11 +737,41 @@ function updateBotTelemetry(botKey, t) {
             elH1.className = `text-xs font-bold ${t.h1_trend === 'BULLISH' ? 'text-emerald-400' : 'text-rose-400'}`;
         }
 
-        // Telemetry Config Card
+        // Telemetry Config Card & Dynamic Active Model Badge
+        const elModelBadge = document.getElementById('pro-active-model-badge');
+        const mId = t.active_model_id || _activeProModelId || 'PRO-V28';
+        if (elModelBadge) {
+            if (mId.includes('V28') || mId.includes('REF-28')) {
+                elModelBadge.innerText = 'REF 28 (97F LGBM+XGB)';
+                elModelBadge.className = 'badge-pill bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[10px] font-bold';
+            } else if (mId.includes('V23') || mId.includes('REF-23')) {
+                elModelBadge.innerText = 'REF 23 (79F QUANT-TRADER)';
+                elModelBadge.className = 'badge-pill bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-[10px] font-bold';
+            } else if (mId.includes('V21') || mId.includes('REF-21')) {
+                elModelBadge.innerText = 'REF 21 (79F SLANTED RAY)';
+                elModelBadge.className = 'badge-pill bg-blue-500/20 text-blue-400 border border-blue-500/40 text-[10px] font-bold';
+            } else if (mId.includes('V20') || mId.includes('REF-20')) {
+                elModelBadge.innerText = 'REF 20 (73F INSTITUTIONAL)';
+                elModelBadge.className = 'badge-pill bg-amber-500/20 text-amber-400 border border-amber-500/40 text-[10px] font-bold';
+            } else {
+                elModelBadge.innerText = mId;
+            }
+        }
+
         const elCfgModel = document.getElementById('pro-cfg-model-name');
         const elCfgFeat = document.getElementById('pro-cfg-features');
-        if (elCfgModel) elCfgModel.innerText = t.engine_version || t.model_name || "Model PRO 79F In-Model Slanted Ray & Breaker Retest (Ref 21)";
-        if (elCfgFeat) elCfgFeat.innerText = `${t.features_count || 79} Fitur (Kausal M15/H1/H4/DXY/Institusional)`;
+        const elCfgTpSl = document.getElementById('pro-cfg-tpsl');
+        const elCfgThresh = document.getElementById('pro-cfg-thresh');
+        const elCfgExcel = document.getElementById('pro-cfg-excel');
+        const elRiskArchSub = document.getElementById('pro-risk-arch-sub');
+        if (elCfgModel) elCfgModel.innerText = t.engine_version || t.model_name || "Model PRO";
+        if (elCfgFeat) elCfgFeat.innerText = `${t.features_count || 97} Fitur (Kausal M15/H1/H4/DXY/Institusional)`;
+        if (mId.includes('V28') || mId.includes('V26')) {
+            if (elCfgTpSl) elCfgTpSl.innerText = 'Scale-Inv R:R 1:2.0 (Zone-SL Opsi 1)';
+            if (elCfgThresh) elCfgThresh.innerText = 'Margin |Buy-Sell| >= 8% | GK >= 0.85';
+            if (elRiskArchSub) elRiskArchSub.innerText = 'Scale-Inv Zone-SL (Opsi 1) • R:R 1:2.0 • Gate Keeper >= 0.85';
+        }
+        if (elCfgExcel && t.excel_target) elCfgExcel.innerText = t.excel_target;
 
         // Compatibility fallback for hidden elements
         const h1b = pb;
@@ -767,12 +830,19 @@ function renderDecisionTable(botKey, logs) {
         if (act === 'BUY') badgeClass = 'badge-win';
         else if (act === 'SELL') badgeClass = 'badge-loss';
 
+        let buyText = l.buy_pct !== undefined ? l.buy_pct.toFixed(0) + '%' : '50%';
+        let sellText = l.sell_pct !== undefined ? l.sell_pct.toFixed(0) + '%' : '50%';
+        if (act === 'STANDBY' && (l.buy_pct === 0 && l.sell_pct === 0)) {
+            buyText = '<span class="text-xs text-[var(--text-muted)] font-normal">0% (Noise)</span>';
+            sellText = '<span class="text-xs text-[var(--text-muted)] font-normal">0% (Noise)</span>';
+        }
+
         html += `
             <tr>
                 <td class="font-medium">${l.time || '—'}</td>
                 <td><span class="badge-pill ${badgeClass}">${act}</span></td>
-                <td class="font-semibold text-[#007a4d]">${l.buy_pct !== undefined ? l.buy_pct.toFixed(0) + '%' : '50%'}</td>
-                <td class="font-semibold text-[#b91c1c]">${l.sell_pct !== undefined ? l.sell_pct.toFixed(0) + '%' : '50%'}</td>
+                <td class="font-semibold text-[#007a4d]">${buyText}</td>
+                <td class="font-semibold text-[#b91c1c]">${sellText}</td>
                 <td class="text-xs text-[var(--text-secondary)] truncate max-w-xs">${l.detail || 'Evaluasi regular candle'}</td>
             </tr>
         `;
@@ -1178,7 +1248,7 @@ async function fetchRecapTrades() {
         let globalBal = 500.0;
 
         const enriched = sorted.map((t, idx) => {
-            const isPro = (t.model || '').toUpperCase().includes('PRO') || (t.model || '').toUpperCase().includes('73F') || (t.model || '').toUpperCase().includes('77F');
+            const isPro = (t.model || '').toUpperCase().includes('PRO') || (t.model || '').toUpperCase().includes('73F') || (t.model || '').toUpperCase().includes('77F') || (t.model || '').toUpperCase().includes('79F');
             const mKey = isPro ? 'PRO' : 'M15';
             modelCounts[mKey] += 1;
 
@@ -1235,7 +1305,7 @@ function renderRecapTable() {
     if (!tbody) return;
 
     if (!filteredJournal || filteredJournal.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="17" class="text-center py-6 text-[var(--text-muted)] font-medium">Tidak ada transaksi yang cocok dengan kriteria pencarian / filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="16" class="text-center py-6 text-[var(--text-muted)] font-medium">Tidak ada transaksi yang cocok dengan kriteria pencarian / filter.</td></tr>`;
         return;
     }
 
@@ -1297,7 +1367,6 @@ function renderRecapTable() {
                 <td class="${pnlClass}">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</td>
                 <td class="font-bold text-[var(--text-primary)]">$${Number(j.balance || 500).toFixed(2)}</td>
                 <td><span class="badge-pill ${resultBadge}">${badgeText}</span></td>
-                <td><span class="badge-pill ${badge75m}" title="Harga candle ke-5 (75m): ${j.close_75m ? '$' + j.close_75m : '—'}">${text75m}</span></td>
                 <td class="text-xs text-[var(--text-secondary)] truncate max-w-xs" title="${j.alasan || j.scenario || '—'}">${j.alasan || j.scenario || '—'}</td>
             </tr>
         `;
@@ -1329,10 +1398,10 @@ function filterRecapTable() {
 
         // Model filter
         if (recapFilters.model === 'M15') {
-            if (m.includes('PRO') || m.includes('PROPRIETARY') || m.includes('73F') || m.includes('77F')) return false;
+            if (m.includes('PRO') || m.includes('PROPRIETARY') || m.includes('73F') || m.includes('77F') || m.includes('79F')) return false;
             if (!m.includes('M15') && !m.includes('SKRIPSI') && !m.includes('KANONIKAL') && !m.includes('65F')) return false;
         } else if (recapFilters.model === 'PRO') {
-            if (!m.includes('PRO') && !m.includes('PROPRIETARY') && !m.includes('73F') && !m.includes('77F')) return false;
+            if (!m.includes('PRO') && !m.includes('PROPRIETARY') && !m.includes('73F') && !m.includes('77F') && !m.includes('79F')) return false;
         } else if (recapFilters.model === 'M5' && !m.includes('M5')) {
             return false;
         }
@@ -1493,8 +1562,8 @@ async function fetchHeadToHeadData() {
                 if (regRes.ok) {
                     const regData = await regRes.json();
                     h2hModelsListCache = regData.models || [];
-                    const activeSkripsiId = regData.active_skripsi_model_id || 'SKRIPSI-65F-OCT23';
-                    const activeProId = regData.active_pro_model_id || 'CANDIDATE-65F-PROVEN';
+                    const activeSkripsiId = regData.active_skripsi_model_id || 'SKRIPSI-V27';
+                    const activeProId = regData.active_pro_model_id || 'PRO-V28';
 
                     if (selLeft && selLeft.options.length === 0) {
                         selLeft.innerHTML = '';
@@ -2884,9 +2953,9 @@ window.fetchProDiagnosticsData = fetchProDiagnosticsData;
 // MODEL REGISTRY & MULTI-MODEL PROFILE SYSTEM
 // ============================================================
 let _modelRegistryData = null;
-let _activeSkripsiModelId = 'SKRIPSI-65F-V19';
-let _activeProModelId = 'PRO-73F-V20';
-let _selectedModelId = 'SKRIPSI-65F-V19';
+let _activeSkripsiModelId = 'SKRIPSI-V27';
+let _activeProModelId = 'PRO-V28';
+let _selectedModelId = 'SKRIPSI-V27';
 let _currentModelSubTab = 'history';
 let _currentMatrixFilter = 'all';
 let _currentModelTrades = [];
@@ -2902,8 +2971,8 @@ async function fetchModelRegistryData() {
         if (_modelRegistryData.active_pro_model_id) {
             _activeProModelId = _modelRegistryData.active_pro_model_id;
         }
-        if (!_selectedModelId || _selectedModelId === 'SKRIPSI-65F-OCT23') {
-            _selectedModelId = _activeSkripsiModelId || 'SKRIPSI-65F-V19';
+        if (!_selectedModelId || _selectedModelId === 'SKRIPSI-65F-OCT23' || !_modelRegistryData.models.some(m => m.id === _selectedModelId)) {
+            _selectedModelId = _activeSkripsiModelId || 'SKRIPSI-V27';
         }
         updateEngineHeaderBadges();
         renderModelSelectorButtons();
@@ -2927,7 +2996,7 @@ function renderModelSelectorButtons() {
         
         let icon = '📊';
         if (m.id.includes('SKRIPSI')) icon = '🎓';
-        else if (m.id.includes('PRO-73F') || m.id.includes('CHAMP')) icon = '🏆';
+        else if (m.id.includes('PRO-V28') || m.id.includes('PRO-V26') || m.id.includes('PRO-73F') || m.id.includes('CHAMP')) icon = '🏆';
         else if (m.id.includes('MASTER')) icon = '👑';
         else if (m.id.includes('PRO-65F')) icon = '⚡';
         else if (m.id.includes('CAUSAL')) icon = '🛡️';
@@ -3186,7 +3255,13 @@ function renderModelRegistryUI() {
     if (elGen) elGen.innerText = `• ${model.generation} (${model.role})`;
     if (elTitle) elTitle.innerText = model.name;
     if (elDesc) elDesc.innerText = model.description;
-    if (elTpsl) elTpsl.innerText = `TP: $${Number(model.tp_dollars || 8.5).toFixed(2)} • SL: $${Number(model.sl_dollars || 6.5).toFixed(2)}`;
+    if (elTpsl) {
+        if (model.tp_sl_label) {
+            elTpsl.innerText = `${model.tp_sl_label} (~+$${Number(model.tp_dollars || 24.0).toFixed(2)} / -$${Number(model.sl_dollars || 12.0).toFixed(2)})`;
+        } else {
+            elTpsl.innerText = `TP: $${Number(model.tp_dollars || 8.5).toFixed(2)} • SL: $${Number(model.sl_dollars || 6.5).toFixed(2)}`;
+        }
+    }
     if (elParams) elParams.innerText = `${model.features_count || 65} Fitur • ${model.horizon_bars || 5} Bar H`;
 
     // Dual-Engine Activation Buttons & Active Indicators
@@ -3315,7 +3390,7 @@ function renderModelTradesTable() {
     if (_currentModelTrades.length === 0) {
         tbody.innerHTML = `
         <tr>
-            <td colspan="11" class="text-center py-12 px-4">
+            <td colspan="10" class="text-center py-12 px-4">
                 <div class="flex flex-col items-center justify-center gap-3">
                     <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center text-2xl font-bold">👑</div>
                     <div class="font-bold text-sm text-[var(--text-primary)]">Model Baru Bersih — Belum Memiliki Histori Transaksi Riil Live</div>
@@ -3347,7 +3422,7 @@ function renderModelTradesTable() {
     });
 
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" class="text-center py-6 text-xs text-[var(--text-muted)]">Tidak ada data transaksi yang cocok dengan filter pencarian.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center py-6 text-xs text-[var(--text-muted)]">Tidak ada data transaksi yang cocok dengan filter pencarian.</td></tr>`;
         return;
     }
 
@@ -3373,11 +3448,6 @@ function renderModelTradesTable() {
             <td class="p-3 font-mono font-bold text-[11px] ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-500'}">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</td>
             <td class="p-3 font-mono font-bold text-[11px] text-[var(--text-primary)]">$${bal > 0 ? bal.toFixed(2) : '-'}</td>
             <td class="p-3"><span class="badge-pill ${resClass} font-bold text-[10px] px-2 py-0.5">${res}</span></td>
-            <td class="p-3">
-                <span class="inline-flex items-center gap-1 text-[10px] font-semibold ${res === 'WIN' ? 'text-emerald-400' : 'text-rose-400'}">
-                    ${res === 'WIN' ? '🎯 Selaras (Akurat)' : '⚠️ Whipsaw / Anomali'}
-                </span>
-            </td>
         </tr>`;
     }).join('');
 }
@@ -3416,8 +3486,10 @@ function renderComparativeMatrix() {
             impactBadge = `<span class="badge-pill bg-rose-500/10 text-rose-400 font-semibold text-[10px] px-2 py-0.5">⚠️ Terkena SL (-$6.50)</span>`;
         }
 
-        const v5Class = r.v5_decision.includes('WIN') ? 'text-emerald-400' : (r.v5_decision.includes('LOSS') ? 'text-rose-400' : 'text-[var(--text-muted)]');
-        const v6Class = r.v6_decision.includes('WIN') ? 'text-emerald-400' : (r.v6_decision.includes('LOSS') ? 'text-rose-400' : 'text-[var(--text-muted)]');
+        const v5Text = r.v5_decision || '';
+        const v6Text = r.v6_decision || '';
+        const v5Class = v5Text.includes('WIN') ? 'text-emerald-400' : (v5Text.includes('LOSS') ? 'text-rose-400' : 'text-[var(--text-muted)]');
+        const v6Class = v6Text.includes('WIN') ? 'text-emerald-400' : (v6Text.includes('LOSS') ? 'text-rose-400' : 'text-[var(--text-muted)]');
         const v7Class = isV7Win ? 'text-emerald-400 font-extrabold' : (isV7Standby ? 'text-amber-400 font-bold' : 'text-rose-400 font-bold');
 
         return `
